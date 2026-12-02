@@ -62,8 +62,10 @@ export default function WaveStage({field,confirmed,onConsumed,theme,trace,onEven
  const [op,setOp]=useState<ConfirmedKesGoal['op']>('gte');
  const [target,setTarget]=useState<DemoTarget>('all');
  const [busy,setBusy]=useState(false);
+ const [resetQueued,setResetQueued]=useState(false);
  const [error,setError]=useState('');
  const lock=useRef(false);
+ const clearing=useRef(false);
  const seen=useRef('');
  const lastPrompt=useRef<number|null>(null);
  const mounted=useRef(false);
@@ -156,12 +158,20 @@ export default function WaveStage({field,confirmed,onConsumed,theme,trace,onEven
  },[operation,player,storeRun]);
  function reset(){
   player.pause();
+  setResetQueued(true);
+ }
+ useEffect(()=>{
+  if(!resetQueued||busy||lock.current||clearing.current)return;
+  clearing.current=true;
   void operation(async()=>{
    if(run?.status==='running')await request('/'+run.id+'/cancel',{revision:run.revision});
    if(!mounted.current)return;
    player.setRun(null);setRun(null);setDisplayDemo(false);
+  }).finally(()=>{
+   clearing.current=false;
+   if(mounted.current)setResetQueued(false);
   });
- }
+ },[resetQueued,busy,run,operation,player]);
  const data=run||preview;
 
  const demo=displayDemo&&!!run;
@@ -212,7 +222,8 @@ export default function WaveStage({field,confirmed,onConsumed,theme,trace,onEven
  const nextNumber=(last?.seq||0)+1;
  let phase='';
  if(demo&&run){
-  if(player.inFlight)phase='第 '+nextNumber+' 次搜索 · 正在选取并执行调用';
+  if(resetQueued)phase='当前请求返回后清除轨迹';
+  else if(player.inFlight)phase='第 '+nextNumber+' 次搜索 · 正在选取并执行调用';
   else if(presenting&&last){
    const arrived=Math.max(0,(player.count??last.before)-last.before);
    phase='第 '+last.seq+' 次 · '+last.label+' · 字段 '+arrived+'/'+(last.after-last.before);
@@ -224,9 +235,9 @@ export default function WaveStage({field,confirmed,onConsumed,theme,trace,onEven
  <iframe ref={frame} className="radar-frame visible" title="三维雷达海与数据流向" src={src}/>
  <div className="wave-playbar"><select aria-label="演示目标" value={target} disabled={running||busy} onChange={e=>setTarget(e.target.value as DemoTarget)}>{Object.entries(targetNames).map(([id,name])=><option key={id} value={id}>{name}</option>)}</select>
  <details className="wave-goal"><summary>{threshold?axis+' '+comparisonSymbol[op]+' '+threshold+'%':'目标条件'}</summary><label>指标轴<select value={axis} disabled={running} onChange={e=>setAxis(e.target.value as ConfirmedKesGoal['axis'])}>{['平均限值比','最大限值比','越限占比'].map(a=><option key={a}>{a}</option>)}</select></label><label>判断方向<select value={op} disabled={running} onChange={e=>setOp(e.target.value as ConfirmedKesGoal['op'])}>{Object.entries(comparisonSymbol).map(([value,symbol])=><option key={value} value={value}>{symbol}</option>)}</select></label><label>判定阈值（%）<input type="number" min="0" max="150" placeholder="仅计算" disabled={running} value={threshold} onChange={e=>setThreshold(e.target.value)}/></label>{axis==='越限占比'&&<small>占比越高，超过限值的样本越多。</small>}</details>
- {running?<button onClick={()=>{setDisplayDemo(true);if(player.automatic)player.pause();else player.play()}}>{player.automatic?'暂停':'继续演示'}</button>:<button disabled={busy||!data||presenting} onClick={()=>void start(target,'manual')}>连续演示</button>}
- <button disabled={busy||!data||player.automatic||presenting} onClick={()=>{if(running){setDisplayDemo(true);player.single()}else void start(target,'manual',undefined,false)}}>单步</button>
- {demo&&<button disabled={busy} onClick={reset}>清除轨迹</button>}
+ {running?<button disabled={resetQueued} onClick={()=>{setDisplayDemo(true);if(player.automatic)player.pause();else player.play()}}>{player.automatic?'暂停':'继续演示'}</button>:<button disabled={busy||!data||presenting||resetQueued} onClick={()=>void start(target,'manual')}>连续演示</button>}
+ <button disabled={busy||!data||player.automatic||presenting||resetQueued} onClick={()=>{if(running){setDisplayDemo(true);player.single()}else void start(target,'manual',undefined,false)}}>单步</button>
+ {demo&&<button disabled={resetQueued} onClick={reset}>清除轨迹</button>}
  {phase&&<small className="wave-play-phase" role="status">{phase}</small>}
  {error&&<small role="alert">{error}</small>}</div>
  </>;
