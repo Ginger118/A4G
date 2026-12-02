@@ -1,7 +1,7 @@
 """DAY4/7 text-PDF ingestion, page provenance and private original storage.
 Scanned pages are rejected explicitly; OCR/vision require separate verification.
 """
-import base64, hashlib, io
+import base64, hashlib, io, os, tempfile
 from . import storage as store, rag
 from .config import settings
 
@@ -15,7 +15,17 @@ class OriginalStore:
             if not client.bucket_exists(settings.minio_bucket):client.make_bucket(settings.minio_bucket)
             client.put_object(settings.minio_bucket,key,io.BytesIO(raw),len(raw),content_type=content_type)
         else:
-            path=settings.runtime/'originals'/key;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(raw)
+            path=settings.runtime/'originals'/key
+            path.parent.mkdir(parents=True,exist_ok=True)
+            # Concurrent uploads with the same digest cannot expose a partial file.
+            partial=None
+            try:
+                with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as out:
+                    partial=out.name
+                    out.write(raw)
+                os.replace(partial,path)
+            finally:
+                if partial and os.path.exists(partial): os.unlink(partial)
         return key
     def get(self,key):
         if self.backend=='minio':
@@ -27,6 +37,27 @@ class OriginalStore:
         from minio import Minio
         import os
         return Minio(settings.minio_endpoint,access_key=os.environ.get('AGENT_MINIO_ACCESS_KEY'),secret_key=os.environ.get('AGENT_MINIO_SECRET_KEY'),secure=settings.minio_secure)
+
+def archive_attachment(owner, name, raw):
+    digest = hashlib.sha256(raw).hexdigest()
+    originals = OriginalStore()
+    key = originals.put(owner, digest, raw, suffix='.bin', content_type='application/octet-stream')
+    # Retrying the same named file returns the same asset; a changed file gets a new ID.
+    identity = hashlib.sha256((owner + '\0' + name + '\0' + digest).encode('utf-8')).hexdigest()
+    asset_id = 'att_' + identity
+    metadata = {'size_bytes': len(raw), 'sha256': digest, 'original_sha256': digest,
+                'processing_status': 'archived_only', 'original_key': key, 'object_backend': originals.backend}
+    store.execute('INSERT INTO assets(id,owner,name,kind,content,metadata,created) VALUES(?,?,?,?,?,?,?) '
+                  'ON CONFLICT(id) DO NOTHING',
+                  (asset_id, owner, name, 'attachment', '', store.dumps(metadata), store.now()))
+    return store.public_asset(store.get_asset(asset_id, owner))
+
+
+def read_original(asset):
+    originals = OriginalStore()
+    originals.backend = asset['metadata'].get('object_backend', 'local')
+    return originals.get(asset['metadata']['original_key'])
+
 
 def ingest_pdf(owner,name,encoded):
     import pymupdf

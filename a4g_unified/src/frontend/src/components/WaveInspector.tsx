@@ -3,16 +3,16 @@ import './wave-inspector.css';
 
 export default function WaveInspector({visible,onSelect}:{
  visible:boolean;
- onSelect:(name:string)=>void;
+ onSelect:(name:string,reveal?:boolean)=>void;
 }){
  const host=useRef<HTMLDivElement>(null);
  useLayoutEffect(()=>{
   const target=host.current;
   if(!target)return;
   const selection=(event:Event)=>{
-   const {id,name}=(event as CustomEvent<{id:string|null;name:string}>).detail;
-   onSelect(id?name:'');
-   if(id){const scroller=target.closest('.side-content');if(scroller)scroller.scrollTop=0;}
+   const {id,name,reveal=true}=(event as CustomEvent<{id:string|null;name:string;reveal?:boolean}>).detail;
+   onSelect(id?name:'',reveal);
+   if(id&&reveal){const scroller=target.closest('.side-content');if(scroller)scroller.scrollTop=0;}
   };
   target.addEventListener('wave-node-selected',selection);
   return ()=>target.removeEventListener('wave-node-selected',selection);

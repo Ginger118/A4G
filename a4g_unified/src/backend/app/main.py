@@ -190,7 +190,7 @@ async def knowledge_status(user=Depends(actor)):
 
 @app.get('/api/assets')
 async def assets(user=Depends(actor)):
-    return [store.public_asset(r) for r in store.many("SELECT * FROM assets WHERE owner=? AND kind IN ('dataset','knowledge','report') ORDER BY created DESC",(user['id'],)) if json.loads(r['metadata']).get('index_status')!='pending']
+    return [store.public_asset(r) for r in store.many("SELECT * FROM assets WHERE owner=? AND kind IN ('dataset','knowledge','report','attachment') ORDER BY created DESC",(user['id'],)) if json.loads(r['metadata']).get('index_status')!='pending']
 
 class Upload(Body):
     name:str=Field(min_length=1,max_length=160)
@@ -214,6 +214,37 @@ async def upload(body:Upload,user=Depends(actor)):
         return store.public_asset(a)
     except ValueError as exc: raise HTTPException(422,str(exc))
 
+ATTACHMENT_MAX_BYTES = 10_000_000
+
+
+@app.post('/api/assets/attachments', status_code=201)
+async def upload_attachment(name: str, request: Request, user=Depends(actor)):
+    if not name.strip() or len(name) > 160 or name in ('.', '..') or any(
+        c in '/\\' or ord(c) < 32 or ord(c) == 127 for c in name
+    ):
+        raise HTTPException(422, '请使用 1–160 字的文件名，且不包含目录或控制字符')
+    size = request.headers.get('content-length')
+    if size is not None:
+        try:
+            declared = int(size)
+        except ValueError:
+            raise HTTPException(400, '无效的 Content-Length')
+        if declared < 0:
+            raise HTTPException(400, '无效的 Content-Length')
+        if declared > ATTACHMENT_MAX_BYTES:
+            raise HTTPException(413, '附件不能超过 10 MB')
+    raw = bytearray()
+    async for chunk in request.stream():
+        if len(chunk) + len(raw) > ATTACHMENT_MAX_BYTES:
+            raise HTTPException(413, '附件不能超过 10 MB')
+        raw.extend(chunk)
+    from .documents import archive_attachment
+    try:
+        return await asyncio.to_thread(archive_attachment, user['id'], name, bytes(raw))
+    except Exception as exc:
+        raise HTTPException(503, '附件保存失败，请稍后重试') from exc
+
+
 def owned_asset(asset_id,user):
     try: return store.get_asset(asset_id,user['id'])
     except ValueError: raise HTTPException(404,'文件不存在或无权访问')
@@ -223,11 +254,31 @@ async def asset_detail(asset_id:str,user=Depends(actor)):
     a=owned_asset(asset_id,user)
     return {**store.public_asset(a),'content':a['content']}
 
+async def original_response(asset, inline=False):
+    from urllib.parse import quote
+    from .documents import read_original
+    try:
+        raw = await asyncio.to_thread(read_original, asset)
+    except Exception as exc:
+        raise HTTPException(503, '原文件暂时不可用') from exc
+    if asset['kind'] == 'attachment':
+        mime = 'application/octet-stream'
+        inline = False
+    else:
+        mime = 'application/pdf' if asset['metadata']['original_key'].endswith('.pdf') else 'text/plain; charset=utf-8'
+    disposition = 'inline' if inline else 'attachment'
+    return Response(raw, media_type=mime, headers={
+        'Content-Disposition': disposition + "; filename*=UTF-8''" + quote(asset['name'], safe=''),
+    })
+
+
 @app.get('/api/assets/{asset_id}/download')
 async def download(asset_id:str,user=Depends(actor)):
     from urllib.parse import quote
     a=owned_asset(asset_id,user)
-    return PlainTextResponse(a['content'],headers={'Content-Disposition':"attachment; filename*=UTF-8''"+quote(a['name'])})
+    if a['metadata'].get('original_key'):
+        return await original_response(a)
+    return PlainTextResponse(a['content'],headers={'Content-Disposition':"attachment; filename*=UTF-8''"+quote(a['name'],safe='')})
 
 @app.post('/api/demo/seed')
 async def seed(user=Depends(actor)):
@@ -390,13 +441,7 @@ async def original_pdf(asset_id:str,user=Depends(actor)):
     a=owned_asset(asset_id,user)
     key=a['metadata'].get('original_key')
     if not key:raise HTTPException(404,'此文档没有 PDF 原文件')
-    from .documents import OriginalStore
-    from urllib.parse import quote
-    backend=a['metadata'].get('object_backend','local')
-    original=OriginalStore();original.backend=backend
-    try:raw=await asyncio.to_thread(original.get,key)
-    except Exception:raise HTTPException(503,'原文件暂时不可用')
-    return Response(raw,media_type='application/pdf' if key.endswith('.pdf') else 'text/plain; charset=utf-8',headers={'Content-Disposition':"inline; filename*=UTF-8''"+quote(a['name'])})
+    return await original_response(a, inline=True)
 
 from .evaluation import build_evaluation_router
 app.include_router(build_evaluation_router(actor))

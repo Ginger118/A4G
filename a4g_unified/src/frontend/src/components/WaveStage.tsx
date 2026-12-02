@@ -1,5 +1,8 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
+import type {ConfirmedKesGoal} from './kes-goal';
 
+export type KesRequest=ConfirmedKesGoal & {sequence:number};
+export const comparisonSymbol={gte:'≥',lte:'≤',gt:'>',lt:'<',eq:'='} as const;
 
 const targetNames={all:'全部指标',space:'空间',time:'时间',spacetime:'时空'} as const;
 export type DemoTarget=keyof typeof targetNames;
@@ -11,6 +14,7 @@ type Event={seq:number;action:string;label:string;reason:string;inputs:string[];
 type Binding={input:string;domain_field:string;layer:string;link:string};
 type Run={id:string;status:'idle'|'running'|'complete'|'blocked'|'cancelled';origin:'manual'|'local_intent'|'ai_tool';
  target:DemoTarget;goals:string[];reason:string;revision:number;known:Known;events:Event[];
+ planner?:string;goal_text?:string;op?:ConfirmedKesGoal['op'];axis?:ConfirmedKesGoal['axis'];threshold?:number|null;
  scene:{version:string;sha256:string;observed_at:string[];time_entity:string};
  entities:{id:string;name:string;limit_mw:number}[];actions:Action[];bindings:Binding[]};
 
@@ -20,16 +24,13 @@ const time=(value:string)=>value.slice(11,16);
 async function request<T>(route:string,payload?:object):Promise<T>{
  const response=await fetch(path+route,payload===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
  const content=await response.json();
- if(!response.ok)throw Error(typeof content.detail==='string'?content.detail:'演示请求参数无效');
+ if(!response.ok){
+  const issues=Array.isArray(content.detail)?content.detail:[];
+  const olderService=issues.some((issue:{type?:string;loc?:string[]})=>issue.type==='extra_forbidden'&&issue.loc?.some(key=>['planner','goal_text','op'].includes(key)));
+  if(olderService)throw Error('当前服务还在使用旧版目标接口。请用项目启动命令重启本机服务后，再次确认目标。');
+  throw Error(typeof content.detail==='string'?content.detail:'演示请求参数无效');
+ }
  return content;
-}
-
-export function localDemoIntent(input:string):DemoTarget|null{
- if(!/^(请)?(开始|启动|运行|播放|展示).{0,16}演示[。！!\s]*$|^(start|run) (local )?demo[.!\s]*$/i.test(input.trim()))return null;
- if(/时空/.test(input))return 'spacetime';
- if(/时间/.test(input))return 'time';
- if(/空间/.test(input))return 'space';
- return 'all';
 }
 
 function describe(key:string,run:Run){
@@ -42,28 +43,30 @@ function describe(key:string,run:Run){
  return key;
 }
 
-export default function WaveStage({field,goalText,promptStart,theme,trace,onEvent}:{field:string;goalText:string;promptStart:{target:DemoTarget;sequence:number}|null;theme:string;trace:string;onEvent:(id:string,lines:string[])=>void}){
+type StageProps={
+ field:string;
+ confirmed:KesRequest|null;
+ onConsumed:(sequence:number)=>void;
+ theme:string;
+ trace:string;
+ onEvent:(id:string,lines:string[])=>void;
+};
+export default function WaveStage({field,confirmed,onConsumed,theme,trace,onEvent}:StageProps){
  const frame=useRef<HTMLIFrameElement>(null);
  const [ready,setReady]=useState(0);
  const [displayDemo,setDisplayDemo]=useState(false);
  const [preview,setPreview]=useState<Run|null>(null);
  const [run,setRun]=useState<Run|null>(null);
  const [threshold,setThreshold]=useState('');
- const [axis,setAxis]=useState('平均限值比');
+ const [axis,setAxis]=useState<ConfirmedKesGoal['axis']>('平均限值比');
+ const [op,setOp]=useState<ConfirmedKesGoal['op']>('gte');
  const [target,setTarget]=useState<DemoTarget>('all');
  const [playing,setPlaying]=useState(false);
  const [busy,setBusy]=useState(false);
  const [error,setError]=useState('');
- useEffect(()=>{
-  if(!/(时空|时间|空间)/.test(goalText))return;
-  setTarget(/时空/.test(goalText)?'spacetime':/空间/.test(goalText)?'space':'time');
-  const threshold=goalText.match(/(\d+(?:\.\d+)?)\s*[%％]/);
-  setThreshold(threshold?.[1]||'');
-  setAxis(/越限占比/.test(goalText)?'越限占比':/最大|峰值/.test(goalText)?'最大限值比':'平均限值比');
- },[goalText]);
  const lock=useRef(false);
  const seen=useRef('');
- const lastPrompt=useRef(0);
+ const lastPrompt=useRef<number|null>(null);
  const mounted=useRef(false);
 
  useEffect(()=>{
@@ -76,7 +79,9 @@ export default function WaveStage({field,goalText,promptStart,theme,trace,onEven
   setRun(value);
   setDisplayDemo(true);
   setTarget(value.target);
-
+  setAxis(value.axis||'平均限值比');
+  setOp(value.op||'gte');
+  setThreshold(value.threshold==null?'':String(value.threshold));
   setPlaying(auto&&value.status==='running');
  },[]);
  useEffect(()=>{
@@ -107,7 +112,7 @@ export default function WaveStage({field,goalText,promptStart,theme,trace,onEven
     setPlaying(false);
     try{
      const latest=await request<Run|null>('/latest');
-     if(mounted.current&&latest)accept(latest,false);
+     if(mounted.current&&latest&&(latest.status==='running'||seen.current===latest.id))accept(latest,false);
     }catch{/* Preserve the original error. */}
    }
   }finally{
@@ -115,15 +120,19 @@ export default function WaveStage({field,goalText,promptStart,theme,trace,onEven
    if(mounted.current)setBusy(false);
   }
  },[accept]);
- const start=useCallback((goal:DemoTarget,origin:Run['origin'])=>operation(async()=>{
-  const result=await request<Run>('/start',{scene_id:'line-loading',target:goal,origin,axis,threshold:threshold===''?null:Number(threshold)});
+ const start=useCallback((goal:DemoTarget,origin:Run['origin'],confirmedGoal?:ConfirmedKesGoal)=>operation(async()=>{
+  const options=confirmedGoal
+   ? {axis:confirmedGoal.axis,threshold:confirmedGoal.threshold,op:confirmedGoal.op,planner:'kes',goal_text:confirmedGoal.text}
+   : {axis,threshold:threshold===''?null:Number(threshold),...(op==='gte'?{}:{op})};
+  const result=await request<Run>('/start',{scene_id:'line-loading',target:goal,origin,...options});
   if(mounted.current)accept(result,true);
- }),[operation,accept,axis,threshold]);
+ }),[operation,accept,axis,op,threshold]);
  useEffect(()=>{
-  if(!promptStart||promptStart.sequence===lastPrompt.current||busy)return;
-  lastPrompt.current=promptStart.sequence;
-  void start(promptStart.target,'local_intent');
- },[promptStart,busy,start]);
+  if(!confirmed||lastPrompt.current===confirmed.sequence||busy||lock.current)return;
+  lastPrompt.current=confirmed.sequence;
+  void start(confirmed.target,'local_intent',confirmed);
+  onConsumed(confirmed.sequence);
+ },[confirmed,busy,start,onConsumed]);
  const step=useCallback(()=>operation(async()=>{
   if(!run||run.status!=='running')return;
   const result=await request<Run>('/'+run.id+'/step',{revision:run.revision});
@@ -147,7 +156,7 @@ export default function WaveStage({field,goalText,promptStart,theme,trace,onEven
  const data=run||preview;
 
  const demo=displayDemo&&!!run;
- const src='/wave/?embed=1&theme='+theme+'&ui=bos-align-1'+(trace?'&run='+encodeURIComponent(trace):'');
+ const src='/wave/?embed=1&theme='+theme+'&ui=kes-goal-1'+(trace?'&run='+encodeURIComponent(trace):'');
  useEffect(()=>{setDisplayDemo(false);setPlaying(false)},[trace]);
  useEffect(()=>{
   function receive(event:MessageEvent){
@@ -157,9 +166,17 @@ export default function WaveStage({field,goalText,promptStart,theme,trace,onEven
  },[]);
  useEffect(()=>{if(demo||!trace)frame.current?.contentWindow?.postMessage({type:'demo-state',run:demo?run:null},location.origin)},[ready,run,demo,trace]);
  useEffect(()=>{if(ready&&field)frame.current?.contentWindow?.postMessage({type:'locate-field',field},location.origin)},[ready,field]);
+ const focusGoal=demo&&run?.planner==='kes'?run.target:null;
+ const focusRunId=focusGoal?run?.id:null;
+ useEffect(()=>{
+  if(ready&&focusRunId&&focusGoal){
+   frame.current?.contentWindow?.postMessage({type:'locate-metric',target:focusGoal},location.origin);
+  }
+ },[ready,focusRunId,focusGoal]);
  useEffect(()=>{
   if(!demo||!run)return;
-  const lines=['开始'+targetNames[run.target]+'演示 · 初始 K = 4',...run.events.map(e=>{
+  const heading=run.planner==='kes'?'KES · '+(run.target==='all'?'全部聚合':targetNames[run.target]+'聚合')+' · '+(run.threshold==null?'计算指标':run.axis+' '+comparisonSymbol[run.op||'gte']+' '+run.threshold+'%'):'开始'+targetNames[run.target]+'演示';
+  const lines=[heading+' · 初始 K = 4',...run.events.map(e=>{
    const outputs=Object.entries(e.outputs).map(([key,value])=>{
     const label=describe(key,run);
     if(typeof value==='number')return label+' '+value+' MW';
@@ -167,7 +184,7 @@ export default function WaveStage({field,goalText,promptStart,theme,trace,onEven
     if(value&&typeof value==='object'&&'axes' in value)return label+' · '+value.axes.map(a=>a.name+' '+a.value?.toFixed(1)+'%').join('、');
     return label;
    });
-   return e.seq+' · '+e.label+' ｜ K '+e.before+' → '+e.after+'\n输入 '+e.inputs.map(k=>describe(k,run)).join('、')+'\n输出 '+outputs.join('、');
+   return e.seq+' · '+e.label+' ｜ K '+e.before+' → '+e.after+'\n输入 '+e.inputs.map(k=>describe(k,run)).join('、')+'\n输出 '+outputs.join('、')+(run.planner==='kes'?'\n选择原因 '+e.reason:'');
   })];
   if(run.status==='complete'||run.status==='blocked')lines.push(run.reason+' · 共 '+run.events.length+' 步');
   onEvent(run.id,lines);
@@ -176,7 +193,7 @@ export default function WaveStage({field,goalText,promptStart,theme,trace,onEven
  return <>
  <iframe ref={frame} className="radar-frame visible" title="三维雷达海与数据流向" src={src}/>
  <div className="wave-playbar"><select aria-label="演示目标" value={target} disabled={running||busy} onChange={e=>setTarget(e.target.value as DemoTarget)}>{Object.entries(targetNames).map(([id,name])=><option key={id} value={id}>{name}</option>)}</select>
- <details className="wave-goal"><summary>{threshold?axis+' ≥ '+threshold+'%':'目标条件'}</summary><label>指标轴<select value={axis} disabled={running} onChange={e=>setAxis(e.target.value)}>{['平均限值比','最大限值比','越限占比'].map(a=><option key={a}>{a}</option>)}</select></label><label>演示判定阈值（≥，%）<input type="number" min="0" max="150" placeholder="仅计算" disabled={running} value={threshold} onChange={e=>setThreshold(e.target.value)}/></label>{axis==='越限占比'&&<small>占比越高，超过限值的样本越多。</small>}</details>
+ <details className="wave-goal"><summary>{threshold?axis+' '+comparisonSymbol[op]+' '+threshold+'%':'目标条件'}</summary><label>指标轴<select value={axis} disabled={running} onChange={e=>setAxis(e.target.value as ConfirmedKesGoal['axis'])}>{['平均限值比','最大限值比','越限占比'].map(a=><option key={a}>{a}</option>)}</select></label><label>判断方向<select value={op} disabled={running} onChange={e=>setOp(e.target.value as ConfirmedKesGoal['op'])}>{Object.entries(comparisonSymbol).map(([value,symbol])=><option key={value} value={value}>{symbol}</option>)}</select></label><label>判定阈值（%）<input type="number" min="0" max="150" placeholder="仅计算" disabled={running} value={threshold} onChange={e=>setThreshold(e.target.value)}/></label>{axis==='越限占比'&&<small>占比越高，超过限值的样本越多。</small>}</details>
  {running?<button onClick={()=>{setDisplayDemo(true);setPlaying(!playing)}}>{playing?'暂停':'继续演示'}</button>:<button disabled={busy||!data} onClick={()=>void start(target,'manual')}>开始演示</button>}
  {running&&<button disabled={playing||busy} onClick={()=>void step()}>单步</button>}
  {demo&&<button disabled={busy} onClick={reset}>清除轨迹</button>}

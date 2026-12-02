@@ -16,8 +16,8 @@
       if (selector === '#db-field-detail') return host.querySelector(selector);
       return null;
     },
-    selected(id, name) {
-      host.dispatchEvent(new CustomEvent('wave-node-selected', {detail: {id, name}}));
+    selected(id, name, reveal = true) {
+      host.dispatchEvent(new CustomEvent('wave-node-selected', {detail: {id, name, reveal}}));
     },
   };
   window.waveInspector.selected(null, '');

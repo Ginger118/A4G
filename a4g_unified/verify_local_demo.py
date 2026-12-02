@@ -11,6 +11,35 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parent
 
+
+def check_search():
+    from app.local_demo import choose_kes
+    def action(name, inputs, outputs):
+        return {"id":name, "inputs":inputs, "outputs":outputs}
+
+    # The duplicate producer and the dead end expose errors hidden by the
+    # small line-scene fixture, which has a single producer per output.
+    actions = [
+        action("unused", ["scene"], ["unrelated"]),
+        action("long", ["scene"], ["p"]),
+        action("longer", ["p"], ["q"]),
+        action("from_q", ["q"], ["goal"]),
+        action("shortcut", ["scene"], ["a", "b"]),
+        action("from_ab", ["a", "b"], ["goal"]),
+        action("dead_end", ["unavailable"], ["goal"]),
+    ]
+    chosen, _, info = choose_kes(actions, {"scene":object()}, set(), ["goal"])
+    assert chosen["id"] == "shortcut" and info["plan"] == ["shortcut","from_ab"]
+    # A fresh observation changes the next decision without changing the catalog.
+    chosen, _, info = choose_kes(actions, {"scene","q"}, set(), ["goal"])
+    assert chosen["id"] == "from_q" and info["plan"] == ["from_q"]
+    chosen, _, info = choose_kes(actions, {"scene"}, {"shortcut"}, ["goal"])
+    assert info["plan"] == ["long","longer","from_q"]
+    chosen, _, info = choose_kes(actions, {"scene"}, set(), ["no_producer"])
+    assert chosen is None and info["mode"] == "unreachable"
+    chosen, _, info = choose_kes(actions, {"scene"}, set(), ["goal"], max_states=1)
+    assert chosen["id"] in {"long","shortcut"} and info["mode"] == "frontier" and info["explored_states"] == 1
+
 def check(client):
     prefix = "/api/unified/local-demo"
 
@@ -86,6 +115,39 @@ def check(client):
     cancelled = post(f"{prefix}/{reset['id']}/cancel",{"revision":0})
     assert cancelled["status"]=="cancelled"
     post(f"{prefix}/{reset['id']}/step",{"revision":1},409)
+
+    for target,axis,op,threshold,expected in [
+        ("space","最大限值比","eq",110,True),
+        ("space","最大限值比","gt",110,False),
+        ("time","最大限值比","gte",115,True),
+        ("time","平均限值比","lte",100,False),
+        ("spacetime","越限占比","lt",23,True),
+        ("all","平均限值比","lte",100,False),
+    ]:
+        goal_text = f"核验 {target} 的{axis}（{op} {threshold}%）"
+        run = post(prefix+"/start",{"target":target,"axis":axis,"op":op,"threshold":threshold,
+                                    "goal_text":goal_text,"planner":"kes","origin":"local_intent"})
+        while run["status"]=="running":
+            old_known = set(run["known"])
+            run = advance(run)
+            event = run["events"][-1]
+            assert set(event["inputs"]) <= old_known and set(event["outputs"])-old_known
+            assert event["search"]["plan"][0] == event["action"]
+            assert 1 <= event["search"]["explored_states"] <= 5000
+        assert run["evaluation"]["met"] is expected and run["status"]==("complete" if expected else "blocked")
+        assert run["evaluation"]["values"] == {
+            key:next(a["value"] for a in run["known"][key]["axes"] if a["name"]==axis)
+            for key in run["goals"]}
+        assert run["goal_text"] == goal_text and run["op"]==op
+        assert len(run["events"]) == (6 if target in ("space","time") else 8)
+        assert run["scene"]["sha256"] == preview["scene"]["sha256"]
+        if target=="all":
+            assert run["events"][0]["search"]["mode"]=="frontier"
+            assert run["events"][1]["search"]["mode"]=="bfs"
+        if target=="space":
+            assert "metric:time" not in run["known"]
+    post(prefix+"/start",{"op":"between","planner":"kes"},422)
+    post(prefix+"/start",{"planner":"ai"},422)
     login("reviewer")
     assert get(prefix+"/latest") is None
     post(f"{prefix}/{done['id']}/step",{"revision":done["revision"]},404)
@@ -94,7 +156,8 @@ def check(client):
         "k_progress":[len(manual["known"]),*(event["after"] for event in done["events"])],
         "metric_peak":{kind:done["known"]["metric:"+kind]["axes"][0]["value"] for kind in groups},
         "checks":["鉴权及账号隔离","静态值初始可用且动态值按步释放","达标停止",
-                  "三类指标独立重算","手动与工具同轨迹","本地意图单一目标","冲突与重置","字段来源链接"],
+                  "三类指标独立重算","手动与工具同轨迹","本地意图单一目标","冲突与重置","字段来源链接",
+                  "KES 搜索与逐步重规划","五种阈值比较与真实观测判定"],
     }
 
 def main():
@@ -114,6 +177,7 @@ def main():
         with tempfile.TemporaryDirectory(prefix="a4g-left-graph-") as tmp:
             os.environ["AGENT_RUNTIME_DIR"] = tmp
             from app.main import app
+            check_search()
             with TestClient(app) as client:
                 results = check(client)
     print(json.dumps(results,ensure_ascii=False,indent=2))

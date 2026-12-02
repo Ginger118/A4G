@@ -217,7 +217,7 @@ async function start(){
      }
    }
  }
- function select(n,way='out'){
+ function select(n,way='out',reveal=true){
    neighbors=new Set([n.id,...['out','in'].flatMap(side=>linksFor(n,side).map(edge=>neighbor(edge,side).id))]);
    direction=linksFor(n,way).length?way:(way==='out'?'in':'out');
    selected?.el.classList.remove('selected');
@@ -230,7 +230,7 @@ async function start(){
    selected=n;openedAt=performance.now();focus=0;
    approach={x,z,lift:cameraLift,duration};
    n.el.classList.add('selected');
-   updateDirection();rebuildOverlay();details(n);fold($('.right'),false);window.waveInspector?.selected(n.id,n.name);schedule();
+   updateDirection();rebuildOverlay();details(n);fold($('.right'),false);window.waveInspector?.selected(n.id,n.name,reveal);schedule();
  }
  function clear(){approach=null;cameraLift=0;selected?.el.classList.remove('selected');selected=null;focus=0;updateDirection();rebuildOverlay();details(null);window.waveInspector?.selected(null,'');schedule()}
  const flow=$('#flow');
@@ -636,6 +636,13 @@ async function start(){
  window.addEventListener('message',event=>{
   if(event.source!==parent||event.origin!==location.origin)return;
   if(event.data?.type==='demo-state')state(event.data.run);
+  if(event.data?.type==='locate-metric'){
+   const target=event.data.target==='all'?'spacetime':event.data.target;
+   if(['space','time','spacetime'].includes(target)){
+    const n=byId.get('metric:'+target);
+    if(n)select(n,'in',false);
+   }
+  }
   if(event.data?.type==='locate-field'){
    const f=fieldsByKey.get(event.data.field);if(!f)return;
    const n=byId.get(waveFieldBand(f)+':'+f.device_type);

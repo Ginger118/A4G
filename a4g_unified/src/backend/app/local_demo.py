@@ -1,7 +1,10 @@
-"""Local WSC teaching replay. All actions read fixture data or calculate derived values."""
+"""Local WSC planning. Actions observe a fixed scene or calculate derived values."""
 
 import hashlib
 import json
+import math
+import operator
+from collections import defaultdict, deque
 from functools import lru_cache
 from typing import Literal
 
@@ -15,6 +18,11 @@ from .optimization import teaching_bindings
 TARGETS = {"space":"空间", "time":"时间", "spacetime":"时空"}
 Origin = Literal["manual", "ai_tool", "local_intent"]
 Goal = Literal["space", "time", "spacetime", "all"]
+Comparison = Literal["gte", "lte", "gt", "lt", "eq"]
+COMPARISONS = {
+    "gte": ("≥", operator.ge), "lte": ("≤", operator.le),
+    "gt": (">", operator.gt), "lt": ("<", operator.lt), "eq": ("=", operator.eq),
+}
 
 def init():
     store.execute("""CREATE TABLE IF NOT EXISTS local_demo_runs (
@@ -106,6 +114,97 @@ def choose(actions, known, used, goals):
     _, action, reason = min(candidates)
     return action, reason
 
+def choose_kes(actions, known, used, goals, max_depth=7, max_states=5000):
+    """Adapt V0.7 relevantApis / bfsPlan / searchCandidate to unknown measurements.
+
+    Plan over available keys; the executor alone reads the observations. A
+    route predicts how to obtain goal metrics, never their numerical values.
+    Monotone action signatures allow deduplication by the known field set.
+    """
+    initial = frozenset(known)
+    missing = frozenset(goals) - initial
+    info = {"mode":"unreachable", "explored_states":0, "plan":[]}
+    if not missing:
+        return None, "所需指标均已取得", info
+    specs = [(action, frozenset(action["inputs"]), frozenset(action["outputs"]))
+             for action in actions if action["id"] not in used]
+    producers = defaultdict(list)
+    for index, (_, _, outputs) in enumerate(specs):
+        for key in outputs:
+            producers[key].append(index)
+    needed = set(missing)
+    pending = list(missing)
+    relevant = set()
+    while pending:
+        for index in producers[pending.pop()]:
+            if index in relevant:
+                continue
+            relevant.add(index)
+            prereqs = specs[index][1] - initial - needed
+            pending.extend(prereqs)
+            needed.update(prereqs)
+    ordered = [spec for index, spec in enumerate(specs) if index in relevant]
+    queue = deque([(initial, ())])
+    visited = {initial}
+    limited = False
+    by_id = {a["id"]:a for a, _, _ in ordered}
+    while queue:
+        keys, path = queue.popleft()
+        info["explored_states"] += 1
+        if missing <= keys:
+            info.update(mode="bfs", plan=list(path))
+            reason = f"KES 搜索了 {info['explored_states']} 个知识状态，预计 {len(path)} 步取得目标指标。本次只执行首步。"
+            return by_id[path[0]], reason, info
+        for action, inputs, outputs in ordered:
+            if not inputs <= keys or outputs <= keys:
+                continue
+            next_keys = keys | outputs
+            if next_keys in visited:
+                continue
+            if len(path) >= max_depth or len(visited) >= max_states:
+                limited = True
+                continue
+            visited.add(next_keys)
+            queue.append((next_keys, (*path, action["id"])))
+    if limited:
+        # Rank ready actions by direct goal gains, unlocked actions, then
+        # newly acquired relevant fields. Equal ranks retain catalog order.
+        ready = []
+        for action, inputs, outputs in ordered:
+            if inputs <= initial and not outputs <= initial:
+                gains = outputs - initial
+                unlocked = sum(bool(required - initial) and required - initial <= gains
+                               for _, required, _ in ordered)
+                ready.append(((len(gains & missing), unlocked, len(gains & needed)), action))
+        if ready:
+            (direct, unlocked, _), action = max(ready, key=lambda pair: pair[0])
+            info.update(mode="frontier", plan=[action["id"]])
+            reason = f"KES 有限搜索暂未覆盖完整路径。本步可获得 {direct} 个目标字段，解锁 {unlocked} 个相关动作。"
+            return action, reason, info
+    return None, "目标依赖无法从当前已知字段和可执行动作取得", info
+
+def finish_goal(run):
+    threshold = run.get("threshold")
+    if threshold is None:
+        run.update(status="complete", reason="所选指标均已计算")
+        return
+    op = run.get("op", "gte")
+    symbol, compare = COMPARISONS[op]
+    values = {}
+    matches = []
+    for key in run["goals"]:
+        value = next(a["value"] for a in run["known"][key]["axes"] if a["name"] == run["axis"])
+        values[key] = value
+        # Tolerate only arithmetic roundoff. Never compare rounded UI labels.
+        at_boundary = math.isclose(value, threshold, rel_tol=1e-12, abs_tol=1e-12)
+        matches.append(compare(threshold if at_boundary else value, threshold))
+    matched = all(matches)
+    readings = "、".join(f"{TARGETS[k.split(':')[1]]} {v:.6g}%" for k,v in values.items())
+    run["evaluation"] = {"axis":run["axis"], "op":op, "threshold":threshold, "values":values, "met":matched}
+    reason = f"{run['axis']} {symbol} {threshold:g}% · {readings} · "
+    run.update(status="complete" if matched else "blocked",
+               reason=reason + ("快照观测已满足" if matched else "未满足，现有动作仅能读取和计算此快照"))
+
 def metric(action, known):
     ratios = []
     for field in action["inputs"]:
@@ -171,6 +270,9 @@ class Start(Strict):
     origin: Origin = "manual"
     axis: Literal["最大限值比","平均限值比","越限占比"] = "平均限值比"
     threshold: float | None = Field(default=None,ge=0,le=150)
+    op: Comparison = "gte"
+    goal_text: str = Field(default="", max_length=6000)
+    planner: Literal["kes"] | None = None
 
 class Revision(Strict):
     revision: int = Field(ge=0)
@@ -202,7 +304,9 @@ def build_router(actor):
     @router.post("/start",operation_id="start_local_demo")
     def start(body: Start,user=Depends(actor)):
         run = new_run({**scene(),"graph_version":2},body.target,body.origin)
-        run.update(axis=body.axis,threshold=body.threshold)
+        run.update(axis=body.axis, threshold=body.threshold, op=body.op, goal_text=body.goal_text)
+        if body.planner:
+            run["planner"] = body.planner
         response = view(run)
         with store.db() as db:
             db.execute("BEGIN IMMEDIATE")
@@ -229,27 +333,28 @@ def build_router(actor):
                 run.update(status="blocked",reason="步数预算已用尽")
             else:
                 known = run["known"]
-                search = choose(catalog(run["fixture"]),known,{event["action"] for event in run["events"]},run["goals"])
-                if search is None:
-                    run.update(status="blocked",reason="没有输入齐备且能推进目标的动作")
+                actions = catalog(run["fixture"])
+                used = {event["action"] for event in run["events"]}
+                search_info = None
+                if run.get("planner") == "kes":
+                    action, reason, search_info = choose_kes(actions, known, used, run["goals"])
                 else:
-                    action, reason = search
+                    action, reason = choose(actions, known, used, run["goals"]) or (None, "没有输入齐备且能推进目标的动作")
+                if action is None:
+                    run.update(status="blocked", reason=reason)
+                else:
                     before = len(known)
                     outputs = execute(action,run)
                     if set(outputs) != set(action["outputs"]):
                         raise HTTPException(422,"输出未通过演示契约")
                     known.update(outputs)
-                    run["events"].append({"seq":len(run["events"])+1,"action":action["id"],"label":action["name"],
-                                          "reason":reason,"inputs":action["inputs"],"outputs":outputs,
-                                          "before":before,"after":len(known)})
+                    event = {"seq":len(run["events"])+1,"action":action["id"],"label":action["name"],"reason":reason,
+                             "inputs":action["inputs"],"outputs":outputs,"before":before,"after":len(known)}
+                    if search_info is not None:
+                        event["search"] = search_info
+                    run["events"].append(event)
                     if all(k in known for k in run["goals"]):
-                        threshold=run.get("threshold")
-                        if threshold is None:
-                            run.update(status="complete",reason="所选指标均已计算")
-                        else:
-                            values=[next(a["value"] for a in known[k]["axes"] if a["name"]==run["axis"]) for k in run["goals"]]
-                            met=all(v >= threshold for v in values)
-                            run.update(status="complete" if met else "blocked", reason=f"{run['axis']}目标 ≥ {threshold:g}% · "+("已满足" if met else "未满足，当前观测动作已用尽"))
+                        finish_goal(run)
             run["revision"] += 1
             db.execute("UPDATE local_demo_runs SET body=? WHERE id=? AND owner=?",(store.dumps(run),run_id,owner))
         return view(run)

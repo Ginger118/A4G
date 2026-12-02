@@ -24,3 +24,26 @@
 .effort-range::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--purple-fill);background:white}
 .effort-range::-moz-range-thumb{width:21px;height:21px;border-radius:50%;border:2px solid var(--purple-fill);background:white}
 .effort-levels{margin-top:5px}
+.composer-modes{display:flex;width:max-content;max-width:100%;gap:2px;margin:0 auto 7px;padding:3px;border:1px solid var(--stroke);border-radius:16px;background:var(--surface-page)}
+.composer-modes button{border:0;border-radius:12px;background:none;color:var(--fg-muted);padding:4px 12px;font:inherit;font-size:12px;cursor:pointer}
+.composer-modes button[aria-pressed=true]{color:var(--fg);background:var(--surface-raised);font-weight:600}
+.input-shell.dragging-files{outline:2px solid var(--purple);outline-offset:2px}
+.file-drop-hint,.composer-file-hint,.composer-table-choice{display:block;padding:3px 7px;color:var(--fg-muted);font-size:12px}
+.composer-files,.sent-file-list,.inspector-materials{list-style:none;padding:0;margin:0}
+.composer-files{display:flex;flex-wrap:wrap;gap:5px;max-height:135px;overflow:auto}
+.composer-files li{display:flex;align-items:center;gap:5px;max-width:min(100%,245px);padding:5px 7px;border:1px solid var(--stroke);border-radius:8px;background:var(--surface-raised);color:var(--fg-soft);font-size:12px}
+.composer-files li>div{min-width:0}.composer-files a,.composer-files strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:inherit;color:inherit}
+.composer-files small,.inspector-materials small,.sent-file-list small{display:block;font-size:10px;color:var(--fg-muted)}
+.composer-files li button,.existing-files-dialog header button{border:0;background:none;color:var(--fg-soft);font:inherit;cursor:pointer}
+.composer-files progress{display:block;height:4px;width:100%;accent-color:var(--purple-fill)}
+.sent-file-list,.inspector-materials{margin-top:7px}.sent-file-list li,.inspector-materials li{margin:4px 0;overflow-wrap:anywhere}
+.sent-file-list a,.inspector-materials a{color:inherit}
+.existing-files-dialog{width:min(400px,calc(100vw - 32px));max-height:80dvh;border-radius:12px;border:1px solid var(--stroke);background:var(--surface-card);color:var(--fg);padding:16px}
+.existing-files-dialog::backdrop{background:#10101670}
+.existing-files-dialog header,.existing-files-dialog footer{display:flex;align-items:center;justify-content:space-between}
+.existing-files-dialog h2{font-size:16px;margin:0}
+.existing-files-dialog>input{box-sizing:border-box;width:100%;padding:8px;margin:12px 0 5px;color:var(--fg);background:var(--surface-page);border:1px solid var(--stroke);border-radius:6px}
+.existing-files-scroll{max-height:46dvh;overflow:auto}
+.existing-files-scroll label{display:flex;gap:9px;align-items:center;overflow-wrap:anywhere;padding:7px 0;font-size:13px;cursor:pointer}
+.existing-files-scroll small{display:block;color:var(--fg-muted);font-size:11px}
+.existing-files-dialog footer{justify-content:flex-end;margin-top:8px}
