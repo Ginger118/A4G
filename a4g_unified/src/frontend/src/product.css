@@ -1,12 +1,12 @@
 /* A4G-specific visual identity: violet surfaces, original sequence mark and animated state sea.
    Layout is original; reference applications inform only interaction patterns. */
 /* Reuse original sequence mark and original theme.css purple tokens. */
-.product-rail .brand-mark{flex:none}
-.product-wordmark .brand-mark{flex:none}
+.product-rail .brand-mark{flex:none;scale:.72}
+.product-wordmark .brand-mark{flex:none;scale:.86}
 .product-shell{--rail-width:60px;--record-width:272px;--product-header:52px;min-width:0}
 .product-rail{position:fixed;z-index:45;top:0;bottom:0;left:0;width:var(--rail-width);display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 0 13px;border-right:1px solid var(--stroke);background:var(--surface-nav)}
 .product-rail button{border:0;background:transparent;cursor:pointer;display:grid;place-items:center;color:var(--fg-muted);border-radius:11px;width:42px;height:42px;flex:none;transition:background .19s,color .19s,transform .19s}
-.product-rail .rail-logo{margin-bottom:4px;background:linear-gradient(145deg,var(--purple-soft),transparent)}.rail-divider{width:24px;height:1px;background:var(--stroke);margin:1px 0 4px}.product-rail .rail-button:hover{background:var(--surface-hover);color:var(--fg);transform:translateY(-1px)}
+.product-rail .rail-logo{margin-bottom:4px;background:transparent}.rail-divider{width:24px;height:1px;background:var(--stroke);margin:1px 0 4px}.product-rail .rail-button:hover{background:var(--surface-hover);color:var(--fg);transform:translateY(-1px)}
 .product-rail .rail-button.active{background:var(--purple-soft);color:var(--purple);box-shadow:inset 2px 0 0 var(--purple)}.rail-spacer{flex:1}.product-rail .rail-avatar{border-radius:50%;width:33px;height:33px;background:var(--purple-fill);color:#fff;font-size:13px;font-weight:650}
 .app-shell.product-shell .main-shell{margin-left:var(--rail-width);width:calc(100% - var(--rail-width));min-width:0;transition:margin-left .22s ease,width .22s ease}.app-shell.product-shell.records-open .main-shell{margin-left:calc(var(--rail-width) + var(--record-width));width:calc(100% - var(--rail-width) - var(--record-width))}
 .app-shell.product-shell .product-topbar{height:var(--product-header);min-height:var(--product-header);padding:0 18px;gap:12px;justify-content:flex-start}

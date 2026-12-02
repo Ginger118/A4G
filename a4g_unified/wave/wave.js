@@ -547,8 +547,73 @@ async function start(){
  document.onkeydown=e=>{if(e.target.tagName==='INPUT')return;if(e.key==='Escape'){if(fieldPanel){const i=activeAxis;showFields(i);axisEls[i].focus();return}clear();fold($('.right'),true)}};
  $('#search').oninput=directory;directory();details(null);resize();new ResizeObserver(resize).observe(sea);window.addEventListener('resize',resize);
  const traceId=params.get('run');
+ let activeDemo=null, latestTrace=null, showingKnown=null;
+ const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
+ const counter=$('#known-count'),inventory=$('#known-list');
+ counter.setAttribute('aria-live','polite');
+ function fieldPresentation(key){
+  if(showingKnown?.source==='trace'){
+   const value=showingKnown.known[key];
+   return {label:value.label,source:value.nodeId,detail:value.detail};
+  }
+  const [kind,id,tick]=key.split(':');
+  if(kind==='power'){
+   const at=showingKnown?.scene?.observed_at?.[Number(tick)]?.slice(11,16)||'';
+   return {label:id+' 有功 '+at,source:'model:interplantACLine'};
+  }
+  if(kind==='samples')return {label:id+' 断面指标',source:'indicator:interplantACLine'};
+  if(kind==='metric')return {label:({space:'空间',time:'时间',spacetime:'时空'}[id]||id)+'指标',source:key};
+  if(kind==='limit')return {label:id+' 静态限值',source:'base:interplantACLine'};
+  if(kind==='window')return {label:'观测时刻',source:'local:read'};
+  return {label:key==='scene'?'场景':key,source:null};
+ }
+ function flightOrigin(nodeId){
+  const rect=sea.getBoundingClientRect();
+  const point=byId.get(nodeId)?.point;
+  // A focused camera may place the surveyed entity outside the viewport.
+  // Project to the near edge so the destination remains the actual K badge.
+  return {
+   x:rect.left+clamp(point?.x??rect.width*.5,12,Math.max(12,rect.width-12)),
+   y:rect.top+clamp(point?.y??rect.height*.5,15,Math.max(15,rect.height-15)),
+  };
+ }
+ function reportFieldProgress(count){
+  if(!embedded||!activeDemo||showingKnown!==activeDemo)return;
+  parent.postMessage({type:'demo-field-progress',id:activeDemo.id,revision:activeDemo.revision,count},location.origin);
+ }
+ const knownDisplay=new KnownFieldArrivals({
+  render(keys,active){
+   const trace=showingKnown?.source==='trace';
+   counter.textContent=active?(trace?'本任务已取字段 '+keys.size+' / 2':'K = '+keys.size+' · 已知集合'):'尚未采集';
+   inventory.replaceChildren();
+   for(const key of keys){
+    const field=fieldPresentation(key);
+    const li=element('li',inventory,field.detail||field.label+' · '+key);
+    li.dataset.fieldKey=key;
+   }
+   reportFieldProgress(keys.size);
+  },
+  fly(key,event,arrive,index){
+   const field=fieldPresentation(key);
+   if(!counter.getClientRects().length){arrive();return}
+   return launchKnownField({key,label:field.label,index,origin:flightOrigin(field.source),counter,arrive});
+  },
+ });
+ function presentKnown(animate=true){
+  showingKnown=activeDemo||latestTrace;
+  knownDisplay.update(showingKnown,animate&&!document.hidden&&!motionPreference.matches);
+ }
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)presentKnown(false)});
+ motionPreference.addEventListener('change',()=>{if(motionPreference.matches)presentKnown(false)});
+ window.addEventListener('pagehide',()=>knownDisplay.update(null));
+ window.addEventListener('pageshow',ev=>{if(ev.persisted)presentKnown(false)});
+
  const startView=traceId?(data,view)=>startUnifiedTrace(data,view,traceId,embedded):startEmbeddedPreview;
  startView(space,{
+   traceKnown(snapshot,animate){
+    latestTrace=snapshot;
+    if(!activeDemo)presentKnown(animate);
+   },
    acquired(field){
      const key=JSON.stringify([field.device_type,field.category,field.json_path]);exploredFields.add(key);
      if(fieldPanel)for(const li of fieldPanel.querySelectorAll('li'))if(li.dataset.fieldKey===key)li.classList.add('acquired');
@@ -571,11 +636,14 @@ async function start(){
    return JSON.stringify([selected.groups,selected.axisValues,selected.axisLabels,selected.detail]);
  }
  function state(run){
+   if(run&&activeDemo?.id===run.id&&run.revision<activeDemo.revision)return;
+   const forward=Boolean(run&&activeDemo?.id===run.id&&run.revision===activeDemo.revision+1);
    const previousValues=selectedValues();
-   const known=run?.known||{},keys=Object.keys(known);
-   $('#known-count').textContent=run?'K = '+keys.length+' · 已知集合':'尚未采集';
-   $('#known-list').replaceChildren();
-   keys.forEach(key=>element('li',$('#known-list'),key));
+   const known=run?.known||{};
+   activeDemo=run;
+   presentKnown();
+   // The host may have reloaded or re-sent a revision that was already visible.
+   reportFieldProgress(knownDisplay.visible.size);
    for(const n of demoNodes){
     delete n.axisLabels;delete n.axisValues;
     const metric=known[n.id];
@@ -611,7 +679,7 @@ async function start(){
      last.action==='entity'?[['model:interplantACLine','local:calculate'],['local:calculate','indicator:interplantACLine']]:
      last.action==='spacetime'?[['metric:space','metric:spacetime'],['metric:time','metric:spacetime']]:
      [['indicator:interplantACLine','metric:'+last.action]];
-    arrivals=pairs.map(([from,to],i)=>({from,to,start:performance.now()+i*130}));
+    arrivals=forward&&!motionPreference.matches?pairs.map(([from,to],i)=>({from,to,start:performance.now()+i*130})):[];
     operationNodes=new Set(pairs.flat());
    }else if(!run){arrivals=[];operationNodes.clear()}
    lastEvent=tag;

@@ -51,7 +51,8 @@ function startWaveExploration(data,view){
 function startUnifiedTrace(data,view,runId,embedded=false){
  const get=id=>document.getElementById(id), list=get('known-list'), events=get('events');
  const fields=new Map(data.fields.map(f=>[f.id,f])), seen=new Set();
- let seq=0, focused=false;
+ let seq=0, focused=false, initialized=false, fetching=false;
+ const observations=Object.create(null);
  get('goal').disabled=true;
  get('goal').add(new Option('统合任务 · 只读轨迹','unified'));
  get('goal').value='unified';
@@ -64,6 +65,8 @@ function startUnifiedTrace(data,view,runId,embedded=false){
  if(embedded){notice.classList.add('embedded-trace');notice.append(info)}else notice.append(link,title,info,desc);document.body.append(notice);
  const log=text=>{const li=document.createElement('li');li.textContent=text;events.append(li);};
  async function refresh(){
+  if(fetching)return;
+  fetching=true;
   try{
    const res=await fetch('/api/unified/runs/'+encodeURIComponent(runId));
    if(!res.ok)throw Error('任务不可读取，请在序流登录或核对任务 ID');
@@ -72,23 +75,31 @@ function startUnifiedTrace(data,view,runId,embedded=false){
    for(const e of run.events){
     if(e.seq<=seq)continue;
     log(e.seq+' · '+e.label);
+    const outputs=Object.create(null);
     for(const observed of e.observed_fields){
      const field=fields.get(observed.field_id);
      if(!field){log('目录暂未映射 '+observed.key);continue}
      if(!seen.has(field.id)){
       seen.add(field.id);view.acquired(field);
-      const item=document.createElement('li');
-      item.textContent=field.json_path+' · '+observed.unit+' · '+observed.values.map(v=>v.line_id+': '+v.value).join(' / ');
-      list.append(item);
+      const detail=field.json_path+' · '+observed.unit+' · '+observed.values.map(v=>v.line_id+': '+v.value).join(' / ');
+      if(view.traceKnown){
+       observations[field.id]=outputs[field.id]={nodeId:waveFieldBand(field)+':'+field.device_type,label:field.label||field.json_path,detail};
+      }else{
+       const item=document.createElement('li');item.textContent=detail;list.append(item);
+      }
      }
      if(!focused){focused=true;view.focusOperation({device:field.device_type});}
     }
     if(e.operation==='calculate'){log('程序计算：'+e.output.over_limit_count+' 项超过给定限值');if(e.output.indicator_id){log('已写回数据库指标 · '+e.output.indicator_key);view.produced?.(e.output.indicator_id)}}
     seq=e.seq;
+    if(initialized)view.traceKnown?.({id:'trace:'+runId,source:'trace',revision:seq,known:{...observations},events:[{seq,outputs}]},true);
    }
-   get('known-count').textContent='本任务已取字段 '+seen.size+' / 2';
+   if(view.traceKnown){
+    if(!initialized)view.traceKnown({id:'trace:'+runId,source:'trace',revision:seq,known:{...observations},events:[]},false);
+   }else get('known-count').textContent='本任务已取字段 '+seen.size+' / 2';
+   initialized=true;
    if(!embedded&&seq&&!get('process').open)view.showLog();
-  }catch(e){info.textContent=e.message}
+  }catch(e){info.textContent=e.message}finally{fetching=false}
  }
  refresh();setInterval(refresh,1000);
 }

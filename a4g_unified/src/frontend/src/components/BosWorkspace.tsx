@@ -1,6 +1,7 @@
 import {useCallback,useEffect,useRef,useState, type FormEvent} from 'react';
 import './bos.css';
 import dictionarySkin from './dictionary-skin.css?inline';
+import interfaceSkin from './interface-dictionary.css?inline';
 
 type Scalar=string|number|boolean;
 type Field={key:string;label:string;aliases:string[];value_type:'number'|'integer'|'text'|'boolean'|'structured';unit:string|null;requires_unit:boolean;states:Record<string,Scalar>;requires_state_map:boolean;description:string;source?:string;id?:string;device_type?:string;category?:string;schema?:string;json_path?:string;go_type?:string;state_class?:string;metadata_status?:string;origin?:string;observation_count?:number;read_only?:boolean};
@@ -30,8 +31,24 @@ function DictionaryFrame({tab,theme}:{tab:number;theme:string}){
    doc.documentElement.style.setProperty('--'+name,host.getPropertyValue('--'+name));
   }
   doc.documentElement.style.colorScheme=theme;
+  doc.documentElement.dataset.theme=theme;
+  // Both the original protocol atlas and the public sample can be opened
+  // from field links inside the iframe, independently of the parent tab.
+  const isProtocol=Boolean(doc.getElementById('domain-nav'))||doc.body?.dataset.mode==='rpc';
+  doc.documentElement.dataset.dictionary=isProtocol?'interfaces':'domain';
   if(!doc.getElementById('bos-skin')){
-   const style=doc.createElement('style');style.id='bos-skin';style.textContent=dictionarySkin;doc.head.append(style);
+   if(isProtocol){
+    const toolbar=doc.querySelector('.topbar');
+    const brand=toolbar?.querySelector('.brand');
+    const heading=doc.querySelector('.main>.pageheading');
+    // Move the original heading and controls so their listeners remain attached.
+    if(brand&&heading){
+     const title=heading.querySelector('h1');
+     if(title)title.textContent='接口目录';
+     brand.replaceWith(heading);
+    }
+   }
+   const style=doc.createElement('style');style.id='bos-skin';style.textContent=isProtocol?dictionarySkin+'\n'+interfaceSkin:dictionarySkin;doc.head.append(style);
   }
  },[theme]);
  useEffect(applyTheme,[applyTheme]);

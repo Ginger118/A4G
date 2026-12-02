@@ -116,6 +116,24 @@ def check(client):
     assert cancelled["status"]=="cancelled"
     post(f"{prefix}/{reset['id']}/step",{"revision":1},409)
 
+    old = post(prefix+"/start",{"target":"all","origin":"manual"})
+    old = advance(old)
+    assert "planner" not in old and "search" not in old["events"][0]
+    step_url = f"{prefix}/{old['id']}/step"
+    post(step_url,{"revision":0,"planner":"kes"},409)
+    post(step_url,{"revision":old["revision"],"planner":"ai"},422)
+    assert get(prefix+"/latest")==old
+    upgraded = post(step_url,{"revision":old["revision"],"planner":"kes"})
+    assert upgraded["id"]==old["id"] and upgraded["planner"]=="kes"
+    assert upgraded["events"][:-1]==old["events"] and upgraded["events"][-1]["search"]["mode"]=="bfs"
+    assert all(upgraded["known"][key]==value for key,value in old["known"].items())
+    post(step_url,{"revision":old["revision"],"planner":"kes"},409)
+    assert get(prefix+"/latest")==upgraded
+    resumed = finish(upgraded)
+    assert resumed["known"]==done["known"] and resumed["origin"]=="manual"
+    assert all(e["search"]["plan"][0]==e["action"] for e in resumed["events"][1:])
+    assert get(prefix+"/history")[0]==resumed
+
     for target,axis,op,threshold,expected in [
         ("space","最大限值比","eq",110,True),
         ("space","最大限值比","gt",110,False),
@@ -157,7 +175,7 @@ def check(client):
         "metric_peak":{kind:done["known"]["metric:"+kind]["axes"][0]["value"] for kind in groups},
         "checks":["鉴权及账号隔离","静态值初始可用且动态值按步释放","达标停止",
                   "三类指标独立重算","手动与工具同轨迹","本地意图单一目标","冲突与重置","字段来源链接",
-                  "KES 搜索与逐步重规划","五种阈值比较与真实观测判定"],
+                  "KES 搜索与逐步重规划","五种阈值比较与真实观测判定","旧任务原地切换与 KES 轨迹续存"],
     }
 
 def main():

@@ -277,6 +277,9 @@ class Start(Strict):
 class Revision(Strict):
     revision: int = Field(ge=0)
 
+class Step(Revision):
+    planner: Literal["kes"] | None = None
+
 def new_run(fixture, target, origin, status="running"):
     goals = [f"metric:{k}" for k in (TARGETS if target=="all" else (target,))]
     known = {"scene":fixture["id"],**{f"limit:{e['id']}":e["limit_mw"] for e in fixture["entities"]}}
@@ -318,7 +321,7 @@ def build_router(actor):
             db.execute("INSERT INTO local_demo_runs VALUES (?,?,?)",(run["id"],user["id"],store.dumps(run)))
         return response
 
-    def change(run_id, revision, owner, cancel=False):
+    def change(run_id, revision, owner, cancel=False, planner=None):
         with store.db() as db:
             db.execute("BEGIN IMMEDIATE")
             row = db.execute("SELECT body FROM local_demo_runs WHERE id=? AND owner=?",(run_id,owner)).fetchone()
@@ -333,6 +336,8 @@ def build_router(actor):
                 run.update(status="blocked",reason="步数预算已用尽")
             else:
                 known = run["known"]
+                if planner is not None:
+                    run["planner"] = planner
                 actions = catalog(run["fixture"])
                 used = {event["action"] for event in run["events"]}
                 search_info = None
@@ -360,8 +365,8 @@ def build_router(actor):
         return view(run)
 
     @router.post("/{run_id}/step")
-    def step(run_id: str,body: Revision,user=Depends(actor)):
-        return change(run_id,body.revision,user["id"])
+    def step(run_id: str,body: Step,user=Depends(actor)):
+        return change(run_id,body.revision,user["id"],planner=body.planner)
 
     @router.post("/{run_id}/cancel")
     def cancel(run_id: str,body: Revision,user=Depends(actor)):

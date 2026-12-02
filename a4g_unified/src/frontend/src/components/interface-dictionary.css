@@ -1,0 +1,92 @@
+/* Applies inside the protocol iframe only. The navigation, selections and
+   schema/graph renderers continue to belong to the loaded dictionary. */
+:root[data-dictionary=interfaces]{
+ --atlas-folder:#ae8235;
+ --atlas-path:#8b8295;
+ accent-color:var(--purple);
+}
+:root[data-dictionary=interfaces][data-theme=dark]{--atlas-folder:#d8b263;--atlas-path:#92879e}
+html[data-dictionary=interfaces] body{font:14px/1.5 system-ui,-apple-system,sans-serif;color:var(--fg);background:var(--surface-page)}
+html[data-dictionary=interfaces] :focus-visible{outline:2px solid var(--purple);outline-offset:2px}
+html[data-dictionary=interfaces] :is(.domainnav,.results,.listpane,.detailpane,.detailbody,.service-options){scrollbar-color:var(--stroke) transparent}
+html[data-dictionary=interfaces] :is(.listpane,.detailpane)::-webkit-scrollbar-track{background:var(--surface-card)}
+html[data-dictionary=interfaces] :is(.listpane,.detailpane)::-webkit-scrollbar-thumb{background:var(--stroke);border-color:var(--surface-card)}
+
+/* Use a single page heading and the same compact controls as the data tree. */
+html[data-dictionary=interfaces] .topbar{
+ height:auto;min-height:48px;padding:8px clamp(12px,2vw,24px);
+ background:var(--surface-card);color:var(--fg);border-color:var(--stroke)
+}
+html[data-dictionary=interfaces] body:has(>.topbar){display:flex;flex-direction:column;height:100dvh}
+html[data-dictionary=interfaces] .topbar .pageheading{flex:1;min-width:0;justify-content:space-between}
+html[data-dictionary=interfaces] .pageheading h1{display:flex;align-items:center;gap:8px}
+html[data-dictionary=interfaces] :is(.pageheading h1,.domainbutton,.servicegroup>summary)::before{
+ content:"";flex:0 0 17px;width:17px;height:13px;display:inline-block;
+ background:var(--atlas-folder);
+ clip-path:polygon(0 8%,38% 8%,49% 24%,97% 24%,100% 29%,100% 94%,97% 100%,4% 100%,0 94%);
+}
+html[data-dictionary=interfaces] .pageheading h1::before{width:19px;height:15px}
+html[data-dictionary=interfaces] .topactions{gap:6px;flex-wrap:wrap}
+html[data-dictionary=interfaces] :is(.topactions .btn,.graphbuttons button,.graph-export,.iconbutton,.service-toggle,.sidebar-collapse,.help-icon){
+ border:1px solid var(--stroke);border-radius:7px;background:var(--surface-raised);color:var(--fg-soft);box-shadow:none
+}
+html[data-dictionary=interfaces] .topactions .btn.primary{background:var(--purple-soft);border-color:var(--purple-border);color:var(--purple)}
+html[data-dictionary=interfaces] .layout{position:relative;height:auto;min-height:0;flex:1;grid-template-columns:clamp(170px,19%,242px) minmax(0,1fr)}
+html[data-dictionary=interfaces] .layout.sidebar-collapsed{grid-template-columns:minmax(0,1fr)}
+html[data-dictionary=interfaces] .main{padding:clamp(10px,1.6vw,22px);background:var(--surface-page)}
+html[data-dictionary=interfaces] .pageheading h1{font-size:clamp(19px,2vw,25px);letter-spacing:-.02em;color:var(--fg);margin:0}
+html[data-dictionary=interfaces] .sidebar{background:var(--surface-card);border-right:1px solid var(--stroke);color:var(--fg-soft)}
+html[data-dictionary=interfaces] :is(.sidebar,.domain-entry,.interface-domain-group,.selection-panel,.service-option,.panel,.toolbar,.workspace,.listpane,.detailpane,.schemahead,.fieldtable th,.fieldtable td,.servicegroup,.rpcrow,.graphstage,.graph-tools,.graphhint,.graphbar,.footnote,.domain-summary,.project-overview,.tabs,.schemaitem,.codebox,.active-filters,.help-icon,.detailtop,.panehead,.navfoot,.stat){border-color:var(--stroke);box-shadow:none}
+html[data-dictionary=interfaces] :is(.sidebar,.selection-panel,.servicegroup,.rpcrow,.project-overview,.stat,.workspace,.listpane,.detailpane,.fieldtable th,.service-option){background:var(--surface-card);color:var(--fg)}
+html[data-dictionary=interfaces] :is(.domainnav .domainbutton,.interface-group-actions,.picker-actions,.navfoot,.eyebrow,.sectionlabel,.fieldnumber,.sourcepath,.graphhint,.description,.direction,.scalartype,.fieldcomment,.fieldlabel,.filter-stats-heading>span,.service-option-caption small,.service-option-count,.fieldcount,.graph-percent,.project-overview>div,#interface-scope-note,.crumb,.service-toggle,.chevron,.context-copy,.picker-empty,.footnote){color:var(--fg-muted)}
+html[data-dictionary=interfaces] :is(.navintro h2,.sidebar .navtitle,.filter-stats-heading h2,.stat strong,.servicetitle,.fieldname,.rpcrow .rpcname,.detailtitle,.detailbody h2,.detailbody h3,.empty strong,.service-option-caption strong){color:var(--fg)}
+html[data-dictionary=interfaces] .domain-entry .domainbutton{gap:7px;border:1px solid transparent;background:transparent;border-radius:6px;min-height:33px;padding:4px 6px;color:var(--fg-soft)}
+html[data-dictionary=interfaces] .domainbutton .label{flex:1}
+html[data-dictionary=interfaces] :is(.count,.domainbutton .label small,.interface-domain-group>summary strong,.interface-group-actions label,.interface-group-actions .picker-clear,.domain-search-area .picker-clear,.domain-search-area .picker-actions output){color:var(--fg-muted)}
+html[data-dictionary=interfaces] :is(.interface-domain-group>summary,.selection-panel>summary){color:var(--fg-soft)}
+html[data-dictionary=interfaces] .interface-domain-group>summary::before{color:var(--fg-muted)}
+html[data-dictionary=interfaces] :is(input,select,.searchbox input,.domain-search-area input[type=search],.service-picker-body>input){
+ color:var(--fg);background:var(--surface-page);border-color:var(--stroke);box-shadow:none
+}
+html[data-dictionary=interfaces] input::placeholder{color:var(--fg-muted)}
+html[data-dictionary=interfaces] :is(.domain-entry,.picker-actions,.interface-group-actions,.service-option) input[type=checkbox]{accent-color:var(--purple)}
+html[data-dictionary=interfaces] .toolbar select{appearance:auto;background:var(--surface-raised);padding-right:6px}
+html[data-dictionary=interfaces] :is(.toolbar svg,.searchbox kbd){color:var(--fg-muted);border-color:var(--stroke)}
+html[data-dictionary=interfaces] :is(.interface-switch,.graph-tools,.domain-summary,.panehead,.listpane .panehead,.servicegroup summary,.codebox,.schemahead,.schemaitem,.schemaindex,.tag,.layerlegend span,.selection-panel>summary output,#interface-switches,.graphbuttons button){background:var(--surface-raised);color:var(--fg-soft);border-color:var(--stroke)}
+html[data-dictionary=interfaces] .interface-switch strong{color:inherit}
+html[data-dictionary=interfaces] .servicegroup summary{min-height:36px;gap:7px}
+html[data-dictionary=interfaces] .servicegroup summary .chevron{order:-1}
+html[data-dictionary=interfaces] .rpcrow{padding-left:14px;border-left:3px solid transparent}
+html[data-dictionary=interfaces] .rpcrow .rpcdesc{color:var(--fg-soft)}
+html[data-dictionary=interfaces] :is(.domainbutton,.rpcrow,.service-option,.tab,.btn,.service-toggle,.canvas-control,.graph-export,.iconbutton,.sidebar-collapse,.help-icon,.interface-switch):hover{background:var(--surface-hover);color:var(--fg);border-color:var(--purple-border)}
+html[data-dictionary=interfaces] :is(.domainbutton.active,.rpcrow.active,.service-option.selected,.interface-switch.active,.tag.teal,.tag.blue,.direction.output,.active-filters,.graph-field-link,.tab.active){background:var(--purple-soft);color:var(--purple);border-color:var(--purple-border)}
+html[data-dictionary=interfaces] :is(.domainbutton.active .label,.rpcrow.active .rpcname,.interface-switch.active strong,.typelink,.clear-filters,.picker-clear,.graph-field-link){color:var(--purple)}
+html[data-dictionary=interfaces] .direction{background:none}
+html[data-dictionary=interfaces] :is(.graph-percent,.canvas-control,.crumb,.tab,.graph-export,.help-icon){color:var(--fg-soft)}
+html[data-dictionary=interfaces] :is(.filtered-stat-cards .stat,.tag.orange,.notice){border-color:var(--stroke);background:var(--surface-card);color:var(--fg-soft)}
+html[data-dictionary=interfaces] :is(.hover-tooltip,#toast){background:var(--surface-raised);color:var(--fg);border:1px solid var(--stroke);box-shadow:0 4px 14px #0002}
+html[data-dictionary=interfaces] .graphstage{background:radial-gradient(var(--stroke) 1px,transparent 1px) 0 0/18px 18px var(--surface-page)}
+html[data-dictionary=interfaces] .graphstage svg text{fill:var(--fg)}
+html[data-dictionary=interfaces] .graphstage .graph-field-link{fill:var(--purple)}
+html[data-dictionary=interfaces] .graphstage .node rect[stroke]{stroke:var(--purple-border);fill:var(--surface-card)}
+html[data-dictionary=interfaces] .graphstage .node rect:not([stroke]){fill:var(--purple)}
+html[data-dictionary=interfaces] .graphstage path[marker-end]{stroke:var(--atlas-path)}
+html[data-dictionary=interfaces] .graphstage marker path{fill:var(--atlas-path)}
+
+/* Public sample pages have native details/summary and use the same folders. */
+html[data-dictionary=interfaces] body[data-mode=rpc] #tree summary{padding:7px 5px}
+html[data-dictionary=interfaces] body[data-mode=rpc] #tree details:has(>details)>summary::before{
+ content:"";display:inline-block;width:16px;height:12px;margin-right:7px;background:var(--atlas-folder);clip-path:polygon(0 8%,38% 8%,49% 24%,100% 24%,100% 100%,0 100%);vertical-align:middle
+}
+@media(max-width:850px){
+ html[data-dictionary=interfaces] body:has(>.topbar){height:auto;min-height:100dvh}
+ html[data-dictionary=interfaces] .layout{min-height:0}
+ html[data-dictionary=interfaces] .main{overflow:visible}
+ html[data-dictionary=interfaces] .topbar{flex-wrap:wrap;gap:8px}
+ html[data-dictionary=interfaces] .topbar .pageheading{flex-basis:100%}
+}
+@media(max-width:600px){
+ html[data-dictionary=interfaces] .layout{display:block}
+ html[data-dictionary=interfaces] .sidebar{position:absolute;top:0;bottom:auto;height:min(65dvh,550px);border:1px solid var(--stroke);box-shadow:0 6px 20px #0002}
+ html[data-dictionary=interfaces] .topbar{padding:7px 10px}
+}

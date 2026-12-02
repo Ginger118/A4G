@@ -32,10 +32,44 @@ function RadarSea(){
  },[]);
  return <canvas ref={canvas} className="landing-sea" aria-hidden="true"/>;
 }
+function LandingMark(){
+ const mark=useRef<HTMLSpanElement>(null);
+ useEffect(()=>{
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  let animations:Animation[]=[];
+  function play(){
+   animations.forEach(animation=>animation.cancel());
+   animations=[];
+   if(motion.matches || !mark.current) return;
+   const cycle=6000;
+   Array.from(mark.current.children).forEach((bar,index)=>{
+    const enter=140+index*130, exit=4150+(2-index)*125;
+    const at=(ms:number,translate:string,opacity:number,easing='ease-out')=>({
+     offset:ms/cycle,translate,opacity,easing
+    });
+    animations.push(bar.animate([
+     at(0,'-27px -26px',0),
+     at(enter,'-27px -26px',0,'cubic-bezier(.15,.68,.24,1)'),
+     at(enter+255,'2px 3px',1),
+     at(enter+380,'0 -1px',1),
+     at(enter+465,'0 0',1),
+     at(exit,'0 0',1,'ease-in'),
+     at(exit+230,'-29px 24px',0),
+     at(cycle,'-29px 24px',0)
+    ],{duration:cycle,iterations:Infinity}));
+   });
+  }
+  play();
+  motion.addEventListener('change',play);
+  return ()=>{motion.removeEventListener('change',play);animations.forEach(animation=>animation.cancel());};
+ },[]);
+ return <span ref={mark} className="brand-mark" aria-hidden="true"><span/><span/><span/></span>;
+}
+
 export default function ProductLanding({onStart}:{onStart:()=>void}){
  return <div className="product-landing">
   <RadarSea/>
-  <header className="landing-nav"><div className="product-wordmark"><span className="brand-mark" aria-hidden="true"><span/><span/><span/></span><strong>序流 <small>A4G</small></strong></div></header>
+  <header className="landing-nav"><div className="product-wordmark"><LandingMark/><strong>序流 <small>A4G</small></strong></div></header>
   <main className="landing-main"><div className="landing-copy"><h1>序流工作台</h1><p>查阅电力知识，在三维状态空间中编排任务、验证结果。</p><button className="landing-start" onClick={onStart}>进入工作台 <span>→</span></button></div>
   </main>
  </div>

@@ -32,5 +32,6 @@ jobs:
       - run: npm.cmd --prefix src/frontend ci
       - run: npm.cmd --prefix src/frontend run build
       - run: npm.cmd --prefix src/frontend test
+      - run: node --test test_known_arrivals.cjs test_demo_playback.cjs
       - run: python verify_attachments.py
       - run: python verify_public.py
