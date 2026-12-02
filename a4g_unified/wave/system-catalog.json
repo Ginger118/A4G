@@ -1,0 +1,154 @@
+{
+  "fields": {
+    "interplantACLine": [
+      [
+        "L1",
+        "sample_line.id",
+        "线路编号",
+        "data/bos_catalog_seed.json",
+        "/fields/0"
+      ],
+      [
+        "L1",
+        "sample_line.limit_mw",
+        "给定有功限值",
+        "data/bos_catalog_seed.json",
+        "/fields/1"
+      ],
+      [
+        "L2",
+        "sample_line.power_mw",
+        "断面有功",
+        "data/bos_catalog_seed.json",
+        "/fields/2"
+      ],
+      [
+        "L3",
+        "sample_line.ratio_pct",
+        "有功限值比",
+        "data/bos_catalog_seed.json",
+        "/fields/3"
+      ]
+    ],
+    "bus": [
+      [
+        "L1",
+        "sample_bus.id",
+        "母线编号",
+        "data/bos_catalog_seed.json",
+        "/fields/4"
+      ],
+      [
+        "L2",
+        "sample_bus.voltage_kv",
+        "断面电压",
+        "data/bos_catalog_seed.json",
+        "/fields/5"
+      ]
+    ]
+  },
+  "domains": [
+    [
+      "合成线路分析",
+      [
+        [
+          "sample.line.ReadPower",
+          "ReadPower(id) → power_mw",
+          "读取断面有功。演示执行器在本机使用合成快照。",
+          [
+            [
+              "input",
+              "id",
+              "sample_line.id",
+              "公开样例映射"
+            ],
+            [
+              "output",
+              "power_mw",
+              "sample_line.power_mw",
+              "公开样例映射"
+            ]
+          ],
+          {
+            "input": [
+              "id"
+            ],
+            "output": [
+              "power_mw"
+            ]
+          }
+        ],
+        [
+          "sample.line.ReadLimit",
+          "ReadLimit(id) → limit_mw",
+          "读取给定限值。演示执行器在本机使用合成快照。",
+          [
+            [
+              "input",
+              "id",
+              "sample_line.id",
+              "公开样例映射"
+            ],
+            [
+              "output",
+              "limit_mw",
+              "sample_line.limit_mw",
+              "公开样例映射"
+            ]
+          ],
+          {
+            "input": [
+              "id"
+            ],
+            "output": [
+              "limit_mw"
+            ]
+          }
+        ],
+        [
+          "sample.line.ComputeRatio",
+          "ComputeRatio(power_mw, limit_mw) → ratio_pct",
+          "计算有功限值比。演示执行器在本机使用合成快照。",
+          [
+            [
+              "input",
+              "power_mw",
+              "sample_line.power_mw",
+              "公开样例映射"
+            ],
+            [
+              "input",
+              "limit_mw",
+              "sample_line.limit_mw",
+              "公开样例映射"
+            ],
+            [
+              "output",
+              "ratio_pct",
+              "sample_line.ratio_pct",
+              "公开样例映射"
+            ]
+          ],
+          {
+            "input": [
+              "power_mw",
+              "limit_mw"
+            ],
+            "output": [
+              "ratio_pct"
+            ]
+          }
+        ]
+      ]
+    ]
+  ],
+  "baseline": {
+    "at": "2026-12-02T10:00:00+08:00",
+    "ratios": {
+      "L01": 82.0,
+      "L02": 88.0,
+      "L03": 80.0
+    },
+    "timeEntity": "L02"
+  }
+}

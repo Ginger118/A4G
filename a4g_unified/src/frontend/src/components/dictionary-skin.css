@@ -1,0 +1,15 @@
+:root{--bg:var(--surface-page);--ink:var(--fg);--line:var(--stroke);--paper:var(--surface-card);--muted:var(--fg-muted);--navy:var(--surface-nav);--teal:var(--purple);--teal-light:var(--purple-soft);--blue:var(--purple);--aux:var(--fg-muted);--l1:var(--purple);--l2:light-dark(#237864,#8ad5bd);--l3:light-dark(#895912,#e4be7c)}
+body{font:14px/1.5 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink)}
+header,.toolbar:has(#order),.panel,.workspace,.stat,.servicegroup,.rpcrow,.selection-panel,.service-option,.project-overview,.fieldtable th,.layerlegend span,.field,.listpane .panehead{background:var(--paper);border-color:var(--line);color:var(--ink)}
+header:has(h1){padding:18px clamp(12px,2vw,26px)}h1,.pageheading h1{font-size:clamp(19px,2vw,25px)}
+input,select,.toolbar select,.searchbox input,.service-picker-body>input,.domain-search-area input[type=search],button.btn,.iconbutton,.toolbar button,.graph-export,.graphbuttons button{background-color:var(--surface-raised);border-color:var(--line);color:var(--ink);max-width:100%}
+.layout:has(.tree){grid-template-columns:minmax(0,1fr) minmax(245px,28%);padding:14px;gap:12px}
+.sidebar,.listpane,.schemahead,.schemaitem,.servicegroup summary,.detail pre,.alignment,.codebox,.domain-summary,.graph-tools,#interface-switches,.selection-panel>summary output{background:var(--surface-nav);color:var(--fg-soft);border-color:var(--line)}
+.tag,.pill,.notice,.tag.orange,.tag.blue,.tag.teal,.active-filters,.interface-switch.active,.domainbutton.active,.service-option.selected,.field.selected,.rpcrow.active,.graph-export:hover{background:var(--purple-soft);color:var(--purple);border-color:var(--purple-border)}
+.pill.L2,.pill.L3,.pill.aux{color:var(--ink);background:var(--surface-raised)}.pill.L2{color:var(--l2)}.pill.L3{color:var(--l3)}
+.field .type,.count,.field .tag,.entity-label,.rpcrow .rpcdesc,.rpcrow .rpcname,.fieldcomment,.fieldname,.domainbutton,.sidebar .eyebrow,.navintro h2,.service-option,.interface-switch,.sidebar-collapse,.crumb,.filter-stats-heading,.schemaname,.project-overview>div{color:var(--fg-soft)}
+:is(summary,.field,.domainbutton,.service-option,.rpcrow,.btn,.service-toggle,.canvas-control):hover{background:var(--surface-hover);color:var(--ink)}
+.branch,.fieldtable td,.fieldtable th,.rpcrow,.listpane,.detailpane,.branch>details:before,.branch>.field:before{border-color:var(--line)}.listpane,.detailpane{scrollbar-color:var(--purple-border) var(--surface-nav)}
+.graphstage{background:radial-gradient(var(--line) 1px,transparent 1px) 0 0/18px 18px var(--bg)}
+.toolbar:has(#order){padding:10px 14px}.toolbar input{min-width:min(100%,180px)}.graphbar,.interface-switchbar,.topbar{border-color:var(--line)}
+@media(max-width:800px){.layout:has(.tree){grid-template-columns:minmax(0,1fr);padding:8px}.toolbar input{flex-basis:100%}}

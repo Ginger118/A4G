@@ -1,0 +1,150 @@
+[
+  {
+    "id": "sample.line.ReadPower",
+    "name": "ReadPower",
+    "label": "读取断面有功",
+    "domain": "合成线路分析",
+    "business": "线路断面分析",
+    "service": "sample.line",
+    "kind": "read",
+    "connected": false,
+    "signature": "ReadPower(id) → power_mw",
+    "request": [
+      "id"
+    ],
+    "response": [
+      "power_mw"
+    ],
+    "inputs": [
+      "id"
+    ],
+    "outputs": [
+      "power_mw"
+    ],
+    "source": "公开样例接口契约",
+    "description": "读取断面有功。演示执行器在本机使用合成快照。",
+    "mapping": [
+      {
+        "direction": "input",
+        "port": "id",
+        "field": "sample_line.id",
+        "key": "interplantACLine.Ontology.lineId",
+        "layer": "L1",
+        "source": "data/bos_catalog_seed.json",
+        "pointer": "/fields/0"
+      },
+      {
+        "direction": "output",
+        "port": "power_mw",
+        "field": "sample_line.power_mw",
+        "key": "interplantACLine.State.bus1P",
+        "layer": "L2",
+        "source": "data/bos_catalog_seed.json",
+        "pointer": "/fields/2"
+      }
+    ],
+    "adapter_input": "active_power_mw"
+  },
+  {
+    "id": "sample.line.ReadLimit",
+    "name": "ReadLimit",
+    "label": "读取给定限值",
+    "domain": "合成线路分析",
+    "business": "线路断面分析",
+    "service": "sample.line",
+    "kind": "read",
+    "connected": false,
+    "signature": "ReadLimit(id) → limit_mw",
+    "request": [
+      "id"
+    ],
+    "response": [
+      "limit_mw"
+    ],
+    "inputs": [
+      "id"
+    ],
+    "outputs": [
+      "limit_mw"
+    ],
+    "source": "公开样例接口契约",
+    "description": "读取给定限值。演示执行器在本机使用合成快照。",
+    "mapping": [
+      {
+        "direction": "input",
+        "port": "id",
+        "field": "sample_line.id",
+        "key": "interplantACLine.Ontology.lineId",
+        "layer": "L1",
+        "source": "data/bos_catalog_seed.json",
+        "pointer": "/fields/0"
+      },
+      {
+        "direction": "output",
+        "port": "limit_mw",
+        "field": "sample_line.limit_mw",
+        "key": "interplantACLine.Para.lineStaticActivePowerLimit",
+        "layer": "L1",
+        "source": "data/bos_catalog_seed.json",
+        "pointer": "/fields/1"
+      }
+    ],
+    "adapter_input": "limit_mw"
+  },
+  {
+    "id": "sample.line.ComputeRatio",
+    "name": "ComputeRatio",
+    "label": "计算有功限值比",
+    "domain": "合成线路分析",
+    "business": "线路断面分析",
+    "service": "sample.line",
+    "kind": "calculation",
+    "connected": false,
+    "signature": "ComputeRatio(power_mw, limit_mw) → ratio_pct",
+    "request": [
+      "power_mw",
+      "limit_mw"
+    ],
+    "response": [
+      "ratio_pct"
+    ],
+    "inputs": [
+      "power_mw",
+      "limit_mw"
+    ],
+    "outputs": [
+      "ratio_pct"
+    ],
+    "source": "公开样例接口契约",
+    "description": "计算有功限值比。演示执行器在本机使用合成快照。",
+    "mapping": [
+      {
+        "direction": "input",
+        "port": "power_mw",
+        "field": "sample_line.power_mw",
+        "key": "interplantACLine.State.bus1P",
+        "layer": "L2",
+        "source": "data/bos_catalog_seed.json",
+        "pointer": "/fields/2"
+      },
+      {
+        "direction": "input",
+        "port": "limit_mw",
+        "field": "sample_line.limit_mw",
+        "key": "interplantACLine.Para.lineStaticActivePowerLimit",
+        "layer": "L1",
+        "source": "data/bos_catalog_seed.json",
+        "pointer": "/fields/1"
+      },
+      {
+        "direction": "output",
+        "port": "ratio_pct",
+        "field": "sample_line.ratio_pct",
+        "key": "interplantACLine.Indicator.activePowerLimitRatio",
+        "layer": "L3",
+        "source": "data/bos_catalog_seed.json",
+        "pointer": "/fields/3"
+      }
+    ]
+  }
+]

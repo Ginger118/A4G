@@ -1,0 +1,23 @@
+.record-drawer .record-head{margin:2px 0 12px}
+.record-drawer .record-new{display:flex;align-items:center;gap:6px}
+.record-drawer .record-search{margin:8px 0 11px}
+.record-drawer .drawer-section-head{display:flex;justify-content:space-between;align-items:center;min-height:30px;padding:0 4px}
+.record-drawer .drawer-section-head h3{font-size:12px;font-weight:600;color:var(--fg-muted);margin:0}
+.record-drawer :is(.drawer-section-head button,.drawer-organize,.drawer-move button){font:inherit;font-size:11px;background:none;color:var(--fg-muted);border:0;border-radius:5px;padding:4px 6px;cursor:pointer}
+.record-drawer :is(.drawer-section-head button,.drawer-organize,.drawer-move button):hover{color:var(--fg);background:var(--surface-hover)}
+.record-drawer .drawer-section-head button{color:var(--fg-soft)}
+.record-drawer .record-project{border:0;margin:0;padding-left:4px}
+.record-drawer .record-project>summary{font-size:12px;min-height:29px;padding:4px;overflow-wrap:anywhere}
+.record-drawer summary::marker,.record-drawer summary::-webkit-details-marker{display:none;content:''}
+.record-drawer .drawer-recent{border-top:1px solid var(--stroke);padding-top:6px;margin:6px 0}
+.record-drawer .drawer-recent>summary{font-weight:600}
+.record-drawer .record-row{gap:3px;margin:0;padding:0 2px;min-height:32px}
+.record-drawer .record-open span{font-size:13px}
+.record-drawer .record-open small{font-size:10px;font-weight:400}
+.record-drawer .drawer-organize{display:none}
+.record-drawer .record-row:hover>.drawer-organize,.record-drawer .record-row:focus-within>.drawer-organize,.record-drawer .drawer-organize[aria-expanded=true]{display:block}
+.record-drawer .drawer-move{display:flex;align-items:center;gap:4px;padding:5px 2px 9px}
+.record-drawer .drawer-move label{flex:1;min-width:0;display:flex;align-items:center;gap:6px;font-size:11px;color:var(--fg-muted)}
+.record-drawer .drawer-move select{flex:1;min-width:0;padding:4px;border:1px solid var(--stroke);border-radius:5px;background:var(--surface-card);color:var(--fg);font:inherit}
+.record-drawer .record-all{font-size:12px;padding:10px 4px 2px;color:var(--fg-soft)}
+@media(hover:none),(max-width:730px){.record-drawer .drawer-organize{display:block}.record-drawer .drawer-organize,.record-drawer .drawer-move button{min-height:32px}}

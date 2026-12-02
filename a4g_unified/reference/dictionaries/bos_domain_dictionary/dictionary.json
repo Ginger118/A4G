@@ -1,0 +1,76 @@
+[
+  {
+    "entity": "样例交流线路",
+    "table": "sample_line",
+    "field": "id",
+    "layer": "L1",
+    "key": "interplantACLine.Ontology.lineId",
+    "label": "线路编号",
+    "unit": null,
+    "comment": "三个虚构线路编号用于跨断面对齐记录。",
+    "source": "data/bos_catalog_seed.json",
+    "pointer": "/fields/0"
+  },
+  {
+    "entity": "样例交流线路",
+    "table": "sample_line",
+    "field": "limit_mw",
+    "layer": "L1",
+    "key": "interplantACLine.Para.lineStaticActivePowerLimit",
+    "label": "给定有功限值",
+    "unit": "MW",
+    "comment": "演示场景为每条线路指定的正数分母。",
+    "source": "data/bos_catalog_seed.json",
+    "pointer": "/fields/1",
+    "adapter_input": "limit_mw"
+  },
+  {
+    "entity": "样例交流线路",
+    "table": "sample_line",
+    "field": "power_mw",
+    "layer": "L2",
+    "key": "interplantACLine.State.bus1P",
+    "label": "断面有功",
+    "unit": "MW",
+    "comment": "一个采样时点的带符号有功，正负沿样例定义的线路方向。",
+    "source": "data/bos_catalog_seed.json",
+    "pointer": "/fields/2",
+    "adapter_input": "active_power_mw"
+  },
+  {
+    "entity": "样例交流线路",
+    "table": "sample_line",
+    "field": "ratio_pct",
+    "layer": "L3",
+    "key": "interplantACLine.Indicator.activePowerLimitRatio",
+    "label": "有功限值比",
+    "unit": "%",
+    "comment": "把同一条线路的有功绝对值除以给定限值并乘一百。",
+    "source": "data/bos_catalog_seed.json",
+    "pointer": "/fields/3"
+  },
+  {
+    "entity": "样例母线",
+    "table": "sample_bus",
+    "field": "id",
+    "layer": "L1",
+    "key": "bus.Ontology.sampleNodeId",
+    "label": "母线编号",
+    "unit": null,
+    "comment": "虚构母线的目录标识。",
+    "source": "data/bos_catalog_seed.json",
+    "pointer": "/fields/4"
+  },
+  {
+    "entity": "样例母线",
+    "table": "sample_bus",
+    "field": "voltage_kv",
+    "layer": "L2",
+    "key": "bus.State.sampleVoltageKv",
+    "label": "断面电压",
+    "unit": "kV",
+    "comment": "样例定义的电压幅值；初次启动时无观测。",
+    "source": "data/bos_catalog_seed.json",
+    "pointer": "/fields/5"
+  }
+]

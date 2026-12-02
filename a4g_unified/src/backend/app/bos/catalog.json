@@ -1,0 +1,310 @@
+{
+  "fields": [
+    {
+      "id": "interplantACLine|Ontology|PublicSample|lineId",
+      "key": "interplantACLine.Ontology.lineId",
+      "device_type": "interplantACLine",
+      "category": "Ontology",
+      "schema": "PublicSample",
+      "json_path": "lineId",
+      "go_type": "text",
+      "role": "value",
+      "label": "线路编号",
+      "aliases": [],
+      "value_type": "text",
+      "unit": null,
+      "requires_unit": false,
+      "requires_state_map": false,
+      "states": {},
+      "description": "三个虚构线路编号用于跨断面对齐记录。",
+      "source": "data/bos_catalog_seed.json#/fields/0",
+      "origin": "public_sample",
+      "state_class": "B",
+      "state_class_status": "sample_defined",
+      "metadata_status": "sample_defined",
+      "intent_enabled": true,
+      "read_only": false,
+      "connects_to": []
+    },
+    {
+      "id": "interplantACLine|Para|PublicSample|lineStaticActivePowerLimit",
+      "key": "interplantACLine.Para.lineStaticActivePowerLimit",
+      "device_type": "interplantACLine",
+      "category": "Para",
+      "schema": "PublicSample",
+      "json_path": "lineStaticActivePowerLimit",
+      "go_type": "number",
+      "role": "value",
+      "label": "给定有功限值",
+      "aliases": [],
+      "value_type": "number",
+      "unit": "MW",
+      "requires_unit": true,
+      "requires_state_map": false,
+      "states": {},
+      "description": "演示场景为每条线路指定的正数分母。",
+      "source": "data/bos_catalog_seed.json#/fields/1",
+      "origin": "public_sample",
+      "state_class": "B",
+      "state_class_status": "sample_defined",
+      "metadata_status": "sample_defined",
+      "intent_enabled": true,
+      "read_only": false,
+      "connects_to": []
+    },
+    {
+      "id": "interplantACLine|State|PublicSample|bus1P",
+      "key": "interplantACLine.State.bus1P",
+      "device_type": "interplantACLine",
+      "category": "State",
+      "schema": "PublicSample",
+      "json_path": "bus1P",
+      "go_type": "number",
+      "role": "value",
+      "label": "断面有功",
+      "aliases": [],
+      "value_type": "number",
+      "unit": "MW",
+      "requires_unit": true,
+      "requires_state_map": false,
+      "states": {},
+      "description": "一个采样时点的带符号有功，正负沿样例定义的线路方向。",
+      "source": "data/bos_catalog_seed.json#/fields/2",
+      "origin": "public_sample",
+      "state_class": "X",
+      "state_class_status": "sample_defined",
+      "metadata_status": "sample_defined",
+      "intent_enabled": true,
+      "read_only": false,
+      "connects_to": []
+    },
+    {
+      "id": "interplantACLine|Indicator|PublicSample|activePowerLimitRatio",
+      "key": "interplantACLine.Indicator.activePowerLimitRatio",
+      "device_type": "interplantACLine",
+      "category": "Indicator",
+      "schema": "PublicSample",
+      "json_path": "activePowerLimitRatio",
+      "go_type": "number",
+      "role": "derived",
+      "label": "有功限值比",
+      "aliases": [],
+      "value_type": "number",
+      "unit": "%",
+      "requires_unit": true,
+      "requires_state_map": false,
+      "states": {},
+      "description": "把同一条线路的有功绝对值除以给定限值并乘一百。",
+      "source": "data/bos_catalog_seed.json#/fields/3",
+      "origin": "public_sample",
+      "state_class": "I",
+      "state_class_status": "sample_defined",
+      "metadata_status": "sample_defined",
+      "intent_enabled": true,
+      "read_only": true,
+      "connects_to": []
+    },
+    {
+      "id": "bus|Ontology|PublicSample|sampleNodeId",
+      "key": "bus.Ontology.sampleNodeId",
+      "device_type": "bus",
+      "category": "Ontology",
+      "schema": "PublicSample",
+      "json_path": "sampleNodeId",
+      "go_type": "text",
+      "role": "value",
+      "label": "母线编号",
+      "aliases": [],
+      "value_type": "text",
+      "unit": null,
+      "requires_unit": false,
+      "requires_state_map": false,
+      "states": {},
+      "description": "虚构母线的目录标识。",
+      "source": "data/bos_catalog_seed.json#/fields/4",
+      "origin": "public_sample",
+      "state_class": "B",
+      "state_class_status": "sample_defined",
+      "metadata_status": "sample_defined",
+      "intent_enabled": true,
+      "read_only": false,
+      "connects_to": []
+    },
+    {
+      "id": "bus|State|PublicSample|sampleVoltageKv",
+      "key": "bus.State.sampleVoltageKv",
+      "device_type": "bus",
+      "category": "State",
+      "schema": "PublicSample",
+      "json_path": "sampleVoltageKv",
+      "go_type": "number",
+      "role": "value",
+      "label": "断面电压",
+      "aliases": [],
+      "value_type": "number",
+      "unit": "kV",
+      "requires_unit": true,
+      "requires_state_map": false,
+      "states": {},
+      "description": "样例定义的电压幅值；初次启动时无观测。",
+      "source": "data/bos_catalog_seed.json#/fields/5",
+      "origin": "public_sample",
+      "state_class": "X",
+      "state_class_status": "sample_defined",
+      "metadata_status": "sample_defined",
+      "intent_enabled": true,
+      "read_only": false,
+      "connects_to": []
+    }
+  ],
+  "operations": [
+    {
+      "id": "sample.line.ReadPower",
+      "name": "ReadPower",
+      "label": "读取断面有功",
+      "domain": "合成线路分析",
+      "business": "线路断面分析",
+      "service": "sample.line",
+      "kind": "read",
+      "connected": false,
+      "signature": "ReadPower(id) → power_mw",
+      "request": [
+        "id"
+      ],
+      "response": [
+        "power_mw"
+      ],
+      "inputs": [
+        "id"
+      ],
+      "outputs": [
+        "power_mw"
+      ],
+      "source": "公开样例接口契约",
+      "description": "读取断面有功。演示执行器在本机使用合成快照。",
+      "mapping": [
+        {
+          "direction": "input",
+          "port": "id",
+          "field": "sample_line.id",
+          "key": "interplantACLine.Ontology.lineId",
+          "layer": "L1",
+          "source": "data/bos_catalog_seed.json",
+          "pointer": "/fields/0"
+        },
+        {
+          "direction": "output",
+          "port": "power_mw",
+          "field": "sample_line.power_mw",
+          "key": "interplantACLine.State.bus1P",
+          "layer": "L2",
+          "source": "data/bos_catalog_seed.json",
+          "pointer": "/fields/2"
+        }
+      ],
+      "adapter_input": "active_power_mw"
+    },
+    {
+      "id": "sample.line.ReadLimit",
+      "name": "ReadLimit",
+      "label": "读取给定限值",
+      "domain": "合成线路分析",
+      "business": "线路断面分析",
+      "service": "sample.line",
+      "kind": "read",
+      "connected": false,
+      "signature": "ReadLimit(id) → limit_mw",
+      "request": [
+        "id"
+      ],
+      "response": [
+        "limit_mw"
+      ],
+      "inputs": [
+        "id"
+      ],
+      "outputs": [
+        "limit_mw"
+      ],
+      "source": "公开样例接口契约",
+      "description": "读取给定限值。演示执行器在本机使用合成快照。",
+      "mapping": [
+        {
+          "direction": "input",
+          "port": "id",
+          "field": "sample_line.id",
+          "key": "interplantACLine.Ontology.lineId",
+          "layer": "L1",
+          "source": "data/bos_catalog_seed.json",
+          "pointer": "/fields/0"
+        },
+        {
+          "direction": "output",
+          "port": "limit_mw",
+          "field": "sample_line.limit_mw",
+          "key": "interplantACLine.Para.lineStaticActivePowerLimit",
+          "layer": "L1",
+          "source": "data/bos_catalog_seed.json",
+          "pointer": "/fields/1"
+        }
+      ],
+      "adapter_input": "limit_mw"
+    },
+    {
+      "id": "sample.line.ComputeRatio",
+      "name": "ComputeRatio",
+      "label": "计算有功限值比",
+      "domain": "合成线路分析",
+      "business": "线路断面分析",
+      "service": "sample.line",
+      "kind": "calculation",
+      "connected": false,
+      "signature": "ComputeRatio(power_mw, limit_mw) → ratio_pct",
+      "request": [
+        "power_mw",
+        "limit_mw"
+      ],
+      "response": [
+        "ratio_pct"
+      ],
+      "inputs": [
+        "power_mw",
+        "limit_mw"
+      ],
+      "outputs": [
+        "ratio_pct"
+      ],
+      "source": "公开样例接口契约",
+      "description": "计算有功限值比。演示执行器在本机使用合成快照。",
+      "mapping": [
+        {
+          "direction": "input",
+          "port": "power_mw",
+          "field": "sample_line.power_mw",
+          "key": "interplantACLine.State.bus1P",
+          "layer": "L2",
+          "source": "data/bos_catalog_seed.json",
+          "pointer": "/fields/2"
+        },
+        {
+          "direction": "input",
+          "port": "limit_mw",
+          "field": "sample_line.limit_mw",
+          "key": "interplantACLine.Para.lineStaticActivePowerLimit",
+          "layer": "L1",
+          "source": "data/bos_catalog_seed.json",
+          "pointer": "/fields/1"
+        },
+        {
+          "direction": "output",
+          "port": "ratio_pct",
+          "field": "sample_line.ratio_pct",
+          "key": "interplantACLine.Indicator.activePowerLimitRatio",
+          "layer": "L3",
+          "source": "data/bos_catalog_seed.json",
+          "pointer": "/fields/3"
+        }
+      ]
+    }
+  ]
+}
