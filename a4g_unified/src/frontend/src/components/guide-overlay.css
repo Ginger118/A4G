@@ -1,0 +1,100 @@
+.a4g-guide-welcome,
+.a4g-guide-panel {
+  box-sizing: border-box;
+  padding: 18px 20px;
+  border: 1px solid var(--stroke-strong, var(--stroke));
+  border-radius: var(--ef-radius-lg, 12px);
+  background: var(--surface-card);
+  color: var(--fg);
+  box-shadow: var(--ef-inner-edge, none), var(--ef-shadow-float, 0 14px 36px rgba(0, 0, 0, 0.25));
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
+.a4g-guide-welcome {
+  margin: auto;
+  width: min(400px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 24px;
+}
+
+.a4g-guide-welcome::backdrop { background: rgba(8, 10, 10, 0.65); backdrop-filter: blur(4px); }
+.a4g-guide-panel { position: fixed; z-index: 10002; margin: 0; }
+
+.a4g-guide-step {
+  display: block;
+  color: var(--accent);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.45;
+  margin: 0 0 6px;
+}
+
+.a4g-guide-copy h2 {
+  margin: 0;
+  color: var(--fg);
+  font-size: 16.5px;
+  font-weight: 650;
+  line-height: 1.45;
+  letter-spacing: -0.02em;
+}
+
+.a4g-guide-welcome h2 { font-size: 21px; }
+.a4g-guide-copy p {
+  margin: 7px 0 0;
+  color: var(--fg-soft);
+  font-size: 13px;
+  line-height: 1.65;
+  white-space: pre-line;
+}
+
+.a4g-guide-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-top: 15px;
+}
+
+.a4g-guide-actions button { min-height: 33px; font-size: 12px; }
+.a4g-guide-actions .a4g-guide-exit {
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: var(--ef-radius-control, 7px);
+  background: transparent;
+  color: var(--fg-muted);
+}
+.a4g-guide-actions .a4g-guide-exit:hover { background: var(--surface-hover); color: var(--fg); }
+.a4g-guide-actions button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.a4g-guide-ring {
+  position: fixed;
+  z-index: 10001;
+  box-sizing: border-box;
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--ef-radius-control, 7px);
+  pointer-events: none;
+  animation: a4g-guide-pulse 2.1s ease-in-out infinite;
+}
+
+@keyframes a4g-guide-pulse {
+  0%, 100% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent); }
+  55% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--accent) 28%, transparent); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .a4g-guide-ring { animation: none; }
+}
+
+@media (max-width: 540px) {
+  .a4g-guide-panel { padding: 12px 14px; }
+  .a4g-guide-actions { margin-top: 10px; }
+  .a4g-guide-actions button { min-height: 36px; }
+}

@@ -1,0 +1,3 @@
+html.embedded.workbench-inspector .dock.right{display:none}
+html.embedded.workbench-inspector body:has(.right:not(.folded)) #sea{right:0;bottom:0}
+html.embedded.workbench-inspector body:has(.right:not(.folded)) .bottom{bottom:13px}

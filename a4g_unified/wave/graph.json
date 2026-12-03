@@ -1,0 +1,503 @@
+{
+  "layers": [
+    "L6 · 时空聚合指标",
+    "L5 · 空间 / 时间聚合指标",
+    "L4 · 实体指标",
+    "L3 · RPC 接口",
+    "L2 · 实体数据雷达",
+    "L1 · 静态数据点"
+  ],
+  "nodes": [
+    {
+      "id": "base:interplantACLine",
+      "name": "样例交流线路 · 静态",
+      "layer": 5,
+      "groups": [
+        [
+          "sample_line",
+          [
+            "sample_line.id · 线路编号 · data/bos_catalog_seed.json#/fields/0",
+            "sample_line.limit_mw · 给定有功限值 · data/bos_catalog_seed.json#/fields/1"
+          ]
+        ],
+        [
+          "Ontology",
+          [
+            "interplantACLine.Ontology.lineId"
+          ]
+        ],
+        [
+          "Para",
+          [
+            "interplantACLine.Para.lineStaticActivePowerLimit"
+          ]
+        ]
+      ],
+      "detail": ""
+    },
+    {
+      "id": "model:interplantACLine",
+      "name": "样例交流线路",
+      "layer": 4,
+      "groups": [
+        [
+          "静态属性",
+          [
+            "sample_line.id · 线路编号 · data/bos_catalog_seed.json#/fields/0",
+            "sample_line.limit_mw · 给定有功限值 · data/bos_catalog_seed.json#/fields/1",
+            "interplantACLine.Ontology.lineId",
+            "interplantACLine.Para.lineStaticActivePowerLimit"
+          ]
+        ],
+        [
+          "断面有功",
+          [
+            "sample_line.power_mw · 断面有功 · data/bos_catalog_seed.json#/fields/2"
+          ]
+        ],
+        [
+          "State",
+          [
+            "interplantACLine.State.bus1P"
+          ]
+        ]
+      ],
+      "detail": "",
+      "catalogGroups": []
+    },
+    {
+      "id": "indicator:interplantACLine",
+      "name": "样例交流线路指标",
+      "layer": 2,
+      "groups": [
+        [
+          "有功限值比",
+          [
+            "sample_line.ratio_pct · 有功限值比 · data/bos_catalog_seed.json#/fields/3"
+          ]
+        ],
+        [
+          "Indicator",
+          [
+            "interplantACLine.Indicator.activePowerLimitRatio"
+          ]
+        ]
+      ],
+      "detail": "目录轴的“项”表示字段条目数。本地断面计算所得的指标另列数值和单位。"
+    },
+    {
+      "id": "base:bus",
+      "name": "样例母线 · 静态",
+      "layer": 5,
+      "groups": [
+        [
+          "sample_bus",
+          [
+            "sample_bus.id · 母线编号 · data/bos_catalog_seed.json#/fields/4"
+          ]
+        ],
+        [
+          "Ontology",
+          [
+            "bus.Ontology.sampleNodeId"
+          ]
+        ]
+      ],
+      "detail": ""
+    },
+    {
+      "id": "model:bus",
+      "name": "样例母线",
+      "layer": 4,
+      "groups": [
+        [
+          "静态属性",
+          [
+            "sample_bus.id · 母线编号 · data/bos_catalog_seed.json#/fields/4",
+            "bus.Ontology.sampleNodeId"
+          ]
+        ],
+        [
+          "断面电压",
+          [
+            "sample_bus.voltage_kv · 断面电压 · data/bos_catalog_seed.json#/fields/5"
+          ]
+        ],
+        [
+          "State",
+          [
+            "bus.State.sampleVoltageKv"
+          ]
+        ]
+      ],
+      "detail": "",
+      "catalogGroups": []
+    },
+    {
+      "id": "rpc:0",
+      "name": "合成线路分析",
+      "layer": 3,
+      "groups": [],
+      "detail": "3 个 RPC · 按原协议目录顺序",
+      "methods": [
+        [
+          "sample.line.ReadPower",
+          "ReadPower(id) → power_mw",
+          "读取断面有功。演示执行器在本机使用合成快照。",
+          [
+            [
+              "input",
+              "id",
+              "sample_line.id",
+              "公开样例映射"
+            ],
+            [
+              "output",
+              "power_mw",
+              "sample_line.power_mw",
+              "公开样例映射"
+            ]
+          ],
+          {
+            "input": [
+              "id"
+            ],
+            "output": [
+              "power_mw"
+            ]
+          }
+        ],
+        [
+          "sample.line.ReadLimit",
+          "ReadLimit(id) → limit_mw",
+          "读取给定限值。演示执行器在本机使用合成快照。",
+          [
+            [
+              "input",
+              "id",
+              "sample_line.id",
+              "公开样例映射"
+            ],
+            [
+              "output",
+              "limit_mw",
+              "sample_line.limit_mw",
+              "公开样例映射"
+            ]
+          ],
+          {
+            "input": [
+              "id"
+            ],
+            "output": [
+              "limit_mw"
+            ]
+          }
+        ],
+        [
+          "sample.line.ComputeRatio",
+          "ComputeRatio(power_mw, limit_mw) → ratio_pct",
+          "计算有功限值比。演示执行器在本机使用合成快照。",
+          [
+            [
+              "input",
+              "power_mw",
+              "sample_line.power_mw",
+              "公开样例映射"
+            ],
+            [
+              "input",
+              "limit_mw",
+              "sample_line.limit_mw",
+              "公开样例映射"
+            ],
+            [
+              "output",
+              "ratio_pct",
+              "sample_line.ratio_pct",
+              "公开样例映射"
+            ]
+          ],
+          {
+            "input": [
+              "power_mw",
+              "limit_mw"
+            ],
+            "output": [
+              "ratio_pct"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "metric:space",
+      "name": "空间聚合",
+      "layer": 1,
+      "groups": [
+        [
+          "最大限值比",
+          []
+        ],
+        [
+          "平均限值比",
+          []
+        ],
+        [
+          "越限占比",
+          []
+        ]
+      ],
+      "detail": "当前可执行标准：线路样本限值比的最大值、均值与越限比例。",
+      "definitionGroups": [
+        [
+          "最大限值比",
+          []
+        ],
+        [
+          "平均限值比",
+          []
+        ],
+        [
+          "越限占比",
+          []
+        ]
+      ],
+      "standards": [
+        [
+          "样例交流线路指标",
+          [
+            "按断面分组",
+            "有功限值比",
+            "Indicator"
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "metric:time",
+      "name": "时间聚合",
+      "layer": 1,
+      "groups": [
+        [
+          "最大限值比",
+          []
+        ],
+        [
+          "平均限值比",
+          []
+        ],
+        [
+          "越限占比",
+          []
+        ]
+      ],
+      "detail": "当前可执行标准：线路样本限值比的最大值、均值与越限比例。",
+      "definitionGroups": [
+        [
+          "最大限值比",
+          []
+        ],
+        [
+          "平均限值比",
+          []
+        ],
+        [
+          "越限占比",
+          []
+        ]
+      ],
+      "standards": [
+        [
+          "样例交流线路指标",
+          [
+            "按线路分组",
+            "有功限值比",
+            "Indicator"
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "metric:spacetime",
+      "name": "时空聚合",
+      "layer": 0,
+      "groups": [
+        [
+          "最大限值比",
+          []
+        ],
+        [
+          "平均限值比",
+          []
+        ],
+        [
+          "越限占比",
+          []
+        ]
+      ],
+      "detail": "当前可执行标准：线路样本限值比的最大值、均值与越限比例。",
+      "definitionGroups": [
+        [
+          "最大限值比",
+          []
+        ],
+        [
+          "平均限值比",
+          []
+        ],
+        [
+          "越限占比",
+          []
+        ]
+      ],
+      "standards": [
+        [
+          "空间聚合",
+          [
+            "分组样本与统计",
+            "最大限值比",
+            "平均限值比",
+            "越限占比"
+          ]
+        ],
+        [
+          "时间聚合",
+          [
+            "分组样本与统计",
+            "最大限值比",
+            "平均限值比",
+            "越限占比"
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "local:read",
+      "name": "本地断面读取",
+      "layer": 3,
+      "groups": [
+        [
+          "输入",
+          [
+            "场景、断面索引"
+          ]
+        ],
+        [
+          "输出",
+          [
+            "线路有功观测（MW）"
+          ]
+        ]
+      ],
+      "detail": "本地样本适配器"
+    },
+    {
+      "id": "local:calculate",
+      "name": "线路指标计算",
+      "layer": 3,
+      "groups": [
+        [
+          "输入",
+          [
+            "有功与静态限值"
+          ]
+        ],
+        [
+          "输出",
+          [
+            "各线路、各断面的限值比"
+          ]
+        ]
+      ],
+      "detail": "本地运算 |P| / L × 100"
+    }
+  ],
+  "edges": [
+    {
+      "from": "base:interplantACLine",
+      "to": "model:interplantACLine",
+      "kind": "静态属性维度"
+    },
+    {
+      "from": "base:bus",
+      "to": "model:bus",
+      "kind": "静态属性维度"
+    },
+    {
+      "from": "base:interplantACLine",
+      "to": "rpc:0",
+      "kind": "sample.line.ReadPower · id ↔ sample_line.id · 公开样例映射"
+    },
+    {
+      "from": "rpc:0",
+      "to": "model:interplantACLine",
+      "kind": "sample.line.ReadPower · power_mw ↔ sample_line.power_mw · 公开样例映射"
+    },
+    {
+      "from": "base:interplantACLine",
+      "to": "rpc:0",
+      "kind": "sample.line.ReadLimit · id ↔ sample_line.id · 公开样例映射"
+    },
+    {
+      "from": "rpc:0",
+      "to": "base:interplantACLine",
+      "kind": "sample.line.ReadLimit · limit_mw ↔ sample_line.limit_mw · 公开样例映射"
+    },
+    {
+      "from": "model:interplantACLine",
+      "to": "rpc:0",
+      "kind": "sample.line.ComputeRatio · power_mw ↔ sample_line.power_mw · 公开样例映射"
+    },
+    {
+      "from": "base:interplantACLine",
+      "to": "rpc:0",
+      "kind": "sample.line.ComputeRatio · limit_mw ↔ sample_line.limit_mw · 公开样例映射"
+    },
+    {
+      "from": "rpc:0",
+      "to": "indicator:interplantACLine",
+      "kind": "sample.line.ComputeRatio · ratio_pct ↔ sample_line.ratio_pct · 公开样例映射"
+    },
+    {
+      "from": "base:interplantACLine",
+      "to": "local:read",
+      "kind": "场景 / 线路范围"
+    },
+    {
+      "from": "local:read",
+      "to": "model:interplantACLine",
+      "kind": "断面有功观测"
+    },
+    {
+      "from": "model:interplantACLine",
+      "to": "local:calculate",
+      "kind": "有功与限值"
+    },
+    {
+      "from": "local:calculate",
+      "to": "indicator:interplantACLine",
+      "kind": "线路 × 断面的指标样本"
+    },
+    {
+      "from": "indicator:interplantACLine",
+      "to": "metric:space",
+      "kind": "按断面分组"
+    },
+    {
+      "from": "metric:space",
+      "to": "metric:spacetime",
+      "kind": "分组样本与统计"
+    },
+    {
+      "from": "indicator:interplantACLine",
+      "to": "metric:time",
+      "kind": "按线路分组"
+    },
+    {
+      "from": "metric:time",
+      "to": "metric:spacetime",
+      "kind": "分组样本与统计"
+    }
+  ]
+}
