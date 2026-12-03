@@ -1,5 +1,5 @@
 /* Three independent panes; only the transcript scrolls above the bottom composer. */
-.app-shell{--ink:#202123;--muted:#73767c;--line:#e9eaed;--accent:#25282d;color:var(--ink);background:#fff;height:100dvh;overflow:hidden}
+.app-shell{--ink:#202123;--muted:#73767c;--line:#e9eaed;color:var(--ink);background:#fff;height:100dvh;overflow:hidden}
 .app-shell .sidebar{width:244px;background:#f8f9fb;border-right:1px solid var(--line);box-shadow:none;padding:24px 16px;transition:transform .18s ease}
 .app-shell .brand{color:#25282d}.app-shell .brand-en{color:#8b8e96}.app-shell .brand-mark span{background:#5c6270}
 .app-shell .nav-item{font-size:13px;color:#5c6069;border-radius:8px;min-height:40px}.app-shell .nav-item.selected{background:#e9ebef;color:#25282d}.app-shell .nav-item.selected:before{display:none}

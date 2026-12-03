@@ -6,6 +6,8 @@ import './style.css';
 import ChatWorkspace, {type ComposerMode} from './components/ChatWorkspace';
 import {parseKesGoal, type ConfirmedKesGoal, type KesProposal} from './components/kes-goal';
 import KesConfirmation from './components/KesConfirmation';
+import ProductGuide from './components/ProductGuide';
+import {guideReducer,restoreGuide,saveGuide} from './components/guide-state';
 import {uploadWorkspaceFile} from './components/workspace-files';
 import {useTheme,ThemeToggle} from './theme';
 import './theme.css';
@@ -15,6 +17,8 @@ import {ConversationArtifacts} from './components/ConversationArtifacts';
 import BosWorkspace from './components/BosWorkspace';
 import UnifiedWorkspace from './components/UnifiedWorkspace';
 import ProductLanding from './components/ProductLanding';
+import AccessMap from './components/AccessMap';
+import './components/access.css';
 import RecordDrawer from './components/RecordDrawer';
 import './product.css';
 
@@ -116,28 +120,30 @@ function AuthScreen({theme,toggleTheme,onLogin,onBack}:{theme:Theme;toggleTheme:
   }
  }
 
- return <div className="login-page">
-  <button className="login-back" onClick={onBack}>← 返回序流</button><div className="login-theme"><ThemeToggle theme={theme} onToggle={toggleTheme}/></div>
-  <div className="login-form-wrap"><form className="login-form" onSubmit={submit}>
-   <Brand/>
-   <h2>{registering?'注册账号':teaching?'演示账号登录':'手机号登录'}</h2>
-   <label>{teaching?'用户名':'手机号'}
-    <input type={teaching?'text':'tel'} name="username" value={identifier} onChange={e=>setIdentifier(e.target.value)}
-     required maxLength={teaching?60:20} autoComplete="username" placeholder={teaching?'请输入演示账号':'请输入中国大陆手机号'} disabled={busy}/>
-   </label>
-   <label>密码<input type="password" name="password" value={password} onChange={e=>setPassword(e.target.value)}
-    required minLength={registering?8:1} maxLength={200} autoComplete={registering?'new-password':'current-password'}
-    placeholder={registering?'至少 8 个字符':'请输入密码'} disabled={busy}/></label>
-   {error&&<div className="inline-error" role="alert">{error}</div>}
-   {notice&&<p role="status">{notice}</p>}
-   <button className="primary login-submit" disabled={busy}>{busy?<span className="spinner"/>:<>{registering?'注册':'登录'}<Icon name="arrow"/></>}</button>
-   <div className="auth-options">
-    {mode!=='phone'&&<button type="button" disabled={busy} onClick={()=>choose('phone')}>手机号登录</button>}
-    {!registering&&<button type="button" disabled={busy} onClick={()=>choose('register')}>注册账号</button>}
-    {!teaching&&<button type="button" disabled={busy} onClick={()=>choose('teaching')}>演示账号登录</button>}
-   </div>
-   {teaching&&<div className="demo-login"><Icon name="shield"/><span>本地体验账号 <strong>demo</strong><br/>密码：Agent2026!</span></div>}
-  </form></div>
+ return <div className="access-page">
+  <header className="access-head"><button className="access-back" onClick={onBack}><Icon name="arrow" size={16}/>返回序流</button><ThemeToggle theme={theme} onToggle={toggleTheme}/></header>
+  <main className="access-spread">
+   <section className="access-art"><header><span>序流 / A4G</span><h1>电力指令<br/>规划工作台</h1></header><AccessMap/></section>
+   <section className="access-card"><form className="access-form" onSubmit={submit}>
+    <h2 key={mode}>{registering?'注册账号':teaching?'演示账号登录':'手机号登录'}</h2>
+    <label>{teaching?'用户名':'手机号'}
+     <input type={teaching?'text':'tel'} name="username" value={identifier} onChange={e=>setIdentifier(e.target.value)}
+      required maxLength={teaching?60:20} autoComplete="username" placeholder={teaching?'请输入演示账号':'请输入中国大陆手机号'} disabled={busy}/>
+    </label>
+    <label>密码<input type="password" name="password" value={password} onChange={e=>setPassword(e.target.value)}
+     required minLength={registering?8:1} maxLength={200} autoComplete={registering?'new-password':'current-password'}
+     placeholder={registering?'至少 8 个字符':'请输入密码'} disabled={busy}/></label>
+    {error&&<p className="access-error" role="alert">{error}</p>}
+    {notice&&<p className="access-notice" role="status">{notice}</p>}
+    {teaching&&<small className="access-notice">已填入本地演示账号，可直接登录。</small>}
+    <button className="access-submit" disabled={busy}>{busy?'请稍候…':registering?'注册':'登录'}<Icon name="arrow"/></button>
+    <div className="access-links">
+     {mode!=='phone'&&<button type="button" disabled={busy} onClick={()=>choose('phone')}>手机号登录</button>}
+     {!registering&&<button type="button" disabled={busy} onClick={()=>choose('register')}>注册账号</button>}
+     {!teaching&&<button type="button" disabled={busy} onClick={()=>choose('teaching')}>演示账号登录</button>}
+    </div>
+   </form></section>
+  </main>
  </div>;
 }
 
@@ -146,6 +152,12 @@ function AuthRoot(){
  const [user,setUser]=useState<User|null>(null);
  const [checking,setChecking]=useState(true);
  const [showLogin,setShowLogin]=useState(false);
+ const [productPreview,setProductPreview]=useState(()=>new URLSearchParams(location.search).get('view')==='product');
+ function enterProduct(){
+  if(!user){setShowLogin(true);return;}
+  history.replaceState(null,'',location.pathname);
+  setProductPreview(false);
+ }
  useEffect(()=>{
   let current=true;
   api<User>('/auth/me').then(value=>{if(current)setUser(value);}).catch(()=>{}).finally(()=>{if(current)setChecking(false);});
@@ -155,13 +167,14 @@ function AuthRoot(){
  },[]);
 
  function updateUser(next:User|null){
-  if(next){sessionStorage.removeItem("a4g-guide-"+next.id);history.replaceState(null,'',location.pathname);setShowLogin(false)}else setShowLogin(false);
+  if(next){sessionStorage.removeItem("a4g-guide-"+next.id);history.replaceState(null,'',location.pathname);setShowLogin(false);setProductPreview(false)}else setShowLogin(false);
   setUser(next);
   try {localStorage.setItem(authChangeKey,crypto.randomUUID());}catch{/* The active tab can still switch. */}
  }
 
  if(checking)return <div className="loading-screen"><Brand/><span className="spinner"/></div>;
- if(!user)return showLogin?<AuthScreen theme={theme} toggleTheme={toggleTheme} onLogin={updateUser} onBack={()=>setShowLogin(false)}/>:<ProductLanding onStart={()=>setShowLogin(true)}/>;
+ if(!user && showLogin)return <AuthScreen theme={theme} toggleTheme={toggleTheme} onLogin={updateUser} onBack={()=>setShowLogin(false)}/>;
+ if(!user || productPreview)return <ProductLanding onStart={enterProduct} theme={theme} toggleTheme={toggleTheme}/>;
  return <App key={user.id} user={user} theme={theme} toggleTheme={toggleTheme} onLogout={()=>updateUser(null)}/>;
 }
 
@@ -176,6 +189,7 @@ function App({user,theme,toggleTheme,onLogout}:{user:User;theme:Theme;toggleThem
   const intent=parseKesGoal(text);
   if(!intent)return false;
   setProposal(intent);
+  guideEvent({type:'proposal-opened',issue:intent.issue});
   return true;
  }
  function confirmKes(goal:ConfirmedKesGoal){
@@ -183,7 +197,9 @@ function App({user,theme,toggleTheme,onLogout}:{user:User;theme:Theme;toggleThem
   setUnifiedRunId('');
   setUnifiedSeed('');
   setPlanContext({answer:'',session:'',field:''});
-  setConfirmedKes({...goal,sequence:++nextKes.current});
+  const sequence=++nextKes.current;
+  guideEvent({type:'confirmed',sequence});
+  setConfirmedKes({...goal,sequence});
   setRecordsOpen(false);
   setMobileNav(false);
   setPage('unified');
@@ -215,7 +231,13 @@ function App({user,theme,toggleTheme,onLogout}:{user:User;theme:Theme;toggleThem
  const [prompt,setPrompt]=useState(''),[dataset,setDataset]=useState(''),[mode,setMode]=useState<'live'|'demo'>('live');
  const [busy,setBusy]=useState(false),[toast,setToast]=useState(''),[error,setError]=useState('');
  const [session,setSession]=useState(''),[report,setReport]=useState<Asset|null>(null),[preview,setPreview]=useState<Asset|null>(null);
- const [guide,setGuide]=useState(()=>!sessionStorage.getItem('a4g-guide-'+user.id)),[guided,setGuided]=useState(()=>sessionStorage.getItem('a4g-guide-'+user.id)==='active'),[mobileNav,setMobileNav]=useState(false),[eventOpen,setEventOpen]=useState<number|null>(null);
+ const [mobileNav,setMobileNav]=useState(false),[eventOpen,setEventOpen]=useState<number|null>(null);
+ const [tour,guideEvent]=React.useReducer(guideReducer,user.id,id=>{
+  try{return restoreGuide(sessionStorage.getItem('a4g-guide-'+id))}catch{return restoreGuide(null)}
+ });
+ const [guideExample,setGuideExample]=useState(0),[guideHistory,setGuideHistory]=useState(0);
+ const guided=tour.phase!=='off'&&tour.phase!=='welcome';
+ useEffect(()=>{try{sessionStorage.setItem('a4g-guide-'+user.id,saveGuide(tour))}catch{/* Optional session preference. */}},[user.id,tour]);
  const [question,setQuestion]=useState(''),[answer,setAnswer]=useState<any>(null),[asking,setAsking]=useState(false);
  const [visionOpen,setVisionOpen]=useState(false),[visionImage,setVisionImage]=useState(''),[visionResult,setVisionResult]=useState<any>(null),[visionBusy,setVisionBusy]=useState(false);
  const [fileSearch,setFileSearch]=useState('');
@@ -235,10 +257,21 @@ function App({user,theme,toggleTheme,onLogout}:{user:User;theme:Theme;toggleThem
  useEffect(()=>{setReport(null);const id=task?.state.report_id;if(id)api<Asset>('/assets/'+id).then(setReport).catch(fail);},[task?.state.report_id]);
  useEffect(()=>{window.scrollTo(0,0);},[page,task?.id]);
  useEffect(()=>{if(task?.state.task_type==='chat')api<{role:string;content:string}[]>('/conversations/'+task.session_id).then(setChatHistory).catch(fail);else setChatHistory([]);},[task?.id,task?.status]);
- function chooseGuide(active:boolean){
-  setGuide(false);setGuided(active);sessionStorage.setItem('a4g-guide-'+user.id,active?'active':'off');
+ function chooseGuide(active:boolean){guideEvent({type:active?'invite':'exit'})}
+ function guideWorkspace(){
+  setPage('workspace');setRecordsOpen(false);setMobileNav(false);
  }
- const tips:Record<Page,string>={workspace:'在输入框上方切换聊天、资料问答或工作模式。拖入文件可添加附件，输入 BOS 指标目标后可确认规划方式。',unified:'点击雷达查看字段；选择全部指标并开始演示。在记录与产物中复看目标、取数步骤与结果。',knowledge:'批量导入文件，再输入问题，点击检索原文查看出处。',bos:'打开数据模型查看字段，切换接口模型核对输入和输出。',files:'展开会话即可下载报告；点击文件名查看内容。',history:'打开一条记录，查看任务的执行过程。',settings:'查看当前模型、检索后端与工具配置。'};
+ function startGuide(){
+  guideEvent({type:'begin'});setGuideHistory(0);guideWorkspace();setComposerMode('chat');
+  requestAnimationFrame(()=>document.querySelector<HTMLTextAreaElement>('[data-guide=composer]')?.focus({preventScroll:true}));
+ }
+ function editGuideGoal(){
+  guideEvent({type:'back-to-input'});guideWorkspace();
+  requestAnimationFrame(()=>{
+   const field=document.querySelector<HTMLTextAreaElement>('[data-guide=composer]');
+   field?.focus();if(field)guideEvent({type:'draft-changed',value:field.value});
+  });
+ }
  const [modelChoice,setModelChoice]=useState(()=>document.cookie.match(/(?:^|; )a4g_model=([^;]+)/)?.[1]||'');
  const [effort,setEffort]=useState(()=>document.cookie.match(/(?:^|; )a4g_effort=([^;]+)/)?.[1]||'off');
  function preference(key:string,value:string){document.cookie=key+'='+value+'; Path=/; SameSite=Strict';}
@@ -360,7 +393,7 @@ function App({user,theme,toggleTheme,onLogout}:{user:User;theme:Theme;toggleThem
  const download=(path:string)=>window.open('/api'+path,'_blank','noopener');
 
  return <div className={'app-shell product-shell '+(recordsOpen?'records-open':'')}>
-  {accountOpen&&<AccountPanel theme={theme} toggleTheme={toggleTheme} name={user.username==='demo'?'体验用户':user.username} avatarText={user.username.slice(0,1).toUpperCase()} workspaceLabel={user.role==='admin'?'管理员':'个人工作空间'} model={modelChoice||settings?.model||''} mode={mode} liveAvailable={!!settings?.live_available} busy={!!active} compact={true} onMode={setMode} onGuide={()=>{closeAccount();setGuide(true);}} onSettings={()=>{closeAccount();setPage('settings');setMobileNav(false);}} onLogout={()=>{closeAccount();logout();}} onClose={closeAccount}/>}
+  {accountOpen&&<AccountPanel theme={theme} toggleTheme={toggleTheme} name={user.username==='demo'?'体验用户':user.username} avatarText={user.username.slice(0,1).toUpperCase()} workspaceLabel={user.role==='admin'?'管理员':'个人工作空间'} model={modelChoice||settings?.model||''} mode={mode} liveAvailable={!!settings?.live_available} busy={!!active} compact={true} onMode={setMode} onGuide={()=>{closeAccount();chooseGuide(true);}} onSettings={()=>{closeAccount();setPage('settings');setMobileNav(false);}} onLogout={()=>{closeAccount();logout();}} onClose={closeAccount}/>}
   <aside className="product-rail" aria-label="主导航">
    <button className="rail-logo" title="序流工作台" aria-label="序流工作台" onClick={()=>setPage('workspace')}><span className="brand-mark" aria-hidden="true"><span/><span/><span/></span></button>
    <div className="rail-divider"/>
@@ -377,13 +410,15 @@ function App({user,theme,toggleTheme,onLogout}:{user:User;theme:Theme;toggleThem
   </aside>
   {recordsOpen&&<RecordDrawer tasks={tasks} upstream={upstreamHistory} onClose={()=>setRecordsOpen(false)} onNew={()=>{newTask();if(isNarrow)setRecordsOpen(false)}} onAll={()=>{setPage('history');if(isNarrow)setRecordsOpen(false)}} onOpen={r=>{if(active){announce('请先停止当前生成');return;}if(r.kind==='编排'){setUnifiedRunId(r.id);setUnifiedSelectEpoch(v=>v+1);setPage('unified')}else if(r.raw){const h=r.raw;setWorkspaceSelection({upstreamRecord:h});setWorkspaceSeed('');setWorkspaceEpoch(v=>v+1);setTask(null);setPage('workspace')}else selectTask(r.id);if(isNarrow)setRecordsOpen(false)}}/>}
   <div className="main-shell product-main"><header className="topbar product-topbar"><button className="record-toggle icon-button" title="项目与执行记录" aria-label="展开或折叠记录库" aria-expanded={recordsOpen} onClick={()=>setRecordsOpen(v=>!v)}><Icon name="menu"/></button><div className="breadcrumb"><span>序流</span><span className="slash">/</span><strong>{titles[page]}</strong></div>{page!=='workspace'&&modelPicker(true)}<div className="product-mode" title={settings?.live_available&&mode==='live'?'在线模式 · '+(modelChoice||settings.model):'本地演示模式'}><span className={settings?.live_available&&mode==='live'?'mode-live':''}/>{settings?.live_available&&mode==='live'?'在线':'本地演示'}</div></header>
-  {(guide||guided)&&<aside className="context-guide" aria-label="新手引导"><strong>{guide?'熟悉序流工作台':'使用提示'}</strong><span>{guide?'在你打开功能时显示相应的操作提示。':tips[page]}</span>{guide&&<button className="primary" onClick={()=>chooseGuide(true)}>开启引导</button>}<button className="secondary" onClick={()=>chooseGuide(false)}>{guide?'跳过引导':'结束引导'}</button></aside>}
+  <ProductGuide state={tour} page={page} onBegin={startGuide} onExit={()=>chooseGuide(false)}
+   onExample={()=>{setComposerMode('chat');setGuideExample(n=>n+1)}} onWorkspace={guideWorkspace}
+   onUnified={()=>setPage('unified')} onHistory={()=>setGuideHistory(n=>n+1)} onRetry={editGuideGoal}/>
   <main className={'page-content '+(page==='workspace'?'workspace-page':page==='unified'?'unified-page':page==='bos'?'bos-content':'')}>
    {error&&<div className="error-banner" role="alert"><span>{error}</span><button onClick={()=>setError('')} aria-label="关闭错误"><Icon name="close" size={15}/></button></div>}
-   {<div className="workspace-host" hidden={page!=='workspace'}><ChatWorkspace intentMode={composerMode} onIntentMode={setComposerMode} onBosGoal={offerKes} active={page==='workspace'} picker={modelPicker()} guided={guided} assets={assets} mode={mode} resetKey={workspaceEpoch} selection={workspaceSelection} seed={workspaceSeed} onBusy={setUpstreamBusy} onRefresh={refresh} onTask={setTask} onUpload={kind=>(kind==='knowledge'?knowledgeInput:datasetInput).current?.click()} onImage={()=>{setVisionOpen(true);setVisionResult(null);}} onSeed={seed} onPlan={(q,answer='',session='',field='')=>{setUnifiedRunId('');setPlanContext({answer,session,field});setUnifiedSeed(q);setPage('unified');setMobileNav(false)}} renderMarkdown={text=><Markdown text={text}/>}/></div>}
+   {<div className="workspace-host" hidden={page!=='workspace'}><ChatWorkspace guideExample={guideExample} guideListening={['compose','write','send'].includes(tour.phase)} onGuideEvent={guideEvent} intentMode={composerMode} onIntentMode={setComposerMode} onBosGoal={offerKes} active={page==='workspace'} picker={modelPicker()} guided={guided} assets={assets} mode={mode} resetKey={workspaceEpoch} selection={workspaceSelection} seed={workspaceSeed} onBusy={setUpstreamBusy} onRefresh={refresh} onTask={setTask} onUpload={kind=>(kind==='knowledge'?knowledgeInput:datasetInput).current?.click()} onImage={()=>{setVisionOpen(true);setVisionResult(null);}} onSeed={seed} onPlan={(q,answer='',session='',field='')=>{setUnifiedRunId('');setPlanContext({answer,session,field});setUnifiedSeed(q);setPage('unified');setMobileNav(false)}} renderMarkdown={text=><Markdown text={text}/>}/></div>}
    {page==='knowledge'&&<><div className="page-heading"><div><h1>知识库</h1><p>导入文档，按问题或 BOS 字段检索原文。</p></div><div className="retrieval-demo-actions"><button className="primary" disabled={busy} onClick={()=>knowledgeInput.current?.click()}><Icon name="upload" size={16}/>批量导入</button></div></div>{uploadFeedback('knowledge')}<div className="knowledge-grid"><section className="card knowledge-docs" onDragOver={e=>{if(e.dataTransfer.types.includes('Files')){e.preventDefault();e.dataTransfer.dropEffect=busy?'none':'copy';}}} onDrop={e=>{e.preventDefault();void uploadFiles(Array.from(e.dataTransfer.files),'knowledge');}}><div className="card-top"><span className="section-title">知识文档 <span className="count">{knowledge.length}</span></span><span className="small-label">TXT、MD、PDF 可检索，其他文件按原件保存</span></div>{knowledge.length>0&&<input className="knowledge-filter" aria-label="筛选知识文档" placeholder="按文件名筛选…" type="search" value={knowledgeFilter} onChange={e=>setKnowledgeFilter(e.target.value)}/>}{!knowledge.length?<div className="empty-state"><span className="large-icon"><Icon name="book" size={28}/></span><h3>添加第一份电力知识</h3><p>上传电力术语、数据说明或课程笔记。<br/>导入后即可检索，无需额外操作。</p><button className="secondary" onClick={seed} disabled={busy}>载入示例规范<Icon name="arrow" size={14}/></button></div>:!matchingKnowledge.length?<p className="field-help">没有匹配的文档。</p>:matchingKnowledge.map(a=><button className="document-row" key={a.id} onClick={()=>api<Asset>('/assets/'+a.id).then(setPreview).catch(fail)}><span className="file-icon green"><Icon name="book" size={18}/></span><div><strong>{a.name}</strong><span>{a.metadata.chunk_count} 个知识片段 · {dateText(a.created)}</span></div><span className="indexed"><span className="status-dot"/>已入库</span></button>)}<div className="document-foot"><Icon name="shield" size={14}/>仅检索当前账号拥有的知识文档</div></section><section className="card qa-card"><div className="card-top"><span className="section-title"><Icon name="spark"/>知识问答</span><span className="small-label">检索 → 引用 → 回答</span></div><label className="sr-only" htmlFor="knowledge-question">知识问题</label><textarea id="knowledge-question" placeholder="例如：线路功率为负值时，应该如何计算比值？" value={question} onChange={e=>setQuestion(e.target.value)}/>{guided&&<p className="section-guide">{findMode==='literal'?'输入字段键，再选文档范围；展开结果可定位对应的原文片段。':'输入自然语言问题并点「检索原文」。查找特定字段时可切换到「逐字查找」。'}</p>}<div className="search-control-row"><label>检索方式 <select value={findMode} disabled={asking} onChange={e=>{setFindMode(e.target.value as 'similar'|'literal');setAnswer(null);}}><option value="similar">相关片段</option><option value="literal">逐字查找</option></select></label>{findMode==='literal'&&<label>文档范围 <select value={sourceId} onChange={e=>{setSourceId(e.target.value);setAnswer(null);}}><option value="">全部文档</option>{knowledge.map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select></label>}</div><div className="qa-submit"><button className="secondary" disabled={asking||question.trim().length<(findMode==='literal'?1:2)} onClick={searchPassages}>检索原文</button><button className="primary" onClick={ask} disabled={!question.trim()||asking}>{asking?<span className="spinner"/>:<Icon name="search" size={15}/>}到对话中提问</button></div>{answer&&<div className="qa-answer"><Markdown text={answer.answer}/><div className="citations"><span className="small-label">本次检索来源 · {answer.citations.length} 个片段</span>{answer.citations.map((h:any,i:number)=><details key={i}><summary><span className="citation-number">{i+1}</span>{h.document}<small>片段 {h.chunk_id}{h.page?` · 第 ${h.page} 页`:""}</small></summary><p>{h.text}</p>{h.document_id&&<button className="secondary" onClick={()=>openCitation(h)}>定位原文</button>}</details>)}</div></div>}</section></div><div className="info-line"><Icon name="link" size={15}/>{settings?.retrieval} · 不足以证明答案正确时，应以原始文档为准。</div><details className="evaluation-fold" open={showEvaluation} onToggle={e=>setShowEvaluation(e.currentTarget.open)}><summary>召回评估</summary>{showEvaluation&&<RetrievalDemo key={user.id} request={api} knowledgeKey={knowledge.map(a=>a.id+':'+a.metadata.sha256).join('|')} onQuestion={q=>{setQuestion(q);document.getElementById('knowledge-question')?.focus();document.getElementById('knowledge-question')?.scrollIntoView({behavior:'smooth',block:'center'});}}/>}</details></>}
    {page==='bos'&&<BosWorkspace theme={theme} guided={guided}/>}
-   {page==='unified'&&<UnifiedWorkspace confirmedKes={confirmedKes} onKesConsumed={consumeKes} guided={guided} csvTask={task} context={planContext} seed={unifiedSeed} selectedRunId={unifiedRunId} selectionEpoch={unifiedSelectEpoch} theme={theme} mode={mode} onChanged={()=>refresh().catch(fail)} onChat={()=>setPage('workspace')}/>}
+   {page==='unified'&&<UnifiedWorkspace onGuideEvent={guideEvent} guideRunId={tour.id} guideHistoryRequest={['history','record','done'].includes(tour.phase)?guideHistory:0} confirmedKes={confirmedKes} onKesConsumed={consumeKes} guided={guided} csvTask={task} context={planContext} seed={unifiedSeed} selectedRunId={unifiedRunId} selectionEpoch={unifiedSelectEpoch} theme={theme} mode={mode} onChanged={()=>refresh().catch(fail)} onChat={()=>setPage('workspace')}/>}
    {page==='files'&&<><ConversationArtifacts tasks={tasks}/><div className="page-heading"><div><h1>文件与报告</h1><p>上传业务数据，查看知识文档与任务生成的报告。</p></div><button className="primary" disabled={busy} onClick={()=>filesInput.current?.click()}><Icon name="upload" size={16}/>上传文件</button></div>{uploadFeedback('files')}<section className="card files-card"><div className="files-toolbar"><span className="section-title">全部文件 <span className="count">{assets.length}</span></span><div className="search-input"><Icon name="search" size={15}/><input placeholder="搜索文件名称" value={fileSearch} onChange={e=>setFileSearch(e.target.value)}/></div></div>{!assets.length?<div className="empty-state"><span className="large-icon"><Icon name="file" size={28}/></span><h3>工作空间还没有文件</h3><p>上传线路运行 CSV，或载入示例材料开始体验。</p><button className="secondary" onClick={seed} disabled={busy}>载入示例材料<Icon name="arrow" size={14}/></button></div>:<div className="table-scroll"><table className="file-table"><thead><tr><th>文件名称</th><th>类型</th><th>内容</th><th>创建时间</th><th>操作</th></tr></thead><tbody>{assets.filter(a=>a.name.toLowerCase().includes(fileSearch.toLowerCase())).map(a=><tr key={a.id}><td><button className="file-name" onClick={()=>api<Asset>('/assets/'+a.id).then(setPreview).catch(fail)}><span className={'file-icon '+(a.kind==='knowledge'?'green':a.kind==='report'?'purple':'blue')}><Icon name={a.kind==='knowledge'?'book':a.kind==='report'?'report':'file'} size={17}/></span><strong>{a.name}</strong></button></td><td><span className={'file-type '+a.kind}>{a.kind==='dataset'?'业务数据':a.kind==='knowledge'?'知识文档':a.kind==='attachment'?'原件附件':'分析报告'}</span></td><td>{a.metadata.row_count?`${a.metadata.row_count} 条记录`:a.metadata.chunk_count?`${a.metadata.chunk_count} 个片段`:a.kind==='attachment'?a.metadata.size_bytes+' B · 已归档':'Markdown'}</td><td className="muted">{dateText(a.created)}</td><td><button className="icon-button" aria-label={'下载 '+a.name} onClick={()=>download('/assets/'+a.id+'/download')}><Icon name="download" size={16}/></button></td></tr>)}</tbody></table></div>}</section><div className="schema-guide"><Icon name="file" size={18}/><div><strong>线路数据格式</strong><p>CSV 包含 line_id、active_power_mw、limit_mw 三列。计算功率绝对值与限值的比值，单次最多 500 条；不涉及实际调度。</p></div></div></>}
    {page==='history'&&<>{upstreamHistory.length>0&&<section className="card"><div className="card-top"><span className="section-title">任务理解记录</span></div>{upstreamHistory.map(h=><button className="history-row" key={h.id} onClick={()=>{if(active){announce('请先停止当前生成');return;}setWorkspaceSelection({upstreamRecord:h});setWorkspaceSeed('');setWorkspaceEpoch(v=>v+1);setTask(null);setReport(null);setTaskType('upstream');setSession(h.session_id);setUpstream(h.response.contract);setUpstreamAnswer(h.response.answer);setUpstreamSources(h.response.sources);setUpstreamStages([]);setPage('workspace');}}><span className="file-icon purple"><Icon name="book"/></span><div><strong>{h.question}</strong><span>{dateText(h.created)} · {h.response.contract?.schema_version==='bos.intent.v1'?'BOS 查询 / 目标':'只读草案 · 尚未执行'}</span></div><Icon name="chevron"/></button>)}</section>}<div className="page-heading"><div><div className="eyebrow">EXECUTION HISTORY</div><h1>每次行动，都留有记录<span className="heading-dot">.</span></h1><p>回看任务过程、工具结果和最终产物。</p></div><button className="primary" onClick={newTask}><Icon name="plus" size={16}/>新建任务</button></div><section className="card"><div className="card-top"><span className="section-title">全部任务 <span className="count">{tasks.length}</span></span><span className="small-label">{successCount} 项已完成</span></div>{!tasks.length?<div className="empty-state"><span className="large-icon"><Icon name="history" size={28}/></span><h3>你的第一个目标，从这里开始</h3><p>创建任务后，你可以在这里回看完整执行过程。</p><button className="secondary" onClick={newTask}>前往工作台<Icon name="arrow" size={14}/></button></div>:tasks.map(t=><button className="history-row" key={t.id} onClick={()=>selectTask(t.id)}><span className="file-icon purple"><Icon name="spark" size={18}/></span><div><strong>{t.prompt}</strong><span>{dateText(t.created)} · {t.mode==='live'?'真实模型':'规则演示'} · {t.state.step||0} 次工具调用</span></div><span className={'status-badge '+t.status}>{statusText[t.status]}</span><Icon name="chevron" size={15}/></button>)}</section></>}
    {page==='settings'&&<><div className="page-heading"><div><h1>模型与工具</h1><p>查看模型配置、工具契约与执行约束。</p></div><button className="secondary" onClick={()=>chooseGuide(!guided)}>{guided?"结束引导":"开启使用引导"}</button><span className="version-tag">v{settings?.version}</span></div><div className="settings-grid"><section className="card"><div className="card-top"><span className="section-title"><Icon name="spark"/>模型服务</span><span className={'status-badge '+(settings?.live_available?'succeeded':'waiting_input')}>{settings?.live_available?'已配置':'待配置'}</span></div><dl className="settings-list"><div><dt>应用框架</dt><dd>{settings?.framework} {settings?.framework_version} + LangGraph</dd></div><div><dt>模型适配</dt><dd>ChatDeepSeek</dd></div><div><dt>文档切分</dt><dd>{settings?.splitter}<br/>{settings?.chunk_size} 字符 / 重叠 {settings?.chunk_overlap}</dd></div><div><dt>向量检索</dt><dd>{settings?.vector_store}</dd></div><div><dt>原件存储</dt><dd>{settings?.object_store}</dd></div><div><dt>文本模型</dt><dd>{settings?.model}</dd></div><div><dt>视觉模型</dt><dd>{settings?.vision_model}</dd></div><div><dt>服务地址</dt><dd>{settings?.provider_host}</dd></div><div><dt>知识检索</dt><dd>{settings?.embedding}</dd></div></dl><div className="settings-note">密钥仅从后端环境配置读取，浏览器不接收密钥。修改配置后需重启后端。</div></section><section className="card"><div className="card-top"><span className="section-title"><Icon name="shield"/>执行边界</span></div><dl className="settings-list"><div><dt>最大工具调用</dt><dd>{settings?.max_steps} 次 / 任务</dd></div><div><dt>单次工具超时</dt><dd>{settings?.tool_timeout} 秒</dd></div><div><dt>执行权限</dt><dd>用户资源隔离</dd></div><div><dt>任务恢复</dt><dd>重启后标记中断，手动重试</dd></div></dl><div className="settings-note">当前工具只读取数据、产生派生文件，不提供删除文件、发送消息或执行任意代码的能力。</div></section></div><section className="card tools-card"><details className="tool-detail"><summary><div><strong>高级选项 · BOS 接口与数据</strong><p>按业务或协议领域查看 RPC、请求响应和 Domain 字段。</p></div><Icon name="chevron" size={15}/></summary><DictionaryLinks/></details></section><section className="card tools-card"><div className="card-top"><span className="section-title">已注册工具 <span className="count">{settings?.tools.length}</span></span><span className="small-label">统一注册 · 参数校验 · 执行留痕</span></div>{settings?.tools.map((t,i)=><details className="tool-detail" key={t.id}><summary><span className="tool-number">0{i+1}</span><div><strong>{t.name}<code>{t.id}</code></strong><p>{t.description}</p></div><Icon name="chevron" size={15}/></summary><pre>{JSON.stringify({input_schema:t.input_schema,output_schema:t.output_schema,timeout:t.timeout,version:t.version,preconditions:t.preconditions,effects:t.effects},null,2)}</pre></details>)}</section></>}
@@ -392,7 +427,7 @@ function App({user,theme,toggleTheme,onLogout}:{user:User;theme:Theme;toggleThem
   <input ref={datasetInput} className="hidden-input" type="file" accept=".csv" onChange={e=>{upload(e.target.files?.[0],'dataset');e.target.value='';}}/>
   <input ref={knowledgeInput} className="hidden-input" type="file" multiple onChange={e=>{void uploadFiles(Array.from(e.target.files||[]),'knowledge');e.target.value='';}}/>
   <input ref={imageInput} className="hidden-input" type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>{imageSelected(e.target.files?.[0]);e.target.value='';}}/>
-  {proposal&&<KesConfirmation proposal={proposal} onCancel={()=>setProposal(null)} onConfirm={confirmKes}/>}
+  {proposal&&<KesConfirmation proposal={proposal} onCancel={()=>{setProposal(null);if(tour.phase==='confirm')editGuideGoal()}} onConfirm={confirmKes}/>}
   {toast&&<div className="toast" role="status"><span className="toast-check"><Icon name="check" size={14}/></span>{toast}</div>}
   {preview&&<div className="modal-backdrop" onClick={()=>setPreview(null)}><section className="modal preview-modal" onClick={e=>e.stopPropagation()} role="dialog" aria-modal="true" aria-label={preview.name}><div className="modal-heading"><h2>{preview.name}</h2><button className="icon-button" onClick={()=>setPreview(null)} aria-label="关闭预览"><Icon name="close"/></button></div><div className="modal-body">{preview.kind==='attachment'?<p>原件已归档 · {preview.metadata.size_bytes} 字节。可下载原件查看。</p>:preview.kind==='dataset'?<pre className="csv-preview">{preview.content}</pre>:<><Markdown text={preview.content||''}/>{preview.kind==='knowledge'&&<div className="citations"><span className="section-title">切分片段预览</span><p className="settings-note">{preview.metadata.splitter||'历史切分器'} · 上限 {preview.metadata.chunk_size} 字符 · 目标重叠 {preview.metadata.overlap} 字符</p>{preview.metadata.chunks?.map((c:any)=><details key={c.id} id={'source-chunk-'+c.id}><summary>片段 {c.id} · {c.text.length} 字符 · 起始位置 {c.offset}{c.page?` · 第 ${c.page} 页`:""}</summary><p>{c.text}</p></details>)}</div>}</>}</div><div className="modal-footer"><span>仅当前账号可访问</span>{preview.metadata.original_key&&<button className="secondary" onClick={()=>download('/documents/'+preview.id+'/original')}>下载原文件</button>}<button className="secondary" onClick={()=>download('/assets/'+preview.id+'/download')}><Icon name="download" size={15}/>下载文件</button></div></section></div>}
 

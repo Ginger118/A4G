@@ -87,7 +87,7 @@ function launchKnownField({key,label,index,origin,counter,arrive}){
    caption.setAttribute('x',x+(alignEnd?-10:10));caption.setAttribute('y',Math.max(13,y-10));
    if(t===1){
     layer.remove();arrive();
-    counter.animate?.([{color:'#70eeb5'},{color:getComputedStyle(counter).color}],{duration:220});
+    counter.animate?.([{color:'var(--map-field)'},{color:getComputedStyle(counter).color}],{duration:220});
     return;
    }
   }

@@ -1,11 +1,10 @@
 /* Applies inside the protocol iframe only. The navigation, selections and
    schema/graph renderers continue to belong to the loaded dictionary. */
 :root[data-dictionary=interfaces]{
- --atlas-folder:#ae8235;
- --atlas-path:#8b8295;
+ --atlas-folder:var(--folder);
+ --atlas-path:var(--fg-muted);
  accent-color:var(--purple);
 }
-:root[data-dictionary=interfaces][data-theme=dark]{--atlas-folder:#d8b263;--atlas-path:#92879e}
 html[data-dictionary=interfaces] body{font:14px/1.5 system-ui,-apple-system,sans-serif;color:var(--fg);background:var(--surface-page)}
 html[data-dictionary=interfaces] :focus-visible{outline:2px solid var(--purple);outline-offset:2px}
 html[data-dictionary=interfaces] :is(.domainnav,.results,.listpane,.detailpane,.detailbody,.service-options){scrollbar-color:var(--stroke) transparent}

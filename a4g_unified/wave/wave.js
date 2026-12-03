@@ -1,16 +1,19 @@
 'use strict';
 const $ = s=>window.waveInspector?.find(s)||document.querySelector(s);
 const svgNS='http://www.w3.org/2000/svg';
-const palette=['#bda8ff','#8cbfff','#70e4c5','#ed9ee3','#ffc888','#d9b6ff'];
+const params=new URLSearchParams(location.search);
+const embedded=params.get('embed')==='1';
+if(embedded)document.documentElement.classList.add('embedded');
+document.documentElement.dataset.theme=params.get('theme')==='light'?'light':'dark';
+const themeStyle=getComputedStyle(document.documentElement);
+const ink=name=>themeStyle.getPropertyValue('--map-'+name).trim();
+const palette=['primary','ink','secondary','muted','primary','secondary'].map(ink);
 const categories=['Ontology','Para','State','Dynamic','Trading','Indicator'];
 const labels=['B · 本体','B · 静态参数','X · 运行状态','动态模型配置 · 固有信息','市场决策输入 · 报价与配置','I · 派生指标'];
 const catLabel=cat=>labels[categories.indexOf(cat)]||cat;
-const catColor=cat=>palette[categories.indexOf(cat)]||'#c7a4ec';
-const tint=['#ffa78a','#8cbbff','#6de4d2','#82cfba','#afc8d1','#ccabea'];
+const catColor=cat=>palette[categories.indexOf(cat)]||ink('ink');
+const tint=['primary','primary','secondary','ink','secondary','muted'].map(ink);
 const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
-const params=new URLSearchParams(location.search);
-const embedded=params.get('embed')==='1';
-if(embedded){document.documentElement.classList.add('embedded');document.documentElement.dataset.theme=params.get('theme')==='light'?'light':'dark'}
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 async function start(){
  const response=await fetch('/api/bos/space',{credentials:'same-origin',cache:'no-store'});
@@ -28,6 +31,10 @@ async function start(){
  const fieldsByKey=new Map(space.fields.map(f=>[f.key,f]));
  let dataRevision=space.observation_revision, observationSelection=null, observationHost=null;
  const byId=new Map(nodes.map(n=>[n.id,n])), sea=$('#sea'), ctx=$('canvas').getContext('2d');
+ const terrain=createSurveyTerrain(sea,project,{
+   minor:ink('contour'),major:ink('index-contour'),layer:ink('stratum'),active:ink('primary')
+ });
+ const graphInk={edge:ink('edge'),pending:ink('pending'),active:ink('primary'),field:ink('field'),label:ink('muted')};
  let selected=null, focus=0, targetZ=2.5, z=targetZ, targetX=0, x=0, frame=0, width,height, dragging;
  const axisEls=[],paths=[];
  let approach=null, cameraLift=0;
@@ -264,8 +271,8 @@ async function start(){
    flow.replaceChildren();axisEls.splice(0).forEach(v=>v.remove());paths.length=0;
    if(!selected)return;
    if(selected.layer!==5&&selected.groups.length){
-     for(const fraction of [1,.66,.33])rings.push(svg('polygon',flow,{'data-fraction':fraction,fill:fraction===1?'#102e40':'none',stroke:fraction===1?'#79ccce':'#37616e','stroke-width':fraction===1?2:1}));
-     profile=svg('polygon',flow,{fill:'#40ccad88',stroke:'#9effe0','stroke-width':2.4});
+     for(const fraction of [1,.66,.33])rings.push(svg('polygon',flow,{'data-fraction':fraction,fill:fraction===1?ink('radar-ground'):'none',stroke:fraction===1?ink('secondary'):ink('stratum'),'stroke-width':fraction===1?2:1}));
+     profile=svg('polygon',flow,{fill:ink('profile-fill'),stroke:ink('primary'),'stroke-width':2.4});
    }
    selected.displayAxes=radarAxes(selected);
    (selected.layer===5?[]:selected.groups).forEach(([cat,fields],index)=>{
@@ -285,7 +292,7 @@ async function start(){
      if(paths.some(p=>p.target===target))continue;
      const group=svg('g',flow,{role:'button',tabindex:0,'aria-label':label,'data-target':target.id});
      svg('title',group,{}).textContent=label;
-     const color=incoming?'#ceb2ff':'#8ef1dd';
+     const color=incoming?ink('secondary'):ink('primary');
      const line=svg('path',group,{fill:'none',stroke:color,'stroke-width':1.2,opacity:.75,class:'running'});
      const hit=svg('path',group,{fill:'none',stroke:'transparent','stroke-width':13,class:'edge'});
      const arrow=svg('path',group,{d:'M-7,-5 L3,0 L-7,5',stroke:color,'stroke-width':2.5,fill:'none',class:'edge'});
@@ -301,18 +308,18 @@ async function start(){
    const d=depth-z, scale=1-.28*Math.tanh(Math.abs(d)*.48);
    const crest=Math.exp(-d*d*1.7);
    const center=Math.exp(-(((world-x)*scale/Math.max(175,width*.30))**2));
-   const drift=7*Math.sin(time*.65+depth*1.8)+5*Math.sin(world/190-time*.78+depth*.9);
+   const drift=1.7*Math.sin(time*.65+depth*1.8)+1.2*Math.sin(world/190-time*.78+depth*.9);
    const row=clamp(Math.round(depth),0,layers.length-1);
    const ridge=Math.cos(Math.PI*clamp(depth-row,-.5,.5))**2;
    const peak=(.5+.5*Math.cos((world-rowCenters[row])*2*Math.PI/150))**2;
    const wave=(25*Math.cos(world/220+depth*.85)+12*Math.sin(world/97+depth)+drift-17*ridge*peak)*scale-34*center*crest;
    return {x:width/2+(world-x)*scale,y:height*(.49+.143*d)+wave*.35,scale:scale*(.82+.63*center*crest)};
  }
- function project(world,depth){
+ function project(world,depth,fixedTime){
    const lo=clamp(Math.floor(depth),0,layers.length-1),hi=clamp(Math.ceil(depth),0,layers.length-1);
    const f=clamp(depth-lo,0,1);
    const freeze=selected?Math.max(0,1-Math.abs(depth-selected.layer)):0;
-   const point=basePoint(world,depth,reduce?0:waveTime*(1-freeze)+openedAt/1000*freeze);
+   const point=basePoint(world,depth,fixedTime??(reduce?0:waveTime*(1-freeze)+openedAt/1000*freeze));
    point.y+=cameraLift+rowShift[lo]*(1-f)+rowShift[hi]*f;
    return point;
  }
@@ -358,34 +365,6 @@ async function start(){
      limit=bounds[l].bottom+rowShift[l]+12;
    }
  }
- function mesh(){
-   ctx.clearRect(0,0,width,height);
-   const step=34, subdivisions=4;
-   const start=Math.floor((x-width*.75-50)/step)*step, end=x+width*.75+50;
-   let previous=null;
-   for(let k=-3;k<=(layers.length-1)*subdivisions+3;k++){
-     const depth=k/subdivisions, row=[];
-     for(let u=start;u<=end;u+=step)row.push(project(u,depth));
-     if(previous){
-       ctx.beginPath();ctx.moveTo(previous[0].x,previous[0].y);
-       for(const point of previous)ctx.lineTo(point.x,point.y);
-       for(let j=row.length-1;j>=0;j--)ctx.lineTo(row[j].x,row[j].y);
-       ctx.closePath();ctx.fillStyle='#ab80dc';ctx.globalAlpha=.09;ctx.fill();
-       ctx.beginPath();
-       for(let j=0;j<row.length;j++){
-         ctx.moveTo(previous[j].x,previous[j].y);ctx.lineTo(row[j].x,row[j].y);
-       }
-       ctx.strokeStyle='#c2a2f3';ctx.globalAlpha=.11;ctx.stroke();
-     }
-     const boundary=Number.isInteger(depth);
-     ctx.beginPath();ctx.moveTo(row[0].x,row[0].y);
-     for(const point of row)ctx.lineTo(point.x,point.y);
-     const bordering=boundary&&selected&&Math.abs(depth-selected.layer)===1;
-     ctx.strokeStyle=boundary?tint[depth]:'#c2a2f3';ctx.globalAlpha=bordering?.90:boundary?.56:.12;
-     ctx.lineWidth=bordering?2:1;ctx.stroke();ctx.lineWidth=1;previous=row;
-   }
-   ctx.globalAlpha=1;
- }
  // Preserve node order and wave height. The offset decays smoothly with distance.
  function spread(point,node,origin,owner,gap,reach,amount){
    const dx=point.x-origin.x,dy=(point.y-origin.y)/reach;
@@ -419,7 +398,9 @@ async function start(){
      spaceLayers(radarSize,0);
      spaceLayers(radarSize,opening,rowShift.slice());
    }else if(selected)spaceLayers(radarSize,opening);else rowShift.fill(0);
-   mesh();
+   ctx.clearRect(0,0,width,height);
+   terrain({width,height,ratio:Math.min(2,devicePixelRatio),x,z,lift:cameraLift,shifts:rowShift,
+     layer:selected?.layer??-1,now,reduced:reduce});
    const anchor=selected?project(selected.world,selected.layer):null;
    for(const n of nodes){
      const p=project(n.world,n.layer);
@@ -439,7 +420,7 @@ async function start(){
     if(!visible(a)||!visible(b))continue;
     const pending=e.kind.includes('待绑定')||e.kind.includes('候选');
     const active=selected&&(selected.id===e.from||selected.id===e.to);
-    ctx.strokeStyle=active?'#d1baff':pending?'#a89bb650':'#b49cd57a';ctx.lineWidth=active?1.7:1;
+    ctx.strokeStyle=active?graphInk.active:pending?graphInk.pending:graphInk.edge;ctx.lineWidth=active?1.7:1;
     ctx.setLineDash(pending?[1,8]:[4,7]);ctx.lineDashOffset=reduce?0:-now/140;
     ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.setLineDash([]);
     const t=.66,px=a.x+(b.x-a.x)*t,py=a.y+(b.y-a.y)*t,angle=Math.atan2(b.y-a.y,b.x-a.x);
@@ -448,10 +429,10 @@ async function start(){
    for(const pulse of arrivals){
     const a=byId.get(pulse.from).point,b=byId.get(pulse.to).point,t=clamp((now-pulse.start)/560,0,1);
     if(now<pulse.start||now>pulse.start+720)continue;
-    ctx.fillStyle='#76ffab';ctx.shadowColor='#47f7a2';ctx.shadowBlur=10;ctx.beginPath();ctx.arc(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,5,0,2*Math.PI);ctx.fill();
+    ctx.fillStyle=graphInk.field;ctx.shadowColor=graphInk.field;ctx.shadowBlur=10;ctx.beginPath();ctx.arc(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,5,0,2*Math.PI);ctx.fill();
    }
    ctx.restore();
-   if(!selected){ctx.save();ctx.fillStyle='#c9b1e7';ctx.font='11px system-ui';layers.forEach((title,i)=>ctx.fillText(title,12,basePoint(x,i).y-26));ctx.restore()}
+   if(!selected){ctx.save();ctx.fillStyle=graphInk.label;ctx.font='11px system-ui';layers.forEach((title,i)=>ctx.fillText(title,12,basePoint(x,i).y-26));ctx.restore()}
    for(const n of nodes){
      const p=n.point;
      n.el.hidden=false;

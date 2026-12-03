@@ -1,0 +1,98 @@
+.a4g-guide-welcome,
+.a4g-guide-panel {
+  box-sizing: border-box;
+  padding: 16px 18px;
+  border: 1px solid var(--stroke);
+  border-radius: 14px;
+  background: var(--surface-card);
+  color: var(--fg);
+  box-shadow: 0 12px 40px #100b201f, 0 2px 8px #100b2014;
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
+:root[data-theme="dark"] :is(.a4g-guide-welcome,.a4g-guide-panel) {
+  box-shadow: 0 12px 42px #07050b66, 0 1px 6px #07050b52;
+}
+
+.a4g-guide-welcome {
+  margin: auto;
+  width: min(392px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 24px;
+}
+
+.a4g-guide-welcome::backdrop { background: #19132280; }
+.a4g-guide-panel { position: fixed; z-index: 10002; margin: 0; }
+
+.a4g-guide-step {
+  display: block;
+  color: var(--purple);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.45;
+  margin: 0 0 5px;
+}
+
+.a4g-guide-copy h2 {
+  margin: 0;
+  color: var(--fg);
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+.a4g-guide-welcome h2 { font-size: 21px; }
+.a4g-guide-copy p {
+  margin: 6px 0 0;
+  color: var(--fg-soft);
+  font-size: 13px;
+  line-height: 1.65;
+  white-space: pre-line;
+}
+
+.a4g-guide-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 13px;
+}
+
+.a4g-guide-actions button { min-height: 32px; font-size: 12px; }
+.a4g-guide-actions .a4g-guide-exit {
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+  padding: 4px 7px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--fg-soft);
+}
+.a4g-guide-actions .a4g-guide-exit:hover { background: var(--surface-hover); }
+.a4g-guide-actions button:focus-visible { outline: 2px solid var(--purple); outline-offset: 2px; }
+
+.a4g-guide-ring {
+  position: fixed;
+  z-index: 10001;
+  box-sizing: border-box;
+  outline: 2px solid var(--purple);
+  outline-offset: 2px;
+  border-radius: 7px;
+  pointer-events: none;
+  animation: a4g-guide-pulse 2.1s ease-in-out infinite;
+}
+@keyframes a4g-guide-pulse {
+  0%,100% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--purple) 14%, transparent); }
+  55% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--purple) 25%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .a4g-guide-ring { animation: none; }
+}
+@media (max-width: 540px) {
+  .a4g-guide-panel { padding: 11px 13px; }
+  .a4g-guide-actions { margin-top: 8px; }
+  .a4g-guide-actions button { min-height: 36px; }
+}

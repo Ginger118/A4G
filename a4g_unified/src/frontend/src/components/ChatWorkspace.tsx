@@ -1,6 +1,7 @@
 import {ComposerMenu,Dictation} from './ComposerControls';
 import {ComposerFileList,ExistingFiles,useComposerFiles,useFileDrop} from './ComposerFiles';
 import {assetCaption} from './workspace-files';
+import {guideExampleText,type GuideEvent} from './guide-state';
 import type {WorkspaceFile} from './workspace-files';
 import {useEffect,useRef,useState} from 'react';
 import type {ReactNode} from 'react';
@@ -10,7 +11,7 @@ import './chat.css';
 export type ComposerMode='chat'|'upstream'|'unified';
 const modeNames:Record<ComposerMode,string>={chat:'聊天',upstream:'资料问答',unified:'工作模式'};
 type Turn={id:string;role:'user'|'assistant';content:string;status?:'streaming'|'complete'|'error'|'stopped';sources?:any[];contract?:any;steps?:any[];error?:string;taskId?:string;files?:WorkspaceFile[]};
-type Props={picker:ReactNode;active:boolean;guided:boolean;assets:WorkspaceFile[];intentMode:ComposerMode;onIntentMode:(mode:ComposerMode)=>void;onBosGoal:(q:string)=>boolean;mode:'live'|'demo';resetKey:number;selection:any;seed:string;onBusy:(busy:boolean)=>void;onRefresh:()=>Promise<any>;onTask:(task:any)=>void;onUpload:(kind:'dataset'|'knowledge')=>void;onImage:()=>void;onSeed:()=>Promise<void>;onPlan:(q:string,answer?:string,session?:string,field?:string)=>void;renderMarkdown:(text:string)=>ReactNode};
+type Props={guideExample?:number;guideListening?:boolean;onGuideEvent?:(event:GuideEvent)=>void;picker:ReactNode;active:boolean;guided:boolean;assets:WorkspaceFile[];intentMode:ComposerMode;onIntentMode:(mode:ComposerMode)=>void;onBosGoal:(q:string)=>boolean;mode:'live'|'demo';resetKey:number;selection:any;seed:string;onBusy:(busy:boolean)=>void;onRefresh:()=>Promise<any>;onTask:(task:any)=>void;onUpload:(kind:'dataset'|'knowledge')=>void;onImage:()=>void;onSeed:()=>Promise<void>;onPlan:(q:string,answer?:string,session?:string,field?:string)=>void;renderMarkdown:(text:string)=>ReactNode};
 const glyphs:Record<string,string>={panel:'M3 4h18v16H3zM15 4v16',left:'M3 4h18v16H3zM9 4v16',send:'M12 19V5m-6 6 6-6 6 6',stop:'M7 7h10v10H7z',plus:'M12 5v14M5 12h14',close:'m6 6 12 12M6 18 18 6',down:'M12 4v16m-5-5 5 5 5-5',file:'M5 3h9l5 5v13H5zM14 3v6h5',copy:'M9 9h11v11H9zM5 15H3V3h12v2',link:'m10 13 4-4M8 16l-1 1a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0m0 2 1-1a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0',check:'m5 12 4 4L19 6',image:'M3 3h18v18H3z M3 17l6-6 5 5 3-3 4 4',clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7v5l3 2'};
 function G({name,size=18}:{name:string;size?:number}){return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={glyphs[name]||glyphs.file}/></svg>}
 async function api(path:string,body?:unknown,signal?:AbortSignal){const r=await fetch('/api'+path,{signal,method:body===undefined?'GET':'POST',credentials:'include',headers:body===undefined?{}:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});if(!r.ok){const e=await r.json();throw new Error(typeof e.detail==='string'?e.detail:'请求失败');}return r.json();}
@@ -36,6 +37,15 @@ export default function ChatWorkspace(p:Props){
  const panel=(value:boolean)=>{setOpen(value);try{localStorage.setItem('a4g-inspector',value?'open':'closed');}catch{}};
 
  useEffect(()=>{if(scroll.current&&stick.current)scroll.current.scrollTop=scroll.current.scrollHeight;},[turns]);
+ const previousExample=useRef(p.guideExample||0);
+ useEffect(()=>{
+  if(!p.guideExample||p.guideExample===previousExample.current)return;
+  previousExample.current=p.guideExample;
+  setQuestion(guideExampleText);input.current?.focus();
+ },[p.guideExample]);
+ useEffect(()=>{
+  if(p.active&&p.guideListening)p.onGuideEvent?.({type:'draft-changed',value:question});
+ },[p.active,p.guideListening,p.onGuideEvent,question]);
  useEffect(()=>{if(input.current){input.current.style.height='auto';input.current.style.height=Math.min(180,Math.max(48,input.current.scrollHeight))+'px';}},[question]);
  useEffect(()=>()=>{abort.current?.abort();},[]);
  useEffect(()=>{const media=window.matchMedia('(max-width:1000px)');const changed=()=>{if(media.matches)setOpen(false);};media.addEventListener('change',changed);return()=>media.removeEventListener('change',changed);},[]);
@@ -129,7 +139,7 @@ export default function ChatWorkspace(p:Props){
     <ComposerFileList files={files} locked={busy}/>
     {tables.length>1&&workMode!=='chat'&&<label className="composer-table-choice">本轮 CSV <select value={dataset} onChange={e=>setPickedDataset(e.target.value)}><option value="">请选择</option>{tables.map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select></label>}
     {files.selected.length>0&&workMode==='chat'&&<small className="composer-file-hint">用「资料问答」引用知识文档，用「工作模式」分析 CSV。</small>}
-    <textarea ref={input} aria-label="发送消息" placeholder="给序流发送消息…" value={question} maxLength={6000} onChange={e=>setQuestion(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();send();}}}/><div className="input-toolbar"><div className="input-tools"><ComposerMenu align="left" label="添加附件与工具" disabled={busy} trigger={<G name="plus" size={21}/>}>
+    <textarea ref={input} data-guide="composer" onFocus={()=>{if(p.guideListening)p.onGuideEvent?.({type:'composer-focused'})}} aria-label="发送消息" placeholder="给序流发送消息…" value={question} maxLength={6000} onChange={e=>setQuestion(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();send();}}}/><div className="input-toolbar"><div className="input-tools"><ComposerMenu align="left" label="添加附件与工具" disabled={busy} trigger={<G name="plus" size={21}/>}>
     {close=><><button type="button" className="composer-action" onClick={()=>{close();localFiles.current?.click()}}>上传本地文件</button><button type="button" className="composer-action" onClick={()=>{close();showExisting()}}>添加已存在的文件</button></>}
     </ComposerMenu><input type="file" ref={localFiles} hidden multiple onChange={e=>{const list=Array.from(e.target.files||[]);e.target.value='';list.forEach(file=>files.enqueue(file));}}/></div><div className="composer-right">{p.picker}
     {p.active&&!busy&&<Dictation key={p.resetKey} input={input} insert={text=>{
@@ -139,7 +149,7 @@ export default function ChatWorkspace(p:Props){
       setQuestion(field.value.slice(0,start)+addition+field.value.slice(end));
       requestAnimationFrame(()=>{field.focus();field.setSelectionRange(start+addition.length,start+addition.length);});
     }}/>}
-    {busy?<button className="send-round" aria-label="停止生成" title="停止生成" onClick={stop}><G name="stop" size={18}/></button>:<button className="send-round" aria-label="发送消息" title="发送消息（Enter）" onClick={send} disabled={!question.trim()||files.uploading}><G name="send" size={19}/></button>}</div></div></div>{error&&<div className="composer-error" role="alert">{error}<button onClick={()=>setError('')} aria-label="关闭提示">×</button></div>}<p className="input-footnote">{p.mode==='demo'?'本地规则演示 · 未调用 AI 模型':'请核对关键数据。'}<span>{p.guided?'＋ 添加材料 · 点击模型调整推理强度':'Shift + Enter 换行'}</span></p></footer>
+    {busy?<button className="send-round" aria-label="停止生成" title="停止生成" onClick={stop}><G name="stop" size={18}/></button>:<button className="send-round" data-guide="send" aria-label="发送消息" title="发送消息（Enter）" onClick={send} disabled={!question.trim()||files.uploading}><G name="send" size={19}/></button>}</div></div></div>{error&&<div className="composer-error" role="alert">{error}<button onClick={()=>setError('')} aria-label="关闭提示">×</button></div>}<p className="input-footnote">{p.mode==='demo'?'本地规则演示 · 未调用 AI 模型':'请核对关键数据。'}<span>{p.guided?'＋ 添加材料 · 点击模型调整推理强度':'Shift + Enter 换行'}</span></p></footer>
    <ExistingFiles dialog={existingFiles} assets={p.assets} selected={files.selected} add={files.add} remove={files.remove}/>
   </section>
   {open&&<aside className="chat-inspector" aria-label="任务详情面板"><header><div><G name="panel"/><strong>对话详情</strong></div><button aria-label="关闭任务面板" className="quiet-button" onClick={()=>panel(false)}><G name="close"/></button></header><nav className="inspector-tabs" aria-label="详情分类">{([['task','任务'],['sources','来源'],['plan','草案'],['materials','材料']] as const).map(([key,label])=><button key={key} aria-selected={tab===key} onClick={()=>setTab(key)}>{label}{key==='sources'&&!!detail?.sources?.length&&<small>{detail.sources.length}</small>}</button>)}</nav><div className="inspector-scroll">

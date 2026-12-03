@@ -1,14 +1,68 @@
-/* Semantic colors override the legacy light surfaces; pane geometry stays unchanged. */
-:root[data-theme="dark"]{color-scheme:dark;--surface-page:#17151e;--surface-nav:#1d1927;--surface-card:#211d2b;--surface-raised:#2b2439;--surface-hover:#352b47;--fg:#eee9f6;--fg-soft:#c9bfd9;--fg-muted:#aaa0bc;--stroke:#3b324c;--purple:#b795ff;--purple-dark:#9c72f3;--purple-fill:#8251d6;--purple-soft:#35264e;--purple-border:#68508d}
-:root[data-theme="light"]{color-scheme:light;--surface-page:#fdfbff;--surface-nav:#f5f0fc;--surface-card:#fff;--surface-raised:#f2edf9;--surface-hover:#ece3f8;--fg:#30263f;--fg-soft:#61516f;--fg-muted:#796989;--stroke:#e3d9ef;--purple:#7850c7;--purple-dark:#6640b4;--purple-fill:#7850c7;--purple-soft:#eee4ff;--purple-border:#bca2e2}
+/* Shared by the workbench and its same-origin BOS dictionaries. */
+:root[data-theme="dark"] {
+ color-scheme: dark;
+ --surface-page: #191b19;
+ --surface-nav: #1e201e;
+ --surface-card: #252724;
+ --surface-raised: #2e302c;
+ --surface-hover: #393c35;
+ --fg: #f4f4ed;
+ --fg-soft: #d2d3c9;
+ --fg-muted: #adb0a5;
+ --stroke: #494c43;
+ --accent: #efc746;
+ --accent-strong: #ffe080;
+ --accent-fill: #eac447;
+ --on-accent: #222319;
+ --accent-soft: #373224;
+ --accent-border: #877640;
+ --signal-ok: #83cfaa;
+ --signal-warn: #e3ad71;
+ --signal-error: #ff9c93;
+ --folder: #cfb974;
+ --welcome-line: #e3ce8a14;
+}
+:root[data-theme="light"] {
+ color-scheme: light;
+ --surface-page: #f8f7f3;
+ --surface-nav: #f0efea;
+ --surface-card: #fffefa;
+ --surface-raised: #efeee9;
+ --surface-hover: #e5e5df;
+ --fg: #202428;
+ --fg-soft: #454b50;
+ --fg-muted: #62645f;
+ --stroke: #d2d2cb;
+ --accent: #203fb0;
+ --accent-strong: #182f89;
+ --accent-fill: #203fb0;
+ --on-accent: #ffffff;
+ --accent-soft: #e8edfb;
+ --accent-border: #8294cc;
+ --signal-ok: #22684c;
+ --signal-warn: #825015;
+ --signal-error: #a63232;
+ --folder: #465ea9;
+ --welcome-line: #4e58621a;
+}
+:root[data-theme] {
+ /* Existing components and embedded protocol documents use these token names. */
+ --purple: var(--accent);
+ --purple-dark: var(--accent-strong);
+ --purple-fill: var(--accent-fill);
+ --purple-soft: var(--accent-soft);
+ --purple-border: var(--accent-border);
+ --focus-halo: color-mix(in srgb,var(--accent) 14%,transparent);
+ accent-color: var(--accent-fill);
+}
 html[data-theme],html[data-theme] body{background:var(--surface-page);color:var(--fg)}
-html[data-theme] .app-shell{--ink:var(--fg);--muted:var(--fg-muted);--line:var(--stroke);--accent:var(--purple);background:var(--surface-page);color:var(--fg)}
+html[data-theme] .app-shell{--ink:var(--fg);--muted:var(--fg-muted);--line:var(--stroke);background:var(--surface-page);color:var(--fg)}
 html[data-theme] :is(.main-shell,.topbar,.chat-layout,.conversation,.chat-input-dock,.page-content,.loading-screen){background:var(--surface-page);color:var(--fg)}
 html[data-theme] .app-shell .sidebar{background:var(--surface-nav);border-color:var(--stroke)}
 html[data-theme] .app-shell .topbar{border-color:var(--stroke)}
 html[data-theme] .app-shell .brand{color:var(--purple)}
-html[data-theme] .brand-mark span{background:linear-gradient(135deg,#c8a1ff,#8e52ec)!important;box-shadow:0 0 12px #a77bff38}
-html[data-theme] .brand-mark span:nth-child(2){background:linear-gradient(135deg,#ad7df8,#713bc6)!important}
+html[data-theme] .brand-mark span{background:linear-gradient(135deg,var(--accent-strong),var(--accent-fill))!important;box-shadow:none}
+html[data-theme] .brand-mark span:nth-child(2){background:linear-gradient(135deg,var(--accent-fill),var(--accent-border))!important}
 html[data-theme] .brand-en{color:var(--fg-muted)!important}
 html[data-theme] :is(.card,.chat-inspector,.input-shell,.model-menu,.attachment-popover,.attach-popover,.modal,.modal-heading,.modal-body,.modal-footer,.document-row,.template-card,.resource-card,.composer,.execution-panel,.task-response,.qa-card,.file-table,.history-row,.upstream-card){background:var(--surface-card);border-color:var(--stroke);color:var(--fg)}
 html[data-theme] :is(.modal-backdrop){background:#08060f99;backdrop-filter:blur(5px)}
@@ -19,13 +73,13 @@ html[data-theme] :is(.nav-item,.new-task,.secondary,.prompt-suggestions button,.
 html[data-theme] :is(.new-task,.secondary,.prompt-suggestions button,.source-card,.source-details,.chat-source,.chat-code,.schema-guide,.info-line,.settings-note,.task-prompt,.material-row,.jump-latest){background:var(--surface-raised);border-color:var(--stroke)}
 html[data-theme] .app-shell .nav-item.selected,html[data-theme] .app-shell .nav-item:hover,html[data-theme] .inspector-tabs button.selected{background:var(--purple-soft);color:var(--purple)}
 html[data-theme] :is(.quiet-button,.round-tool,.prompt-suggestions button,.new-task,.secondary,.recent-task,.model-menu button):hover{background:var(--surface-hover);color:var(--purple)!important}
-html[data-theme] :is(.primary,.send-round){background:var(--purple-fill);color:#fff;box-shadow:none}
+html[data-theme] :is(.primary,.send-round){background:var(--purple-fill);color:var(--on-accent);box-shadow:none}
 html[data-theme] .user-bubble{background:var(--purple-soft);color:var(--fg);border:1px solid var(--purple-border)}
 html[data-theme] :is(.welcome-mark,.assistant-avatar,.assistant-label>span:first-child,.avatar){background:var(--purple-soft);color:var(--purple)}
 html[data-theme] :is(textarea,input,select){color:var(--fg);background:var(--surface-card);border-color:var(--stroke)}
 html[data-theme] :is(textarea,input)::placeholder{color:var(--fg-muted)}
-html[data-theme] :is(textarea,input,select):focus{border-color:var(--purple-border)!important;box-shadow:0 0 0 3px #a47aff20}
-html[data-theme] .input-shell:focus-within{border-color:var(--purple-border);box-shadow:0 0 0 3px #a47aff16}
+html[data-theme] :is(textarea,input,select):focus{border-color:var(--purple-border)!important;box-shadow:0 0 0 3px var(--focus-halo)}
+html[data-theme] .input-shell:focus-within{border-color:var(--purple-border);box-shadow:0 0 0 3px var(--focus-halo)}
 html[data-theme] :is(.chat-answer .chat-code,.markdown pre,.markdown code,.tool-detail pre,.trace-event pre){background:var(--surface-raised);color:var(--fg-soft);border-color:var(--stroke)}
 html[data-theme] .chat-code>span{background:var(--purple-soft);color:var(--fg-muted)}
 html[data-theme] .chat-answer .chat-code>code{background:transparent;color:var(--fg-soft)}
@@ -57,3 +111,55 @@ html[data-theme] :is(.document-row,.history-row,.file-table tbody tr):hover{back
 
 html[data-theme] :is(.attachment-menu,.document-choice,.plan-step,.scope-note){background:var(--surface-raised);border-color:var(--stroke);color:var(--fg-soft)}
 html[data-theme="dark"] .status-badge.succeeded{background:#203c34;color:#9ed8bd}
+
+/* Authenticated surfaces. Keep highlights separate from operation status. */
+.product-shell :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.product-shell ::selection{background:var(--accent-fill);color:var(--on-accent)}
+.product-shell .product-rail .rail-logo{background:var(--accent-soft);border:1px solid var(--accent-border)}
+.product-shell :is(.section-title>svg,.modal-heading>div>svg,.schema-guide svg,.inspector-link,.heading-dot){color:var(--accent)}
+.product-shell .heading-dot{background:currentColor}
+.product-shell :is(.qa-card textarea,.search-input input)::placeholder{color:var(--fg-muted)}
+.product-shell .search-input input{color:var(--fg)}
+.product-shell :is(.search-input:focus-within,.qa-card textarea:focus){border-color:var(--accent-border)}
+.product-shell :is(.citations details,.qa-answer,.csv-preview,.markdown th,.markdown td,.files-toolbar,.search-input,.vision-result,.conversation-header,.document-choice,.plan-step){border-color:var(--stroke)}
+.product-shell :is(.markdown th,.citations details p,.schema-guide,.csv-preview,.vision-result,.tool-detail code,.file-type,.plan-step>span,.material-buttons button){background:var(--surface-raised);color:var(--fg-soft);border-color:var(--stroke)}
+.product-shell :is(.citations summary,.history-row div>span,.tool-detail summary>svg,.field-help,.inspector-section,.inspector-field,.scope-note,.plan-step small,.input-footnote,.document-foot,.thinking-indicator,.csv-preview span,.source-details small,.inspector-tabs small,.empty-state,.schema-guide p){color:var(--fg-muted)}
+.product-shell :is(.chat-answer .markdown table,.markdown td,.markdown blockquote,.md-bullet,.file-table th,.plan-step strong,.toast,.search-input,.schema-guide strong,.schema-guide code,.file-table tbody td){color:var(--fg-soft)}
+.product-shell :is(.citations summary small,.schema-guide small,.vision-result-title>span:last-child,.history-row>svg){color:var(--fg-muted)}
+.product-shell :is(.markdown blockquote,.citation-number,.document-choice:has(:checked),.file-icon.purple,.inspector-step>span){background:var(--accent-soft);color:var(--accent);border-color:var(--accent-border)}
+.product-shell .document-foot,.product-shell .files-toolbar{background:var(--surface-card)}
+.product-shell :is(.qa-card textarea,.search-input,.document-choice input,.chat-layout textarea,.inspector-field select,.inspector-field input){background:var(--surface-card);color:var(--fg);border-color:var(--stroke)}
+.product-shell .toast{background:var(--surface-card);border-color:var(--stroke)}
+.product-shell :is(.error-banner,.inline-error,.status-badge.failed){background:color-mix(in srgb,var(--signal-error) 10%,var(--surface-card));color:var(--signal-error);border-color:color-mix(in srgb,var(--signal-error) 45%,var(--surface-card))}
+.product-shell :is(.error-banner button,.retrieval-demo-error,.message-note.error){color:var(--signal-error)}
+.product-shell :is(.status-badge.waiting_input,.message-note:not(.error)){color:var(--signal-warn)}
+.product-shell .status-badge.waiting_input{background:color-mix(in srgb,var(--signal-warn) 12%,var(--surface-card))}
+.product-shell .status-badge:not(.running,.succeeded,.failed,.waiting_input){background:var(--surface-raised);color:var(--fg-soft)}
+.product-shell .status-badge.running{background:var(--accent-soft);color:var(--accent)}
+html[data-theme] .product-shell .status-badge.succeeded{background:color-mix(in srgb,var(--signal-ok) 14%,var(--surface-card));color:var(--signal-ok)}
+.product-shell :is(.toast-check,.file-icon.green){color:var(--signal-ok);background:color-mix(in srgb,var(--signal-ok) 14%,var(--surface-card))}
+.product-shell .send-round:not(:disabled):hover,.product-shell .primary:not(:disabled):hover{background:var(--accent-strong);color:var(--on-accent)}
+html[data-theme] .product-shell .send-round:disabled{background:var(--surface-hover);color:var(--fg-muted)}
+.product-shell .quiet-button:hover,.product-shell .attachment-menu button:hover,.product-shell .message-actions button:hover{background:var(--surface-hover)}
+.product-shell .chat-answer .markdown blockquote{border-inline-start-color:var(--accent)}
+.product-shell .chat-welcome{position:relative;isolation:isolate}
+.product-shell .chat-welcome::before{
+ content:"";position:absolute;pointer-events:none;z-index:-1;top:9%;right:0;width:min(52%,390px);height:56%;
+ background:repeating-radial-gradient(ellipse at 95% 10%,transparent 0 14px,var(--welcome-line) 14.5px 15.5px,transparent 16px 25px);
+ mask-image:radial-gradient(ellipse closest-side,black 15%,transparent 100%);transform:rotate(-13deg)
+}
+:root[data-theme=light] .chat-welcome::before{
+ background:repeating-linear-gradient(112deg,transparent 0 28px,var(--welcome-line) 29px,transparent 31px 48px);
+ transform:skewX(-10deg) rotate(9deg)
+}
+.product-shell .chat-welcome h1{position:relative;letter-spacing:-.035em;font-weight:600}
+.product-shell .chat-welcome h1::before{content:"";display:block;width:29px;height:3px;margin:0 auto 15px;border-radius:2px;background:var(--accent)}
+.product-shell .prompt-suggestions button svg{color:var(--accent)}
+@media(prefers-reduced-motion:no-preference){
+ .product-shell .chat-welcome h1::before{transform-origin:left;animation:workbench-rule-in .36s ease-out both}
+ .product-shell .prompt-suggestions button svg{transition:transform .16s}
+ .product-shell .prompt-suggestions button:is(:hover,:focus-visible) svg{transform:rotate(90deg)}
+ .product-shell .composer-pop,.product-shell .account-panel{animation:workbench-menu-in .13s ease-out}
+ @keyframes workbench-rule-in{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+ @keyframes workbench-menu-in{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+}

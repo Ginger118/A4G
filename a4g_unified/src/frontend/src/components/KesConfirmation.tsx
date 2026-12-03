@@ -62,8 +62,8 @@ function GoalDialog({proposal,onCancel,onConfirm}:Props){
     </div>
     <p className="kes-note">{hasThreshold?'KES 逐步取得本地快照中的数据，计算实际值并判断是否达到目标。':'KES 将从本地快照计算所选聚合。本次仅取值。'}</p>
    </>}
-   <footer><button type="button" className="secondary" onClick={onCancel}>{proposal.issue?'返回修改':'取消'}</button>
-    {!proposal.issue&&<button type="button" className="primary" disabled={!valid} onClick={confirm}>确认并开始</button>}
+   <footer><button type="button" className="secondary" data-guide="revise" onClick={onCancel}>{proposal.issue?'返回修改':'取消'}</button>
+    {!proposal.issue&&<button type="button" className="primary" data-guide="confirm" disabled={!valid} onClick={confirm}>确认并开始</button>}
    </footer>
  </dialog>;
 }

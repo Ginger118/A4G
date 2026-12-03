@@ -1,11 +1,12 @@
 """Verify the sample workbench end to end in a disposable local database."""
+from html.parser import HTMLParser
 from io import BytesIO
 import math
 import os
 from pathlib import Path
 import sys
 import tempfile
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, urljoin, urlsplit
 
 from fastapi.testclient import TestClient
 from PIL import Image
@@ -15,6 +16,31 @@ from verify_local_demo import check as check_local_demo
 
 ROOT = Path(__file__).resolve().parent
 DICTIONARIES = ("bos_domain_dictionary", "bos_action_dictionary", "bos_protocol_atlas")
+
+
+class WaveAssets(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.files = []
+
+    def handle_starttag(self, tag, attrs):
+        attributes = dict(attrs)
+        if tag == "script" and attributes.get("src"):
+            self.files.append((attributes["src"], "javascript"))
+        if tag == "link" and "stylesheet" in (attributes.get("rel") or "").split() and attributes.get("href"):
+            self.files.append((attributes["href"], "text/css"))
+
+
+def verify_wave_assets(get):
+    assets = WaveAssets()
+    assets.feed(get("/wave/").text)
+    types = {kind for _, kind in assets.files}
+    assert types == {"javascript", "text/css"}, "三维页面应加载脚本和样式"
+    for href, kind in assets.files:
+        target = urlsplit(urljoin("/wave/", href))
+        assert not target.scheme and not target.netloc and target.path.startswith("/wave/"), href
+        response = get(target.geturl())
+        assert response.content and kind in response.headers["content-type"].lower(), href
 
 
 def verify_marked_inputs():
@@ -51,6 +77,7 @@ def verify(client):
         return result.json()
 
     assert get("/api/health").json()["status"] == "ok"
+    verify_wave_assets(get)
     for name in DICTIONARIES:
         assert client.get(f"/api/reference/{name}/index.html").status_code == 401
     playback = check_local_demo(client)

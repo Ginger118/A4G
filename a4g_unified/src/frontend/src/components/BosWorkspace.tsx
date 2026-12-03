@@ -27,7 +27,7 @@ function DictionaryFrame({tab,theme}:{tab:number;theme:string}){
   const doc=frame.current?.contentDocument;
   if(!doc?.head)return;
   const host=getComputedStyle(document.documentElement);
-  for(const name of ['surface-page','surface-card','surface-nav','surface-raised','surface-hover','fg','fg-soft','fg-muted','stroke','purple','purple-soft','purple-border']){
+  for(const name of ['surface-page','surface-card','surface-nav','surface-raised','surface-hover','fg','fg-soft','fg-muted','stroke','accent','purple','purple-soft','purple-border','folder']){
    doc.documentElement.style.setProperty('--'+name,host.getPropertyValue('--'+name));
   }
   doc.documentElement.style.colorScheme=theme;

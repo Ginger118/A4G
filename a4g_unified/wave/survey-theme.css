@@ -1,0 +1,96 @@
+/* Survey map inks. The same values drive HTML controls, SVG radars and canvas. */
+:root {
+  color-scheme: dark;
+  --map-ground: #222521;
+  --map-relief: #30332a;
+  --map-shadow-edge: #1b1e1c;
+  --map-surface: #252824;
+  --map-raised: #32362e;
+  --map-ink: #f3f1e5;
+  --map-muted: #bac0ad;
+  --map-primary: #f5d665;
+  --map-secondary: #e8e2be;
+  --map-border: #55594d;
+  --map-contour: #cec9a328;
+  --map-index-contour: #d7c98f51;
+  --map-stratum: #d7cf9f62;
+  --map-edge: #e0e3ce8f;
+  --map-pending: #c1c6aa55;
+  --map-field: #73efac;
+  --map-radar-ground: #262a24;
+  --map-profile-fill: #f2cf565c;
+}
+:root[data-theme=light] {
+  color-scheme: light;
+  --map-ground: #f1eee4;
+  --map-relief: #faf8ef;
+  --map-shadow-edge: #e7e6d9;
+  --map-surface: #faf8ef;
+  --map-raised: #ebece5;
+  --map-ink: #1d2c61;
+  --map-muted: #58627d;
+  --map-primary: #002fa7;
+  --map-secondary: #4657a0;
+  --map-border: #b0b6c4;
+  --map-contour: #384e952a;
+  --map-index-contour: #394d9554;
+  --map-stratum: #3a4e9a65;
+  --map-edge: #273a868e;
+  --map-pending: #58669161;
+  --map-field: #00814a;
+  --map-radar-ground: #f8f7ed;
+  --map-profile-fill: #3855cd46;
+}
+
+html[data-theme] body { background:var(--map-ground); color:var(--map-ink) }
+html[data-theme] #sea {
+  background:radial-gradient(ellipse at 38% 34%,var(--map-relief) 0%,var(--map-ground) 62%,var(--map-shadow-edge) 100%);
+}
+html[data-theme] .survey-terrain { pointer-events:none }
+html[data-theme] body :is(.handle,.dock section,.dock select,.dock input,#direction,.field-panel,.statistics,.db-field-detail,.unified-wave-note,.axis) {
+  background:var(--map-surface);
+  color:var(--map-ink);
+  border-color:var(--map-border);
+}
+html[data-theme] .dock :is(small,.hint,details,li),html[data-theme] .axis small,
+html[data-theme] body :is(.statistics th,.db-field-detail small,.db-observation strong,.unified-wave-note small,.unified-wave-note a) {
+  color:var(--map-muted);
+}
+html[data-theme] body :is(.field-panel li,.db-observation,.dock section button.item) { border-color:var(--map-border) }
+html[data-theme] body :is(.dock,.field-panel) button:hover { color:var(--map-primary) }
+html[data-theme] body :is(button,input,select,summary):focus-visible { outline:2px solid var(--map-primary);outline-offset:2px }
+html[data-theme] #direction [aria-pressed=true],html[data-theme] #direction [data-way=in][aria-pressed=true],
+html[data-theme] body .axis[aria-expanded=true] {background:var(--map-raised);color:var(--map-primary)}
+html[data-theme] body :is(.node,.node.selected) {color:var(--map-ink);text-shadow:none}
+html[data-theme] body .node>span,html[data-theme] body .node.selected.has-radar>span {
+  color:var(--map-ink);background:var(--map-ground);border-radius:3px;text-shadow:none;
+  font-weight:550;letter-spacing:.015em;
+}
+html[data-theme] body .node:not(.selected)>span {background:color-mix(in srgb,var(--map-ground) 82%,transparent)}
+html[data-theme] body .overview-glyph {
+  fill:var(--glyph-color);stroke:var(--map-ground);stroke-width:1.15;
+  filter:drop-shadow(0 1px 1px color-mix(in srgb,var(--map-ground) 80%,transparent));
+}
+html[data-theme] body .operation-node .overview-glyph {fill:var(--map-field);stroke:var(--map-ink);filter:none}
+html[data-theme] body .operation-node svg {filter:none}
+html[data-theme] body .operation-node>span {color:var(--map-field)}
+html[data-theme] body .op-flow {stroke:var(--map-primary);filter:none}
+html[data-theme] body .demo-input {stroke:var(--map-secondary)}
+html[data-theme] body .flow-label {fill:var(--map-ink);stroke:var(--map-ground)}
+html[data-theme] body .field-panel .acquired::after,html[data-theme] body .static-attachment {color:var(--map-field)}
+html[data-theme] body .static-attachment {background:var(--map-surface)}
+html[data-theme] body .flight-dot {fill:var(--map-field);stroke:var(--map-surface)}
+html[data-theme] body .flight-glow {fill:var(--map-field)}
+html[data-theme] body .flight-trail {stroke:var(--map-field)}
+html[data-theme] body .flight-label {fill:var(--map-field);stroke:var(--map-surface)}
+html[data-theme] body .graph-error {background:var(--map-surface);color:var(--map-ink);border:1px solid var(--map-border)}
+html.embedded[data-theme] .map-controls {background:var(--map-surface);color:var(--map-ink);border-color:var(--map-border)}
+html.embedded[data-theme] .map-controls :is(.left section,.inventory ol,#layer-picker,.left>.handle[aria-expanded=true]) {
+  color:var(--map-ink);background:var(--map-raised);border-color:var(--map-border)
+}
+html.embedded[data-theme] .map-controls #home-view {color:var(--map-muted)}
+html.embedded[data-theme] .map-controls .inventory summary {color:var(--map-primary)}
+html.embedded[data-theme] .map-controls .inventory:has(ol:empty) summary {color:var(--map-muted)}
+html.embedded[data-theme] .map-controls .top section {background:none}
+html.embedded[data-theme] .dock.right:not(.folded) {background:var(--map-surface)}
+html.embedded[data-theme] .unified-wave-note.embedded-trace {background:var(--map-raised);color:var(--map-muted)}
