@@ -1,6 +1,7 @@
 import {useEffect, useRef, useState} from 'react';
 import type {ReactNode, RefObject} from 'react';
 import './composer-controls.css';
+import {MotionPresence} from './MotionPresence';
 
 export function ComposerMenu({label, trigger, children, align='right', below=false, disabled=false}:{
   label:string; trigger:ReactNode; children:(close:()=>void)=>ReactNode; align?:'left'|'right'; below?:boolean; disabled?:boolean;
@@ -19,7 +20,7 @@ export function ComposerMenu({label, trigger, children, align='right', below=fal
   },[open]);
   return <div ref={root} className={'composer-menu-wrap '+align+(below?' below':'')} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setOpen(false);}}>
     <button ref={button} type="button" className="composer-trigger" aria-label={label} aria-expanded={open} disabled={disabled} onClick={()=>setOpen(!open)}>{trigger}</button>
-    {open&&<div className="composer-pop" role="group" aria-label={label}>{children(close)}</div>}
+    <MotionPresence>{open&&<div className="composer-pop" role="group" aria-label={label}>{children(close)}</div>}</MotionPresence>
   </div>;
 }
 const models=[['deepseek-flash','DeepSeek Flash'],['deepseek-v4-pro','DeepSeek Pro']] as const;

@@ -1,4 +1,5 @@
 import asyncio
+from ..sessions import ensure_writable
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import StreamingResponse
 from .schemas import UpstreamRequest
@@ -16,6 +17,7 @@ def build_router(actor):
 
     @router.post('/api/upstream/stream')
     async def stream(body:UpstreamRequest,request:Request,user=Depends(actor)):
+        ensure_writable(user['id'],body.session_id)
         if body.mode=='live' and not settings.live:raise HTTPException(409,'未配置真实模型；可选择明确标记的规则演示')
         for id in body.document_ids+([body.dataset_id] if body.dataset_id else []):
             try:a=store.get_asset(id,user['id'])

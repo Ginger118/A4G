@@ -1,40 +1,8 @@
 import {useEffect,useRef,useState} from 'react';
-import TerrainSection from './TerrainSection';
+import RadarTide from './RadarTide';
 import './product-landing.css';
 
-function LandingMark(){
- const mark=useRef<HTMLSpanElement>(null);
- useEffect(()=>{
-  const motion=matchMedia('(prefers-reduced-motion: reduce)');
-  let animations:Animation[]=[];
-  function play(){
-   animations.forEach(animation=>animation.cancel());
-   animations=[];
-   if(motion.matches || !mark.current) return;
-   const cycle=6000;
-   Array.from(mark.current.children).forEach((bar,index)=>{
-    const enter=140+index*130, exit=4150+(2-index)*125;
-    const at=(ms:number,translate:string,opacity:number,easing='ease-out')=>({
-     offset:ms/cycle,translate,opacity,easing
-    });
-    animations.push(bar.animate([
-     at(0,'-27px -26px',0),
-     at(enter,'-27px -26px',0,'cubic-bezier(.15,.68,.24,1)'),
-     at(enter+255,'2px 3px',1),
-     at(enter+380,'0 -1px',1),
-     at(enter+465,'0 0',1),
-     at(exit,'0 0',1,'ease-in'),
-     at(exit+230,'-29px 24px',0),
-     at(cycle,'-29px 24px',0)
-    ],{duration:cycle,iterations:Infinity}));
-   });
-  }
-  play();
-  motion.addEventListener('change',play);
-  return ()=>{motion.removeEventListener('change',play);animations.forEach(animation=>animation.cancel());};
- },[]);
- return <span ref={mark} className="brand-mark" aria-hidden="true"><span/><span/><span/></span>;
-}
+import BrandMark from './BrandMark';
 
 const cases=[
  {name:'分析线路负荷',detail:'用同一断面的有功功率和给定限值，找到需要复核的线路。'},
@@ -79,7 +47,7 @@ function CasePreview({active}:{active:number}){
 
 type LandingProps={theme?:'dark'|'light';toggleTheme?:()=>void;onStart:()=>void};
 
-export default function ProductLanding({theme='dark',toggleTheme,onStart}:LandingProps){
+export default function ProductLanding({theme='light',toggleTheme,onStart}:LandingProps){
  const detailIndex=caseDetails.findIndex(item=>item.slug===new URLSearchParams(location.search).get('detail'));
  const detailView=detailIndex>=0;
  const overviewHref=(sectionId:string)=>(detailView?'?view=product':'')+'#'+sectionId;
@@ -103,9 +71,9 @@ export default function ProductLanding({theme='dark',toggleTheme,onStart}:Landin
  return <div className="survey-landing" data-palette={theme} ref={page}>
   <a className="survey-skip" href={overviewHref('overview')}>跳到产品概览</a>
   <header className="survey-nav"><div className="survey-width">
-   <a className="survey-wordmark" href={overviewHref('overview')} aria-label="序流 A4G 首页"><LandingMark/><strong>序流</strong><small>A4G</small></a>
+   <a className="survey-wordmark" href={overviewHref('overview')} aria-label="序流 A4G 首页"><BrandMark/><strong>序流</strong><small>A4G</small></a>
    <nav aria-label="产品页导航">{sections.map(item=><a href={overviewHref(item.id)} key={item.id} aria-current={(detailView?'cases':section)===item.id?'location':undefined}>{item.label}</a>)}</nav>
-   <div className="survey-nav-actions">{toggleTheme&&<button type="button" className="survey-theme" onClick={toggleTheme} aria-label={'切换至'+(theme==='dark'?'瓷石蓝':'地形黄')+'主题'}><i aria-hidden="true"/><span>{theme==='dark'?'地形黄':'瓷石蓝'}</span></button>}
+   <div className="survey-nav-actions">{toggleTheme&&<button type="button" className="survey-theme" onClick={toggleTheme} aria-label={'切换至'+(theme==='dark'?'纸白':'工业黄')+'主题'}><i aria-hidden="true"/><span>{theme==='dark'?'工业黄':'纸白'}</span></button>}
     <button type="button" onClick={onStart} className="survey-nav-start">开始使用 <span aria-hidden="true">↗</span></button></div>
   </div></header>
   <main>
@@ -116,12 +84,11 @@ export default function ProductLanding({theme='dark',toggleTheme,onStart}:Landin
      <ol className="survey-detail-steps">{caseDetails[detailIndex].steps.map(([title,body])=><li key={title}><div><strong>{title}</strong>{body}</div></li>)}</ol></div>
     <div className="survey-hero-actions"><button className="survey-primary" onClick={onStart}>进入工作台 <span aria-hidden="true">↗</span></button><a href={overviewHref('cases')}>返回应用场景</a></div>
    </article>:<><section id="overview" data-nav="overview" className="survey-hero survey-width">
-    <div className="survey-hero-copy"><p className="survey-kicker"><i aria-hidden="true"/>BOS 电力业务工作台</p>
-     <h1>电力业务的<br/><em>三维状态空间</em></h1>
-     <p className="survey-intro">用一句话提出目标，在一张系统图里看清还缺哪些数据、下一步要调用哪个接口，以及最终指标从哪里来。</p>
+    <div className="survey-hero-copy"><p className="survey-kicker">A4G / STATE SPACE</p>
+     <h1>雷达潮汐</h1>
+     <p className="survey-intro">从一条线路的有功观测，到整个断面的时空指标。在同一张图里，看清字段怎样经过接口、汇聚成指标。</p>
      <div className="survey-hero-actions"><button className="survey-primary" type="button" onClick={onStart}>进入工作台 <span aria-hidden="true">↗</span></button><a href="#cases">浏览应用场景 <span aria-hidden="true">↓</span></a></div>
-    </div>
-    <TerrainSection theme={theme}/>
+    </div><RadarTide/>
    </section>
    <section id="cases" data-nav="cases" className="survey-cases">
     <div className="survey-width survey-section-inner" data-stage>

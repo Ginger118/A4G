@@ -1,18 +1,77 @@
-.kes-confirmation{box-sizing:border-box;width:min(420px,calc(100vw - 32px));max-height:85dvh;margin:auto;padding:20px;border:1px solid var(--stroke);border-radius:16px;background:var(--surface-card);color:var(--fg);box-shadow:0 18px 60px #0004}
-.kes-confirmation::backdrop{background:#15121982}
-.kes-confirmation header,.kes-confirmation footer{display:flex;align-items:center;gap:8px}
-.kes-confirmation h2{margin:0;font-size:18px}
-.kes-confirmation header button{margin-left:auto;padding:4px 8px;line-height:1;font-size:20px;color:var(--fg-muted);background:transparent;border:0;cursor:pointer}
-.kes-confirmation blockquote{margin:14px 0 18px;padding:8px 12px;border-inline-start:2px solid var(--purple);max-height:6.5em;overflow:auto;background:var(--surface-raised);color:var(--fg-soft);overflow-wrap:anywhere;font-size:13px}
-.kes-confirmation fieldset{margin:0 0 14px;padding:0;display:flex;flex-wrap:wrap;gap:5px 15px;border:0}
-.kes-confirmation legend,.kes-grid>label{color:var(--fg-soft);font-size:12px}
-.kes-confirmation legend{margin-bottom:6px}
-.kes-confirmation fieldset label{display:flex;align-items:center;gap:3px;font-size:13px}
-.kes-confirmation fieldset label:has(:disabled){color:var(--fg-muted)}
-.kes-confirmation input[type=radio]{accent-color:var(--purple)}
-.kes-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.kes-grid>label{display:flex;flex-direction:column;gap:5px}
-.kes-grid select,.kes-grid output{box-sizing:border-box;min-width:0;padding:7px;border:1px solid var(--stroke);border-radius:7px;background:var(--surface-page);color:var(--fg);font:inherit;font-size:13px}
-.kes-note,.kes-issue{margin:12px 0;color:var(--fg-soft);font-size:13px;line-height:1.6}
-.kes-confirmation footer{justify-content:flex-end;margin-top:15px}
-.kes-confirmation footer button{min-height:34px;padding-inline:12px}
+.kes-confirmation {
+  box-sizing: border-box;
+  width: min(440px, calc(100vw - 32px));
+  max-height: 85dvh;
+  margin: auto;
+  padding: 22px;
+  border: 1px solid var(--stroke-strong);
+  border-radius: var(--ef-radius-lg);
+  background: var(--surface-card);
+  color: var(--fg);
+  box-shadow: var(--ef-inner-edge), var(--ef-shadow-float);
+  position: relative;
+}
+
+.kes-confirmation::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 20px;
+  width: 36px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--ef-cyan) 0 33%, var(--ef-magenta) 33% 66%, var(--ef-accent-yellow) 66% 100%);
+}
+
+.kes-confirmation::backdrop { background: rgba(8, 10, 10, 0.65); backdrop-filter: blur(5px); }
+.kes-confirmation header, .kes-confirmation footer { display: flex; align-items: center; gap: 8px; }
+.kes-confirmation h2 { margin: 0; font-size: 18px; letter-spacing: -0.02em; }
+.kes-confirmation header button {
+  margin-left: auto;
+  padding: 4px 8px;
+  line-height: 1;
+  font-size: 20px;
+  color: var(--fg-muted);
+  background: transparent;
+  border: 0;
+  border-radius: var(--ef-radius-control);
+  cursor: pointer;
+}
+.kes-confirmation header button:hover { background: var(--surface-hover); color: var(--fg); }
+
+.kes-confirmation blockquote {
+  margin: 14px 0 18px;
+  padding: 10px 13px;
+  border-inline-start: 3px solid var(--accent);
+  border-radius: 0 var(--ef-radius-control) var(--ef-radius-control) 0;
+  max-height: 6.5em;
+  overflow: auto;
+  background: var(--surface-raised);
+  color: var(--fg-soft);
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+
+.kes-confirmation fieldset { margin: 0 0 14px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; border: 0; }
+.kes-confirmation legend, .kes-grid > label { color: var(--fg-soft); font-size: 12px; }
+.kes-confirmation legend { margin-bottom: 6px; font-weight: 600; }
+.kes-confirmation fieldset label { display: flex; align-items: center; gap: 5px; font-size: 13px; cursor: pointer; }
+.kes-confirmation fieldset label:has(:disabled) { color: var(--fg-muted); }
+.kes-confirmation input[type="radio"] { accent-color: var(--accent); }
+
+.kes-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.kes-grid > label { display: flex; flex-direction: column; gap: 5px; }
+.kes-grid select, .kes-grid output {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--stroke);
+  border-radius: var(--ef-radius-control);
+  background: var(--surface-page);
+  color: var(--fg);
+  font: inherit;
+  font-size: 13px;
+}
+
+.kes-note, .kes-issue { margin: 12px 0; color: var(--fg-soft); font-size: 13px; line-height: 1.65; }
+.kes-confirmation footer { justify-content: flex-end; margin-top: 16px; }
+.kes-confirmation footer button { min-height: 36px; padding-inline: 14px; }

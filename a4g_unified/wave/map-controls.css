@@ -1,14 +1,14 @@
 .map-controls{display:contents}
 #layer-picker,#home-view{display:none}
 html.embedded .map-controls{
- position:fixed;inset:0 0 auto;height:42px;z-index:5;display:flex;align-items:center;gap:6px;padding:0 12px;
+ position:fixed;inset:0 0 auto;height:46px;z-index:5;display:flex;align-items:center;gap:8px;padding:0 14px;
  color:#ddd7e7;background:#23202b;border-bottom:1px solid #ffffff12;font-size:12px
 }
 html.embedded .map-controls .dock{position:static;display:block;transform:none}
 html.embedded .map-controls .top{order:4;margin-left:auto}
 html.embedded .map-controls .left{order:1}
 html.embedded .map-controls #layer-picker,html.embedded .map-controls #home-view,html.embedded .map-controls .left>.handle{
- display:block;color:inherit;font:inherit;border:1px solid transparent;background:transparent;width:auto;min-height:28px;height:28px;border-radius:6px;padding:3px 7px;cursor:pointer
+ display:inline-flex;align-items:center;justify-content:center;color:inherit;font:inherit;font-weight:550;border:1px solid var(--map-border,#444);background:var(--map-raised,#242726);width:auto;min-width:74px;min-height:32px;height:32px;border-radius:6px;padding:0 11px;cursor:pointer;box-sizing:border-box
 }
 html.embedded .map-controls #layer-picker{order:2;max-width:min(32vw,155px);background:#35303e}
 html.embedded .map-controls #home-view{order:3;color:#b8b1c2}
@@ -20,10 +20,10 @@ html.embedded .map-controls #known-count{font:600 12px system-ui;white-space:now
 html.embedded .map-controls .inventory:has(ol:empty) summary{list-style:none;pointer-events:none;color:#a69cb3}
 html.embedded .map-controls .inventory:has(ol:empty) summary::-webkit-details-marker{display:none}
 html.embedded .map-controls .inventory ol,html.embedded .map-controls .left section{
- position:absolute;top:40px;max-height:55vh;overflow:auto;margin:0;background:#292533;border:1px solid #534b5c;border-radius:9px;box-shadow:0 7px 16px #0003
+ position:absolute;top:44px;max-height:55vh;overflow:auto;margin:0;background:#292533;border:1px solid #534b5c;border-radius:9px;box-shadow:0 7px 16px #0003
 }
 html.embedded .map-controls .left section{left:10px}html.embedded .map-controls .inventory ol{right:10px;padding:10px 12px 10px 32px}
-html.embedded #sea{top:42px}
+html.embedded #sea{top:46px}
 html.embedded #direction{top:auto;bottom:9px}
 html.embedded .unified-wave-note.embedded-trace{top:45px}
 html.embedded[data-theme=light] .map-controls,html.embedded[data-theme=light] .map-controls :is(#layer-picker,.left section,.inventory ol){background:#f7f4fb;color:#43384b}

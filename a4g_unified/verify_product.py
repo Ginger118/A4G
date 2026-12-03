@@ -42,7 +42,7 @@ with tempfile.TemporaryDirectory(prefix='a4g-product-') as temp:
     uni=(ROOT/'src/frontend/src/components/UnifiedWorkspace.tsx').read_text(encoding="utf-8")
     wave=(ROOT/'wave/wave.js').read_text(encoding="utf-8")
     check('static source: records default folded and product landing route', 'setRecordsOpen]=useState(false)' in js and '<ProductLanding' in js and '<RecordDrawer' in js)
-    check('static source: same-origin embed and merged history tab','/wave/?embed=1&theme=' in (ROOT/'src/frontend/src/components/WaveStage.tsx').read_text(encoding="utf-8") and all(x in uni for x in ["['chat','对话']","['task','任务']","['order','排序']","['data','数据']","['history','记录与产物']"]))
+    check('static source: same-origin embed, instruction planning and merged history tab','/wave/?embed=1&theme=' in (ROOT/'src/frontend/src/components/WaveStage.tsx').read_text(encoding="utf-8") and all(x in uni for x in ["['chat','对话']","['planning','指令规划']","['data','数据']","['history','记录与产物']"]))
     check('static source: embed without run chooses read-only preview','const startView=traceId?' in wave and ':startEmbeddedPreview;' in wave)
 result={'count':len(checks),'checks':checks,'scope':'temporary SQLite + actual ASGI API; 3 static UI path checks; no browser'}
 (ROOT/'evidence/product-verification-current.json').write_text(json.dumps(result,ensure_ascii=False,indent=2), encoding="utf-8")

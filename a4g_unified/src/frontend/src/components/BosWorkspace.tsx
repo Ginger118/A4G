@@ -27,7 +27,7 @@ function DictionaryFrame({tab,theme}:{tab:number;theme:string}){
   const doc=frame.current?.contentDocument;
   if(!doc?.head)return;
   const host=getComputedStyle(document.documentElement);
-  for(const name of ['surface-page','surface-card','surface-nav','surface-raised','surface-hover','fg','fg-soft','fg-muted','stroke','accent','purple','purple-soft','purple-border','folder']){
+  for(const name of ['surface-page','surface-card','surface-nav','surface-raised','surface-hover','fg','fg-soft','fg-muted','stroke','stroke-strong','accent','accent-strong','accent-fill','on-accent','accent-soft','accent-border','purple','purple-soft','purple-border','folder','sem-l1','sem-l1-bg','sem-l1-border','sem-l2','sem-l2-bg','sem-l2-border','sem-l3','sem-l3-bg','sem-l3-border','sem-aux','sem-aux-bg','sem-aux-border','ef-cyan','ef-magenta','ef-accent-yellow','ef-radius-card','ef-radius-control','ef-radius-badge','ef-shadow-card','ef-inner-edge','font-sans','font-mono']){
    doc.documentElement.style.setProperty('--'+name,host.getPropertyValue('--'+name));
   }
   doc.documentElement.style.colorScheme=theme;
@@ -86,7 +86,7 @@ function FieldIntake(){
  }
  const locked=field.read_only||field.value_type==='structured';
  return <section className="bos-intake">{error&&<p role="alert">{error}</p>}{status&&<p role="status">{status}</p>}
-   <form className="card bos-card" onSubmit={saveField}><h2>{editing?'字段详情与元数据':'增加本地字段'}</h2>
+   <form className="bos-card" onSubmit={saveField}><h2>{editing?'字段详情与元数据':'增加本地字段'}</h2>
     {editing&&<><div className="bos-meta"><strong>{classLabels[field.state_class||'pending']}</strong> · {field.metadata_status||'local'}<br/>{field.id}<br/>{field.schema} · {field.go_type}</div><small>结构化字段与派生指标只读。原始定义保持可追溯。</small></>}
     <label>字段键<input required value={field.key} readOnly={editing} maxLength={140} placeholder="类型.State.字段名" onChange={e=>setField({...field,key:e.target.value})}/></label>
     <label>字段名称<input required value={field.label} disabled={locked} maxLength={100} onChange={e=>setField({...field,label:e.target.value})}/></label>

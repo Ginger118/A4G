@@ -30,10 +30,26 @@
 
 /* Keep the complete text in the accessibility tree and reserve its final width. */
 @media (prefers-reduced-motion: no-preference){
- .welcome-type{display:inline-block;animation:welcome-type .44s steps(8,end) both}
- .prompt-suggestions .welcome-type{animation-duration:.24s;animation-delay:.4s}
- .prompt-suggestions button:nth-child(2) .welcome-type{animation-delay:.49s}
- .prompt-suggestions button:nth-child(3) .welcome-type{animation-delay:.58s}
- .prompt-suggestions button:focus .welcome-type,.prompt-suggestions button:hover .welcome-type{animation:none}
- @keyframes welcome-type{from{clip-path:inset(-.15em 100% -.15em 0)}to{clip-path:inset(-.15em 0 -.15em 0)}}
+  .chat-welcome[data-typing=true] .typed-copy>[aria-hidden]>span{animation:typed-character .08s step-end backwards}
+ @keyframes typed-character{from{opacity:0}to{opacity:1}}
 }
+
+.typed-copy{position:relative}.typed-accessible{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+
+.chat-layout .input-tools .web-search-toggle {
+  display:inline-flex; align-items:center; gap:5px; min-height:30px;
+  padding:3px 10px; border:1px solid var(--stroke); border-radius:999px;
+  background:transparent; color:var(--fg-soft); font:inherit; font-size:12px;
+  white-space:nowrap;
+}
+.chat-layout .input-tools .web-search-toggle[aria-pressed=true] {
+  background:var(--accent-fill); border-color:var(--accent-border); color:var(--on-accent);
+}
+.web-search-toggle:focus-visible {outline:2px solid var(--fg);outline-offset:2px}
+.chat-answer .answer-web-link {font-weight:600;color:var(--fg);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.route-example-check { width:min(46rem,92%); margin:1rem auto; color:var(--fg); }
+.route-example-check ol { padding-inline-start:1.4rem; }
+.route-example-check li { padding:.4rem; border-bottom:1px solid var(--stroke); }
+.route-example-check small { display:block; color:var(--muted); }
+.route-example-check strong { display:block; margin-top:.7rem; }
+.assistant-label .turn-kind { font-size:.78rem; color:var(--muted); }

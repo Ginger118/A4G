@@ -1,23 +1,136 @@
-.record-drawer .record-head{margin:2px 0 12px}
-.record-drawer .record-new{display:flex;align-items:center;gap:6px}
-.record-drawer .record-search{margin:8px 0 11px}
-.record-drawer .drawer-section-head{display:flex;justify-content:space-between;align-items:center;min-height:30px;padding:0 4px}
-.record-drawer .drawer-section-head h3{font-size:12px;font-weight:600;color:var(--fg-muted);margin:0}
-.record-drawer :is(.drawer-section-head button,.drawer-organize,.drawer-move button){font:inherit;font-size:11px;background:none;color:var(--fg-muted);border:0;border-radius:5px;padding:4px 6px;cursor:pointer}
-.record-drawer :is(.drawer-section-head button,.drawer-organize,.drawer-move button):hover{color:var(--fg);background:var(--surface-hover)}
-.record-drawer .drawer-section-head button{color:var(--fg-soft)}
-.record-drawer .record-project{border:0;margin:0;padding-left:4px}
-.record-drawer .record-project>summary{font-size:12px;min-height:29px;padding:4px;overflow-wrap:anywhere}
-.record-drawer summary::marker,.record-drawer summary::-webkit-details-marker{display:none;content:''}
-.record-drawer .drawer-recent{border-top:1px solid var(--stroke);padding-top:6px;margin:6px 0}
-.record-drawer .drawer-recent>summary{font-weight:600}
-.record-drawer .record-row{gap:3px;margin:0;padding:0 2px;min-height:32px}
-.record-drawer .record-open span{font-size:13px}
-.record-drawer .record-open small{font-size:10px;font-weight:400}
-.record-drawer .drawer-organize{display:none}
-.record-drawer .record-row:hover>.drawer-organize,.record-drawer .record-row:focus-within>.drawer-organize,.record-drawer .drawer-organize[aria-expanded=true]{display:block}
-.record-drawer .drawer-move{display:flex;align-items:center;gap:4px;padding:5px 2px 9px}
-.record-drawer .drawer-move label{flex:1;min-width:0;display:flex;align-items:center;gap:6px;font-size:11px;color:var(--fg-muted)}
-.record-drawer .drawer-move select{flex:1;min-width:0;padding:4px;border:1px solid var(--stroke);border-radius:5px;background:var(--surface-card);color:var(--fg);font:inherit}
-.record-drawer .record-all{font-size:12px;padding:10px 4px 2px;color:var(--fg-soft)}
-@media(hover:none),(max-width:730px){.record-drawer .drawer-organize{display:block}.record-drawer .drawer-organize,.record-drawer .drawer-move button{min-height:32px}}
+.record-drawer .record-head { margin: 2px 0 12px; }
+.record-drawer .record-new { display: flex; align-items: center; gap: 7px; }
+.record-drawer .record-search { margin: 8px 0 12px; }
+
+.record-drawer .drawer-section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 4px;
+}
+
+.record-drawer .drawer-section-head h3 {
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+  margin: 0;
+}
+
+.record-drawer :is(.drawer-section-head button, .drawer-organize) {
+  font: inherit;
+  font-size: 11px;
+  background: none;
+  color: var(--fg-muted);
+  border: 1px solid transparent;
+  border-radius: var(--ef-radius-badge);
+  padding: 4px 7px;
+  cursor: pointer;
+}
+
+.record-drawer :is(.drawer-section-head button, .drawer-organize):hover {
+  color: var(--fg);
+  background: var(--surface-hover);
+  border-color: var(--stroke);
+}
+
+.record-drawer .drawer-section-head button {
+  color: var(--fg-soft);
+}
+
+.record-drawer .record-project {
+  border: 0;
+  margin: 2px 0;
+  padding-left: 6px;
+}
+
+.record-drawer .record-project > summary {
+  font-size: 12px;
+  min-height: 30px;
+  padding: 5px 6px;
+  overflow-wrap: anywhere;
+}
+
+.record-drawer summary::marker,
+.record-drawer summary::-webkit-details-marker {
+  display: none;
+  content: "";
+}
+
+.record-drawer .drawer-recent {
+  border-top: 1px solid var(--stroke);
+  padding-top: 8px;
+  margin: 8px 0;
+}
+
+.record-drawer .drawer-recent > summary {
+  font-weight: 600;
+}
+
+.record-drawer .record-row {
+  gap: 4px;
+  margin: 1px 0;
+  padding: 1px 4px;
+  min-height: 34px;
+}
+
+.record-drawer .record-open span {
+  font-size: 12.5px;
+}
+
+/* The badge always describes the latest turn. */
+.record-drawer .record-open small {
+  font-size: 10px;
+  font-weight: 550;
+  padding: 2px 6px;
+  border-radius: var(--ef-radius-badge);
+  border: 1px solid var(--stroke);
+  background: var(--surface-raised);
+  color: var(--fg-muted);
+  flex-shrink: 0;
+}
+
+.record-drawer .record-open small[data-kind="chat"] {
+  color: var(--sem-l1);
+  background: var(--sem-l1-bg);
+  border-color: var(--sem-l1-border);
+}
+
+.record-drawer .record-open small[data-kind="work"] {
+  color: var(--sem-l3);
+  background: var(--sem-l3-bg);
+  border-color: var(--sem-l3-border);
+}
+
+.record-drawer .record-open small[data-kind="retrieval"] {
+  color: var(--sem-aux);
+  background: var(--sem-aux-bg);
+  border-color: var(--sem-aux-border);
+}
+
+.record-drawer .record-all {
+  font-size: 12px;
+  padding: 11px 6px 3px;
+  color: var(--fg-soft);
+}
+
+@media (hover: none), (max-width: 730px) {
+  .record-drawer .drawer-organize { min-height: 32px; }
+}
+
+.record-drawer .record-row.is-current { background: var(--surface-hover); }
+.record-drawer .drag-target { outline: 2px dashed var(--fg-muted); outline-offset: -2px; background: var(--surface-raised); }
+.record-drawer .project-new-chat { background: none; border: 0; padding: 6px 12px; color: var(--fg-muted); font: inherit; font-size: 12px; cursor: pointer; }
+.record-drawer .drawer-organize { display: block; opacity: .7; padding: 3px 6px; line-height: 1; font-size: 16px; }
+.record-editor { width: min(360px, 90vw); box-sizing: border-box; padding: 18px; color: var(--fg); background: var(--surface-card); border: 1px solid var(--stroke); border-radius: var(--ef-radius-control); }
+.record-editor::backdrop { background: rgb(0 0 0 / 35%); }
+.record-editor header, .record-editor-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.record-editor header button { border:0; background:transparent; color:inherit; font-size:22px; cursor:pointer; }
+.record-editor form { display: flex; align-items: end; gap: 8px; }
+.record-editor label { flex: 1; min-width: 0; display:grid; gap: 6px; margin-top: 14px; color:var(--fg-soft); font-size:13px; }
+.record-editor :is(input,select) { width:100%; box-sizing:border-box; min-width:0; padding: 7px; font:inherit; background:var(--surface-page); color:var(--fg); border:1px solid var(--stroke); }
+.record-editor .record-danger { margin-top:14px; color:var(--danger, #b54e43); }
+.record-editor-actions { justify-content:flex-end; }
+.record-editor-actions .record-danger { margin-top:0; }

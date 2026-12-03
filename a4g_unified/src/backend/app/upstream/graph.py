@@ -6,9 +6,12 @@ from langgraph.graph import StateGraph, START, END
 from langchain_core.prompts import ChatPromptTemplate
 from .schemas import UpstreamState, Intent, TaskContract
 from .validators import validate_contract
+from .grounding import evidence_answer
 from .. import llm, rag, storage as store
 
 async def parse_intent(state):
+    if state.get('evidence_only'):
+        return {'intent': Intent(intent_type='document_qa',goal=state['question'][:1000]).model_dump()}
     if state['mode']=='demo':
         q=state['question']
         kind=('plan_request' if any(x in q for x in ['计划','步骤','优化','规划']) else
@@ -37,6 +40,9 @@ def confirm_entities(state):
 
 def collect_missing_fields(state):
     missing=[]; intent=state['intent']
+    if state.get('previous',{}).get('reference_question'):missing.append(state['previous']['reference_question'])
+    if state.get('evidence_only'):
+        return {'missing_fields': missing}
     if intent['requires_bos'] or state.get('scene_ref') or state.get('snapshot_ref'):
         if not state.get('scene_ref'):missing.append('BOS 场景')
         if not state.get('snapshot_ref'):missing.append('同一断面 / 快照')
@@ -51,7 +57,8 @@ async def retrieve_evidence(state):
     kind=state['intent']['intent_type']
     hits=[]
     if kind!='chat':
-        hits=await asyncio.to_thread(rag.search,state['owner'],state['question'],4,state.get('document_ids') or None)
+        query=' '.join(filter(None,[state.get('previous',{}).get('retrieval_topic'),state['question']]))
+        hits=await asyncio.to_thread(rag.search,state['owner'],query,4,state.get('document_ids') or None)
     return {'evidence':hits}
 
 def clarify(state):
@@ -59,6 +66,8 @@ def clarify(state):
 
 async def compose_response(state):
     intent=state['intent']['intent_type']; evidence=state['evidence']
+    if state.get('evidence_only') or intent=='document_qa':
+        return await evidence_answer(state)
     if intent in ('analysis','plan_request','data_query') and state.get('dataset_id'):
         ref=state['dataset_id']; sequence=[('inspect_power_data','读取并校验线路表'),('analyze_line_loading','按给定有功限值计算比值'),('search_knowledge','查找相关定义与解释'),('generate_power_report','汇总代码结果与来源，生成报告')]
         steps=[{'step_id':f's{i+1}','capability_id':cap,'purpose':purpose,'depends_on':[] if i==0 else [f's{i}'],'input_refs':[ref] if i<2 else []} for i,(cap,purpose) in enumerate(sequence)]
@@ -82,7 +91,7 @@ async def compose_response(state):
 def finalize_contract(state):
     missing=state['missing_fields']; kind=state['intent']['intent_type']; evidence=state.get('evidence',[])
     refs=[f"{h['document_id']}:{h['chunk_id']}" for h in evidence]
-    if state.get('dataset_id'):refs.append(state['dataset_id'])
+    if state.get('dataset_id') and not state.get('evidence_only'):refs.append(state['dataset_id'])
     has_plan=bool(state.get('plan_steps'))
     status='needs_clarification' if missing else 'ready_for_planner' if has_plan and evidence else 'needs_evidence' if kind!='chat' and not evidence else 'answered'
     contract=TaskContract(request_id=state['request_id'],intent_type=kind,scope=state['scope'],

@@ -8,6 +8,7 @@ from collections import defaultdict, deque
 from functools import lru_cache
 from typing import Literal
 
+from .sessions import ensure_writable
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -265,6 +266,7 @@ class Strict(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
 class Start(Strict):
+    session_id: str = Field(default="",max_length=100,pattern=r"^[A-Za-z0-9_-]*$")
     scene_id: Literal["line-loading"] = "line-loading"
     target: Goal = "all"
     origin: Origin = "manual"
@@ -306,8 +308,9 @@ def build_router(actor):
 
     @router.post("/start",operation_id="start_local_demo")
     def start(body: Start,user=Depends(actor)):
+        ensure_writable(user['id'],body.session_id)
         run = new_run({**scene(),"graph_version":2},body.target,body.origin)
-        run.update(axis=body.axis, threshold=body.threshold, op=body.op, goal_text=body.goal_text)
+        run.update(session_id=body.session_id or store.uid("session"), axis=body.axis, threshold=body.threshold, op=body.op, goal_text=body.goal_text)
         if body.planner:
             run["planner"] = body.planner
         response = view(run)
@@ -361,8 +364,16 @@ def build_router(actor):
                     if all(k in known for k in run["goals"]):
                         finish_goal(run)
             run["revision"] += 1
+            run["updated"] = store.now()
             db.execute("UPDATE local_demo_runs SET body=? WHERE id=? AND owner=?",(store.dumps(run),run_id,owner))
         return view(run)
+
+    @router.get("/{run_id}")
+    def get_run(run_id: str,user=Depends(actor)):
+        row = store.one("SELECT body FROM local_demo_runs WHERE id=? AND owner=?",(run_id,user["id"]))
+        if not row:
+            raise HTTPException(404,"演示不存在")
+        return view(json.loads(row["body"]))
 
     @router.post("/{run_id}/step")
     def step(run_id: str,body: Step,user=Depends(actor)):

@@ -12,7 +12,7 @@ const categories=['Ontology','Para','State','Dynamic','Trading','Indicator'];
 const labels=['B · 本体','B · 静态参数','X · 运行状态','动态模型配置 · 固有信息','市场决策输入 · 报价与配置','I · 派生指标'];
 const catLabel=cat=>labels[categories.indexOf(cat)]||cat;
 const catColor=cat=>palette[categories.indexOf(cat)]||ink('ink');
-const tint=['primary','primary','secondary','ink','secondary','muted'].map(ink);
+const tint=['primary','primary','secondary','ink','secondary','muted'].map((fallback,layer)=>ink('layer-'+layer)||ink(fallback));
 const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 async function start(){
@@ -31,10 +31,7 @@ async function start(){
  const fieldsByKey=new Map(space.fields.map(f=>[f.key,f]));
  let dataRevision=space.observation_revision, observationSelection=null, observationHost=null;
  const byId=new Map(nodes.map(n=>[n.id,n])), sea=$('#sea'), ctx=$('canvas').getContext('2d');
- const terrain=createSurveyTerrain(sea,project,{
-   minor:ink('contour'),major:ink('index-contour'),layer:ink('stratum'),active:ink('primary')
- });
- const graphInk={edge:ink('edge'),pending:ink('pending'),active:ink('primary'),field:ink('field'),label:ink('muted')};
+ const graphInk={surface:ink('relief'),grid:ink('muted'),edge:ink('edge'),pending:ink('pending'),active:ink('primary'),field:ink('field'),label:ink('muted')};
  let selected=null, focus=0, targetZ=2.5, z=targetZ, targetX=0, x=0, frame=0, width,height, dragging;
  const axisEls=[],paths=[];
  let approach=null, cameraLift=0;
@@ -371,6 +368,34 @@ async function start(){
    const side=Math.sign(dx)||(node.id<owner.id?-1:1);
    point.x+=side*gap*Math.exp(-Math.abs(dx)/(gap*2)-dy**4)*amount;
  }
+ function mesh(){
+   ctx.clearRect(0,0,width,height);
+   const step=34, subdivisions=4;
+   const start=Math.floor((x-width*.75-50)/step)*step, end=x+width*.75+50;
+   let previous=null;
+   for(let k=-3;k<=(layers.length-1)*subdivisions+3;k++){
+     const depth=k/subdivisions, row=[];
+     for(let u=start;u<=end;u+=step)row.push(project(u,depth));
+     if(previous){
+       ctx.beginPath();ctx.moveTo(previous[0].x,previous[0].y);
+       for(const point of previous)ctx.lineTo(point.x,point.y);
+       for(let j=row.length-1;j>=0;j--)ctx.lineTo(row[j].x,row[j].y);
+       ctx.closePath();ctx.fillStyle=graphInk.surface;ctx.globalAlpha=.09;ctx.fill();
+       ctx.beginPath();
+       for(let j=0;j<row.length;j++){
+         ctx.moveTo(previous[j].x,previous[j].y);ctx.lineTo(row[j].x,row[j].y);
+       }
+       ctx.strokeStyle=graphInk.grid;ctx.globalAlpha=.11;ctx.stroke();
+     }
+     const boundary=Number.isInteger(depth);
+     ctx.beginPath();ctx.moveTo(row[0].x,row[0].y);
+     for(const point of row)ctx.lineTo(point.x,point.y);
+     const bordering=boundary&&selected&&Math.abs(depth-selected.layer)===1;
+     ctx.strokeStyle=boundary?tint[depth]:graphInk.grid;ctx.globalAlpha=bordering?.90:boundary?.56:.12;
+     ctx.lineWidth=bordering?2:1;ctx.stroke();ctx.lineWidth=1;previous=row;
+   }
+   ctx.globalAlpha=1;
+ }
  function draw(now){
    frame=0;
    if(document.hidden)return;
@@ -398,9 +423,7 @@ async function start(){
      spaceLayers(radarSize,0);
      spaceLayers(radarSize,opening,rowShift.slice());
    }else if(selected)spaceLayers(radarSize,opening);else rowShift.fill(0);
-   ctx.clearRect(0,0,width,height);
-   terrain({width,height,ratio:Math.min(2,devicePixelRatio),x,z,lift:cameraLift,shifts:rowShift,
-     layer:selected?.layer??-1,now,reduced:reduce});
+   mesh();
    const anchor=selected?project(selected.world,selected.layer):null;
    for(const n of nodes){
      const p=project(n.world,n.layer);

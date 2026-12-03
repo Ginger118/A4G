@@ -22,6 +22,10 @@ def main():
     python = str(venv_python) if venv_python.is_file() else sys.executable
     env = {k: v for k, v in os.environ.items() if not k.startswith("AGENT_")}
     env.update(AGENT_RUNTIME_DIR=str(ROOT / ".runtime"), AGENT_API_KEY="", PYTHONUTF8="1")
+    if os.environ.get('AGENT_RERANK_MODEL_DIR'):
+        env['AGENT_RERANK_MODEL_DIR']=os.environ['AGENT_RERANK_MODEL_DIR']
+    if os.environ.get('AGENT_MINERU_KIT'):
+        env['AGENT_MINERU_KIT']=os.environ['AGENT_MINERU_KIT']
     if args.live:
         key = os.environ.get("AGENT_API_KEY") or env.get("DEEPSEEK_API_KEY")
         if not key and urlsplit(env.get("ANTHROPIC_BASE_URL", "")).hostname == "api.deepseek.com":
@@ -33,11 +37,11 @@ def main():
         if not key:
             parser.error("请提供 DeepSeek 密钥，或移除 --live 进入本地演示。")
         env.update(AGENT_API_KEY=key, AGENT_API_BASE="https://api.deepseek.com", AGENT_MODEL="deepseek-flash")
-        # An explicit HTTP/HTTPS proxy already covers model traffic.
-        if all(env.get(k) or env.get(k.lower()) for k in ("HTTP_PROXY", "HTTPS_PROXY")):
-            for k in ("ALL_PROXY", "all_proxy"):
-                if env.get(k, "").startswith(("socks5://", "socks5h://")):
-                    env.pop(k)
+    # An explicit HTTP/HTTPS proxy already covers model and web search traffic.
+    if all(env.get(k) or env.get(k.lower()) for k in ("HTTP_PROXY", "HTTPS_PROXY")):
+        for k in ("ALL_PROXY", "all_proxy"):
+            if env.get(k, "").startswith(("socks5://", "socks5h://")):
+                env.pop(k)
     command = [python, str(ROOT / "run.py"), "--port", str(args.port)]
     if os.name == "nt":
         try:

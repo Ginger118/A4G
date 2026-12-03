@@ -3,43 +3,69 @@ import asyncio,json
 from contextlib import aclosing
 from typing import Literal
 from pydantic import BaseModel,Field,ConfigDict
+from .sessions import ensure_writable
 from fastapi import APIRouter,Depends,HTTPException,Request
 from fastapi.responses import StreamingResponse
-from . import storage as store,llm
+from . import storage as store,llm,scoped_memory
 from .config import settings
-from .memory import select_context,CHAT_SYSTEM
+from .memory import select_context,chat_system
+from .web_chat import web_chat_events
 
 class ChatInput(BaseModel):
     model_config=ConfigDict(extra='forbid')
     question:str=Field(min_length=1,max_length=6000)
     session_id:str=Field(default='',max_length=100,pattern=r'^[a-zA-Z0-9_-]*$')
     mode:Literal['live','demo']='live'
+    web_enabled:bool=False
 
 def encode(event,data):return 'event: '+event+'\ndata: '+store.dumps(data)+'\n\n'
 
 async def chat_events(body,owner):
     session=body.session_id or store.uid('session');task_id=store.uid('task');answer='';finished=False
-    history,context_info=select_context(owner,session,body.question)
-    state={'task_type':'chat','step':0,'transport':'model_stream','context':context_info}
+    history,context_info=select_context(owner,session,body.question,use_scoped=body.mode=='live')
+    state={'task_type':'chat','step':0,'transport':'model_stream','context':context_info,'web_enabled':body.web_enabled}
     store.execute('INSERT INTO tasks VALUES(?,?,?,?,?,?,?,?,?,?,?)',(task_id,owner,session,body.question,body.mode,'running',store.dumps(state),'','',store.now(),store.now()))
     store.execute('INSERT INTO messages VALUES(?,?,?,?,?,?)',(store.uid('msg'),owner,session,'user',body.question,store.now()))
     try:
         yield {'event':'session','data':{'session_id':session,'task_id':task_id}}
         yield {'event':'step','data':{'stage':'model','status':'running'}}
         store.event(task_id,'context_selected','会话上下文已选择',context_info)
-        if body.mode=='demo':
+        managed=scoped_memory.memory_command(owner,session,body.question)
+        if managed is not None:
+            answer=managed
+            yield {'event':'answer_delta','data':{'text':answer}}
+        elif body.mode=='demo':
             answer='当前为本地规则演示，未调用 AI 模型。切换真实模型后可进行流式对话；也可以使用任务理解或工具分析体验本地能力。'
             yield {'event':'answer_delta','data':{'text':answer}}
         else:
-            messages=[{'role':'system','content':CHAT_SYSTEM}]+history+[{'role':'user','content':body.question}]
-            async with aclosing(llm.stream_completion(messages)) as chunks:
-                async for delta in chunks:
-                    answer+=delta
-                    yield {'event':'answer_delta','data':{'text':delta}}
+            messages=[{'role':'system','content':chat_system()},*history,{'role':'user','content':body.question}]
+            if body.web_enabled:
+                async with aclosing(web_chat_events(messages,body.question)) as events:
+                    async for item in events:
+                        data=item['data']
+                        if item['event'] in ('step','answer_final') and store.one('SELECT status FROM tasks WHERE id=?',(task_id,))['status']=='cancelled':
+                            return
+                        if item['event']=='answer_delta':
+                            answer+=data['text']
+                        elif item['event']=='answer_final':
+                            answer=data['text']
+                        elif item['event']=='step':
+                            store.event(task_id,data['stage'],data['title'],data)
+                        yield item
+            else:
+                async with aclosing(llm.stream_completion(messages)) as chunks:
+                    async for delta in chunks:
+                        answer+=delta
+                        yield {'event':'answer_delta','data':{'text':delta}}
             if not answer.strip():raise ValueError('模型未返回有效内容')
-        store.execute('INSERT INTO messages VALUES(?,?,?,?,?,?)',(store.uid('msg'),owner,session,'assistant',answer,store.now()))
         state['chat_completed']=True
-        store.update_task(task_id,status='succeeded',state=state,result=answer)
+        with store.db() as db:
+            saved=db.execute("UPDATE tasks SET status='succeeded',state=?,result=?,updated=? WHERE id=? AND status='running'",
+                             (store.dumps(state),answer,store.now(),task_id)).rowcount
+            if saved:
+                db.execute('INSERT INTO messages VALUES(?,?,?,?,?,?)',(store.uid('msg'),owner,session,'assistant',answer,store.now()))
+        if not saved:
+            return
         store.event(task_id,'model_completed','流式对话完成',{'transport':'ChatDeepSeek.astream'})
         finished=True
         yield {'event':'done','data':{'session_id':session,'task_id':task_id,'status':'succeeded'}}
@@ -61,6 +87,7 @@ def build_stream_router(actor):
     router=APIRouter()
     @router.post('/api/chat/stream')
     async def chat(body:ChatInput,request:Request,user=Depends(actor)):
+        ensure_writable(user['id'],body.session_id)
         if not body.question.strip():raise HTTPException(422,'请输入问题')
         if body.mode=='live' and not settings.live:raise HTTPException(409,'未配置真实模型')
         if store.one("SELECT id FROM tasks WHERE owner=? AND status IN ('pending','running')",(user['id'],)):raise HTTPException(409,'当前已有任务执行中，请等待或停止')

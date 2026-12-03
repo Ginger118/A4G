@@ -37,8 +37,8 @@ html.embedded .bottom{bottom:13px}html.embedded .bottom section{gap:6px}html.emb
 html.embedded .unified-wave-note.embedded-trace{top:14px;right:12px;padding:6px 9px;background:#39264eba;border-color:#ab8ed24a;color:#d6c2ec;font-size:10px}
 html.embedded #direction{top:55px;left:50%;right:auto;transform:translateX(-50%)}
 html.embedded[data-theme=light]{color-scheme:light}
-html.embedded[data-theme=light] body{background:#f2ecfb;color:#53376b}
-html.embedded[data-theme=light] #sea{background:radial-gradient(ellipse at 55% 35%,#d7c3ed 0,#e6d8f6 44%,#f8f3fc 88%)}
+html.embedded[data-theme=light] body{background:var(--map-ground);color:var(--map-ink)}
+html.embedded[data-theme=light] #sea{background:var(--map-ground)}
 html.embedded[data-theme=light] .node{color:#51376c;text-shadow:none}
 html.embedded[data-theme=light] .node span,html.embedded[data-theme=light] .axis{background:#f6edfde6;color:#51356d}
 html.embedded[data-theme=light] .dock section,html.embedded[data-theme=light] .handle,html.embedded[data-theme=light] #direction,html.embedded[data-theme=light] .field-panel{background:#f7efffef;color:#60467a;border-color:#cdb8e4}

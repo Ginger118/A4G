@@ -6,6 +6,7 @@ import json
 import math
 from pathlib import Path
 from typing import Literal
+from .sessions import ensure_writable
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict, Field
@@ -241,6 +242,7 @@ def build_router(actor):
         return [public(json.loads(r['body']),user['id']) for r in store.many('SELECT body FROM unified_runs WHERE owner=? ORDER BY rowid DESC LIMIT 30',(user['id'],))]
     @router.post('/runs')
     def create(body:Create,user=Depends(actor)):
+        ensure_writable(user['id'],body.session_id)
         owner=user['id']; snap=latest(owner)
         # Explicit selected workflow, not arbitrary natural-language execution.
         run={'id':store.uid('join'),'prompt':body.prompt,'intent':'line_ratio_report','strategy':body.strategy,'status':'ready',

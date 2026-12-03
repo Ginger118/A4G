@@ -7,6 +7,7 @@ import math
 import re
 import json
 from collections import Counter, OrderedDict
+from . import rerank
 from . import storage as store
 from .config import settings
 from langchain_core.documents import Document
@@ -96,7 +97,7 @@ _indexes=OrderedDict()
 def vector_store_label():
     return 'Milvus' if settings.vector_backend=='milvus' else 'LangChain InMemoryVectorStore'
 
-def search(owner,query,top_k=4,document_ids=None):
+def candidates(owner,query,document_ids=None):
     from .embeddings import get_embeddings,embedding_info
     rows=store.many("SELECT * FROM assets WHERE owner=? AND kind='knowledge' ORDER BY id",(owner,))
     if document_ids is not None:rows=[r for r in rows if r['id'] in document_ids]
@@ -104,8 +105,7 @@ def search(owner,query,top_k=4,document_ids=None):
     if not rows:return []
     info=embedding_info();embedding=get_embeddings();documents=_documents(rows)
     if not documents:return []
-    identifiers=set(re.findall(r'[a-z][a-z0-9]*(?:[._][a-z0-9]+)+',query.lower()))
-    candidate_count=top_k*4 if identifiers else top_k
+    candidate_count=rerank.CANDIDATES
     if settings.vector_backend=='milvus':
         if any(json.loads(r['metadata']).get('embedding_info',{}).get('fingerprint')!=info['fingerprint'] or json.loads(r['metadata']).get('vector_store')!='Milvus' for r in rows):
             raise ValueError('部分资料尚未迁移到当前语义索引，请先执行课程知识库迁移命令')
@@ -121,11 +121,21 @@ def search(owner,query,top_k=4,document_ids=None):
             _indexes[key]=index
             while len(_indexes)>16:_indexes.popitem(last=False)
         _indexes.move_to_end(key);results=index.similarity_search_with_score(query,k=candidate_count)
-    threshold=settings.embedding_threshold if info['semantic'] else 0.025
-    hits=[{**doc.metadata,'text':doc.page_content,'score':round(float(score),4)} for doc,score in results if score>threshold]
+    return [{**doc.metadata, 'text': doc.page_content, 'score': float(score)} for doc, score in results]
+
+
+def select_candidates(query, hits, top_k, semantic, baseline=False):
+    if not baseline:
+        return rerank.select(query, hits, top_k, semantic)
+    identifiers=set(rerank.FIELD.findall(query.lower()))
+    threshold=settings.embedding_threshold if semantic else .025
+    hits=[h for h in hits[:top_k*4 if identifiers else top_k] if h['score']>threshold]
     if identifiers:
-        def exact_matches(hit):
-            tokens=set(re.findall(r'[a-z][a-z0-9]*(?:[._][a-z0-9]+)+',hit['text'].lower()))
-            return len(identifiers & tokens)
-        hits.sort(key=exact_matches,reverse=True)
+        hits.sort(key=lambda h:len(identifiers & set(rerank.FIELD.findall(h['text'].lower()))),reverse=True)
     return hits[:top_k]
+
+
+def search(owner,query,top_k=4,document_ids=None):
+    from .embeddings import embedding_info
+    hits=candidates(owner,query,document_ids)
+    return select_candidates(query,hits,top_k,embedding_info()['semantic']) if hits else []

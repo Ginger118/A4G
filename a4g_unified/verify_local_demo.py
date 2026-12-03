@@ -79,7 +79,8 @@ def check(client):
         assert "text/html" in response("GET",binding["link"].split("#")[0]).headers["Content-Type"]
     invalid = {"scene_id":"unknown","target":"space","origin":"manual"}
     post(prefix+"/start",invalid,422)
-    manual = post(prefix+"/start",{"target":"all","origin":"manual"})
+    manual = post(prefix+"/start",{"target":"all","origin":"manual","session_id":"mixed-turns-test"})
+    assert get(prefix+"/"+manual["id"])["session_id"] == "mixed-turns-test"
     assert not any(k.startswith("power:") for k in manual["known"])
     post(prefix+"/start",{"target":"all","origin":"manual"},409)
     first = advance(manual)

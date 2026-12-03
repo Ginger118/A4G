@@ -24,7 +24,7 @@ from .chat import run_chat_task
 from .agent.runtime import run_task
 from .bos import repository as bos_store
 from .bos.routes import build_router as build_bos_router
-from . import local_demo, optimization, reference, unified
+from . import local_demo, optimization, reference, unified, sessions, scoped_memory
 
 registry=build_power_registry()
 running: dict[str,asyncio.Task]={}
@@ -32,10 +32,12 @@ running: dict[str,asyncio.Task]={}
 @asynccontextmanager
 async def lifespan(app):
     store.init()
+    scoped_memory.init()
     bos_store.init()
     unified.init()
     optimization.init()
     local_demo.init()
+    sessions.init()
     yield
     pending=list(running.values())
     for task in pending: task.cancel()
@@ -311,6 +313,7 @@ def serialize_task(row,detail=False):
 
 @app.post('/api/tasks',status_code=202)
 async def create_task(body:TaskInput,user=Depends(actor)):
+    sessions.ensure_writable(user['id'],body.session_id)
     if body.mode=='live' and not settings.live: raise HTTPException(409,'未配置真实模型，请切换规则演示或配置 AGENT_API_KEY')
     if store.one("SELECT id FROM tasks WHERE owner=? AND status IN ('pending','running')",(user['id'],)):
         raise HTTPException(409,'当前已有任务执行中，请等待完成或取消')
@@ -389,7 +392,8 @@ async def ask(body:Question,user=Depends(actor)):
             answer=message.get('content') or '模型未返回答案。'
         except llm.ModelUnavailable as exc: raise HTTPException(502,str(exc))
     else: answer='本地检索演示，未调用模型。以下为检索到的原文：\n\n'+hits[0]['text']+' [1]'
-    return {'answer':answer,'citations':hits,'usage':usage,'mode':body.mode}
+    from .tools.citation_review import annotate
+    return {'answer':answer,'citations':annotate(body.question,answer,hits),'usage':usage,'mode':body.mode}
 
 class Vision(Body):
     image_base64:str=Field(min_length=10,max_length=5_500_000)
@@ -443,9 +447,47 @@ async def original_pdf(asset_id:str,user=Depends(actor)):
     if not key:raise HTTPException(404,'此文档没有 PDF 原文件')
     return await original_response(a, inline=True)
 
+class WebQuery(Body):
+    query: str = Field(min_length=2,max_length=400)
+
+@app.post('/api/knowledge/web-search')
+async def web_lookup(body:WebQuery,user=Depends(actor)):
+    from .tools.web_search import search_web
+    import httpx
+    try:
+        return await search_web(body.query)
+    except (httpx.HTTPError,ValueError,KeyError,ImportError) as exc:
+        raise HTTPException(503,'联网检索服务暂不可用，请检查网络或检索提供商配置') from exc
+
+@app.delete('/api/documents/{asset_id}')
+def remove_knowledge(asset_id:str,user=Depends(actor)):
+    asset=owned_asset(asset_id,user)
+    if asset['kind']!='knowledge':raise HTTPException(422,'仅可在此移除知识文档')
+    store.execute("DELETE FROM assets WHERE owner=? AND id=? AND kind='knowledge'",(user['id'],asset_id))
+    # SQL is the source of visibility. Original bytes may be shared by other records.
+    if asset['metadata'].get('vector_store')=='Milvus':
+        from .repositories.milvus import delete_documents
+        try:delete_documents(user['id'],[asset_id],asset['metadata']['embedding_info'])
+        except Exception:return {'removed':True,'index_cleanup':'pending'}
+    return {'removed':True,'index_cleanup':'complete'}
+
+@app.get('/api/documents/{asset_id}/markdown')
+def download_markdown(asset_id:str,user=Depends(actor)):
+    from urllib.parse import quote
+    from .documents import pdf_markdown
+    asset=owned_asset(asset_id,user)
+    if asset['kind']!='knowledge' or not asset['metadata'].get('original_key','').endswith('.pdf'):
+        raise HTTPException(404,'该文档没有 PDF 转写')
+    return PlainTextResponse(pdf_markdown(asset),media_type='text/markdown',
+        headers={'Content-Disposition':"attachment; filename*=UTF-8''"+quote(Path(asset['name']).stem+'.md',safe='')})
+
+from .rag_review import review_router
+app.include_router(review_router(actor))
 from .evaluation import build_evaluation_router
 app.include_router(build_evaluation_router(actor))
 app.include_router(build_bos_router(actor))
+app.include_router(sessions.build_router(actor))
+app.include_router(scoped_memory.build_router(actor))
 app.include_router(unified.build_router(actor))
 app.include_router(optimization.build_router(actor))
 app.include_router(local_demo.build_router(actor))

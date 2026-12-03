@@ -1,6 +1,7 @@
+from .memory import chat_system,select_context
 import asyncio
 import json
-from . import storage as store,llm
+from . import storage as store,llm,scoped_memory
 
 async def run_chat_task(task_id):
     task=store.one('SELECT * FROM tasks WHERE id=?',(task_id,))
@@ -8,11 +9,14 @@ async def run_chat_task(task_id):
     store.update_task(task_id,status='running')
     store.event(task_id,'model_started','多轮对话 · LangChain',{'adapter':'ChatDeepSeek','history_messages':len(state.get('conversation',[]))})
     try:
-        if task['mode']=='live':
-            messages=[{'role':'system','content':'你是序流电力知识与辅助分析助手。用通俗中文回答，保留上下文。也可以处理一般问题。'
-                '普通对话没有检索知识库、读取文件或执行工具，不能假装完成这些操作；需要时提示切换知识库或工具分析。'
-                '不确定时说明，不编造规程或执行结果。'}]
-            messages+=state.get('conversation',[])
+        managed=scoped_memory.memory_command(task['owner'],task['session_id'],task['prompt'])
+        if managed is not None:
+            answer,usage=managed,{}
+        elif task['mode']=='live':
+            messages=[{'role':'system','content':chat_system()}]
+            history,context_info=select_context(task['owner'],task['session_id'],task['prompt'])
+            state['context']=context_info
+            messages.extend(history)
             messages.append({'role':'user','content':task['prompt']})
             message,usage=await llm.completion(messages)
             answer=message.get('content') or ''

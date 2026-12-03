@@ -8,6 +8,7 @@ class StrictModel(BaseModel):
 class UpstreamRequest(StrictModel):
     question: str = Field(min_length=2,max_length=6000)
     mode: Literal['live','demo'] = 'live'
+    evidence_only: bool = False
     session_id: str = Field(default='',max_length=100,pattern=r'^[a-zA-Z0-9_-]*$')
     document_ids: list[str] = Field(default_factory=list,max_length=8)
     dataset_id: str | None = None
@@ -44,6 +45,7 @@ class TaskContract(StrictModel):
 class UpstreamState(TypedDict, total=False):
     question: str
     mode: str
+    evidence_only: bool
     owner: str
     request_id: str
     session_id: str

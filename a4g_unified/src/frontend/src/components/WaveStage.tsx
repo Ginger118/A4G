@@ -1,3 +1,4 @@
+import {createPortal} from 'react-dom';
 import {useCallback,useEffect,useRef,useState} from 'react';
 import type {ConfirmedKesGoal} from './kes-goal';
 import type {GuideEvent} from './guide-state';
@@ -59,6 +60,9 @@ function describe(key:string,run:Run){
 }
 
 type StageProps={
+ sessionId:string;
+ selectedDemoId?:string;
+ controlsHost:HTMLDivElement|null;
  field:string;
  confirmed:KesRequest|null;
  onConsumed:(sequence:number)=>void;
@@ -68,7 +72,7 @@ type StageProps={
  onGuideEvent?:(event:GuideEvent)=>void;
  guideRunId?:string|null;
 };
-export default function WaveStage({field,confirmed,onConsumed,theme,trace,onEvent,onGuideEvent,guideRunId}:StageProps){
+export default function WaveStage({sessionId,selectedDemoId,controlsHost,field,confirmed,onConsumed,theme,trace,onEvent,onGuideEvent,guideRunId}:StageProps){
  const frame=useRef<HTMLIFrameElement>(null);
  const [ready,setReady]=useState(0);
  const [displayDemo,setDisplayDemo]=useState(false);
@@ -121,20 +125,20 @@ export default function WaveStage({field,confirmed,onConsumed,theme,trace,onEven
  },[player,storeRun]);
  useEffect(()=>{
   let done=false,fetching=false;
-  let restoreId=seen.current?'':guideRunId;
+  let restoreId=selectedDemoId || (seen.current?'':guideRunId);
   async function refresh(){
    if(lock.current||fetching)return;
    fetching=true;
    try{
     const latest=await request<Run|null>('/latest');
     if(done||lock.current)return;
-    if(restoreId&&!seen.current){
-     const stored=latest?.id===restoreId?latest:(await request<Run[]>('/history')).find(r=>r.id===restoreId);
-     if(done||lock.current||seen.current)return;
+    if(restoreId){
+     const stored=latest?.id===restoreId?latest:await request<Run>('/'+encodeURIComponent(restoreId));
+     if(done||lock.current)return;
      const recoveredId=restoreId;
      restoreId=null;
-     if(stored&&['running','complete','blocked'].includes(stored.status)){
-      confirmedRun.current=stored.id;
+     if(stored&&(selectedDemoId||['running','complete','blocked'].includes(stored.status))){
+      if(!selectedDemoId || stored.id===guideRunId)confirmedRun.current=stored.id;
       setError('');
       accept(stored,false);
       return;
@@ -144,7 +148,7 @@ export default function WaveStage({field,confirmed,onConsumed,theme,trace,onEven
      onGuideEvent?.({type:'run-cleared',id:recoveredId});
      return;
     }
-    if(!latest)return;
+    if(!latest || selectedDemoId && latest.id!==selectedDemoId)return;
     if(guideRunId&&confirmedRun.current===guideRunId&&seen.current===guideRunId){
      if(latest.id===guideRunId&&latest.revision>shownRevision.current){
       accept(latest,false);
@@ -161,7 +165,7 @@ export default function WaveStage({field,confirmed,onConsumed,theme,trace,onEven
   void refresh();
   const timer=setInterval(refresh,1400);
   return ()=>{done=true;clearInterval(timer)};
- },[accept,guideRunId,onGuideEvent]);
+ },[accept,guideRunId,onGuideEvent,selectedDemoId]);
  const operation=useCallback(async (fn:()=>Promise<void>)=>{
   if(lock.current)return;
   lock.current=true;
@@ -187,7 +191,7 @@ export default function WaveStage({field,confirmed,onConsumed,theme,trace,onEven
    : {axis,threshold:threshold===''?null:Number(threshold),op,planner:'kes'};
   let result:Run;
   try{
-   result=await request<Run>('/start',{scene_id:'line-loading',target:goal,origin,...options});
+   result=await request<Run>('/start',{scene_id:'line-loading',target:goal,origin,...(sessionId?{session_id:sessionId}:{}),...options});
   }catch(error){
    if(mounted.current&&confirmedGoal){
     onGuideEvent?.({type:'run-failed',sequence:confirmedGoal.sequence,reason:(error as Error).message});
@@ -202,7 +206,7 @@ export default function WaveStage({field,confirmed,onConsumed,theme,trace,onEven
   }
   accept(result,auto);
   if(!auto)player.single();
- }),[operation,accept,axis,op,threshold,player,onGuideEvent]);
+ }),[operation,accept,axis,op,threshold,player,onGuideEvent,sessionId]);
  useEffect(()=>{
   if(!confirmed||lastPrompt.current===confirmed.sequence||busy||lock.current)return;
   lastPrompt.current=confirmed.sequence;
@@ -241,7 +245,7 @@ export default function WaveStage({field,confirmed,onConsumed,theme,trace,onEven
  const data=run||preview;
 
  const demo=displayDemo&&!!run;
- const src='/wave/?embed=1&theme='+theme+'&ui=survey-1'+(trace?'&run='+encodeURIComponent(trace):'');
+ const src='/wave/?embed=1&theme='+theme+'&ui=mesh-3'+(trace?'&run='+encodeURIComponent(trace):'');
  const previousTrace=useRef(trace);
  useEffect(()=>{
   if(previousTrace.current===trace)return;
@@ -312,12 +316,12 @@ export default function WaveStage({field,confirmed,onConsumed,theme,trace,onEven
  }
  return <>
  <iframe ref={frame} className="radar-frame visible" title="三维雷达海与数据流向" src={src}/>
- <div className="wave-playbar" data-guide="playback" tabIndex={-1} aria-label="演示控制与字段到达进度"><select aria-label="演示目标" value={target} disabled={running||busy} onChange={e=>setTarget(e.target.value as DemoTarget)}>{Object.entries(targetNames).map(([id,name])=><option key={id} value={id}>{name}</option>)}</select>
+ {controlsHost&&createPortal(<div className="wave-playbar" data-guide="playback" tabIndex={-1} aria-label="演示控制与字段到达进度"><select aria-label="演示目标" value={target} disabled={running||busy} onChange={e=>setTarget(e.target.value as DemoTarget)}>{Object.entries(targetNames).map(([id,name])=><option key={id} value={id}>{name}</option>)}</select>
  <details className="wave-goal"><summary>{threshold?axis+' '+comparisonSymbol[op]+' '+threshold+'%':'目标条件'}</summary><label>指标轴<select value={axis} disabled={running} onChange={e=>setAxis(e.target.value as ConfirmedKesGoal['axis'])}>{['平均限值比','最大限值比','越限占比'].map(a=><option key={a}>{a}</option>)}</select></label><label>判断方向<select value={op} disabled={running} onChange={e=>setOp(e.target.value as ConfirmedKesGoal['op'])}>{Object.entries(comparisonSymbol).map(([value,symbol])=><option key={value} value={value}>{symbol}</option>)}</select></label><label>判定阈值（%）<input type="number" min="0" max="150" placeholder="仅计算" disabled={running} value={threshold} onChange={e=>setThreshold(e.target.value)}/></label>{axis==='越限占比'&&<small>占比越高，超过限值的样本越多。</small>}</details>
  {running?<button disabled={resetQueued} onClick={()=>{setDisplayDemo(true);if(player.automatic)player.pause();else player.play()}}>{player.automatic?'暂停':'继续演示'}</button>:<button disabled={busy||!data||presenting||resetQueued} onClick={()=>void start(target,'manual')}>连续演示</button>}
  <button disabled={busy||!data||player.automatic||presenting||resetQueued} onClick={()=>{if(running){setDisplayDemo(true);player.single()}else void start(target,'manual',undefined,false)}}>单步</button>
  {demo&&<button disabled={resetQueued} onClick={reset}>清除轨迹</button>}
  {phase&&<small className="wave-play-phase" role="status">{phase}</small>}
- {error&&<small role="alert">{error}</small>}</div>
+ {error&&<small role="alert">{error}</small>}</div>,controlsHost)}
  </>;
 }

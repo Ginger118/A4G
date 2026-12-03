@@ -1,0 +1,262 @@
+:root {
+  --motion-quick: 135ms;
+  --motion-panel: 200ms;
+  --motion-slow: 260ms;
+  --motion-ease: cubic-bezier(0.2, 0.82, 0.25, 1);
+  --motion-exit: cubic-bezier(0.4, 0, 1, 1);
+}
+
+@supports (interpolate-size: allow-keywords) {
+  :root {
+    interpolate-size: allow-keywords;
+  }
+}
+
+/* Equal tracks give the active mode a continuous sliding thumb, including during rapid clicks. */
+.composer-modes[data-mode] {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  position: relative;
+  isolation: isolate;
+  gap: 0;
+}
+
+.composer-modes[data-mode]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset: 3px auto 3px 3px;
+  width: calc((100% - 6px) / 3);
+  border-radius: 7px;
+  background: var(--surface-raised);
+  border: 1px solid var(--stroke-strong);
+  box-sizing: border-box;
+}
+
+.composer-modes[data-mode="upstream"]::before { transform: translateX(100%); }
+.composer-modes[data-mode="unified"]::before { transform: translateX(200%); }
+
+html[data-theme] .product-shell .composer-modes[data-mode] button {
+  background: transparent;
+  white-space: nowrap;
+}
+
+@keyframes surface-appear {
+  from { opacity: 0; transform: translateY(6px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes menu-slide-right {
+  from { opacity: 0; transform: translateX(-8px) scale(0.975); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+@keyframes drawer-slide-in {
+  from { opacity: 0; transform: translateX(-18px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes drawer-slide-out {
+  from { opacity: 1; transform: translateX(0); }
+  to { opacity: 0; transform: translateX(-16px); }
+}
+
+@keyframes surface-disappear {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: translateY(3px) scale(0.985); }
+}
+
+@keyframes surface-fade {
+  from { opacity: 0.45; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes details-reveal {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes inspector-appear {
+  from { opacity: 0; transform: translateX(12px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes dialog-appear {
+  from { opacity: 0; transform: translateY(8px) scale(0.975); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes msg-appear {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(button, summary, select, input, textarea, [role="tab"], a[href]) {
+    transition:
+      background-color var(--motion-quick) var(--motion-ease),
+      color var(--motion-quick) var(--motion-ease),
+      border-color var(--motion-quick) var(--motion-ease),
+      box-shadow var(--motion-quick) var(--motion-ease),
+      opacity var(--motion-quick) var(--motion-ease),
+      transform var(--motion-quick) var(--motion-ease);
+  }
+
+  :where(button:enabled, summary, [role="tab"], a[class*="primary"]):active {
+    transform: scale(0.978);
+  }
+
+  .composer-modes[data-mode]::before {
+    transition: transform var(--motion-panel) var(--motion-ease);
+  }
+
+  .side-tabs button,
+  .inspector-tabs button,
+  .bos-index nav button,
+  .composer-modes button,
+  .rail-button,
+  .effort-levels button,
+  .theme-switch {
+    transition:
+      background-color var(--motion-quick) var(--motion-ease),
+      color var(--motion-quick) var(--motion-ease),
+      border-color var(--motion-quick) var(--motion-ease),
+      box-shadow var(--motion-quick) var(--motion-ease),
+      transform var(--motion-quick) var(--motion-ease);
+  }
+
+  .access-page,
+  .survey-landing,
+  .product-main,
+  .inspector-scroll,
+  .side-content > :not([hidden]),
+  .bos-index > :is(iframe, section) {
+    animation: surface-fade var(--motion-panel) var(--motion-ease);
+  }
+
+  .chat-inspector,
+  .immersive-side:not([hidden]) {
+    animation: inspector-appear var(--motion-panel) var(--motion-ease);
+  }
+
+  .record-drawer {
+    animation: drawer-slide-in var(--motion-panel) var(--motion-ease) both;
+  }
+
+  .record-drawer.motion-exit {
+    animation: drawer-slide-out 150ms var(--motion-exit) both !important;
+  }
+
+  .rail-more-menu {
+    transform-origin: top left;
+    animation: menu-slide-right var(--motion-panel) var(--motion-ease) both;
+  }
+
+  .product-shell .composer-pop,
+  .picker-list,
+  .drawer-move,
+  .record-create,
+  .speech-hint,
+  .product-shell .account-panel,
+  .jump-latest {
+    animation: surface-appear var(--motion-panel) var(--motion-ease) both;
+  }
+
+  .chat-message {
+    animation: msg-appear var(--motion-panel) var(--motion-ease) both;
+  }
+
+  /* Universal smooth accordion expansion for all <details> elements */
+  details {
+    overflow: clip;
+  }
+
+  details[open] > :not(summary) {
+    animation: details-reveal var(--motion-panel) var(--motion-ease) both;
+  }
+
+  @supports (interpolate-size: allow-keywords) {
+    details::details-content {
+      block-size: 0;
+      opacity: 0;
+      overflow: clip;
+      transition:
+        block-size 210ms var(--motion-ease),
+        opacity 180ms var(--motion-ease),
+        content-visibility 210ms allow-discrete;
+    }
+
+    details[open]::details-content {
+      block-size: auto;
+      opacity: 1;
+    }
+  }
+
+  .modal-backdrop {
+    animation: surface-fade var(--motion-quick) ease-out;
+  }
+
+  .modal-backdrop > .modal,
+  dialog[open] {
+    animation: dialog-appear var(--motion-panel) var(--motion-ease);
+  }
+
+  dialog[open]::backdrop {
+    animation: surface-fade var(--motion-quick) ease-out;
+  }
+
+  .product-shell .motion-exit {
+    pointer-events: none;
+    animation: surface-disappear 135ms var(--motion-exit) both;
+  }
+
+  @supports (transition-behavior: allow-discrete) {
+    .existing-files-dialog {
+      opacity: 0;
+      transition: opacity 140ms, display 140ms allow-discrete, overlay 140ms allow-discrete;
+    }
+    .existing-files-dialog[open] {
+      opacity: 1;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.product-shell, .access-page, .survey-landing) :is(
+    button, a, summary, input, select, textarea, [role="dialog"],
+    .record-drawer, .product-main, .theme-switch > span, details, details::details-content
+  ) {
+    animation-duration: 0s !important;
+    transition-duration: 0s !important;
+  }
+}
+
+@media (min-width: 1001px) {
+  .chat-layout {
+    --inspector-size: 332px;
+    grid-template-columns: minmax(0, 1fr) 0px;
+    overflow: clip;
+  }
+  .chat-layout.has-inspector {
+    grid-template-columns: minmax(0, 1fr) var(--inspector-size);
+  }
+  .chat-layout > .chat-inspector {
+    width: var(--inspector-size);
+    box-sizing: border-box;
+  }
+}
+
+@media (min-width: 1001px) and (max-width: 1180px) {
+  .chat-layout { --inspector-size: 298px; }
+}
+
+@media (min-width: 1600px) {
+  .chat-layout { --inspector-size: 364px; }
+}
+
+@media (min-width: 1001px) and (prefers-reduced-motion: no-preference) {
+  .chat-layout {
+    transition: grid-template-columns var(--motion-panel) var(--motion-ease);
+  }
+}

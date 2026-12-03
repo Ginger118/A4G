@@ -1,11 +1,11 @@
 import {useState} from 'react';
 type Theme='dark'|'light';
-export const themeName = {dark: '地形黄', light: '瓷石蓝'} as const;
+export const themeName = {dark: '工业黄', light: '瓷石蓝'} as const;
 const KEY='a4g-theme';
-function initial():Theme {try {return localStorage.getItem(KEY)==='light'?'light':'dark';}catch{return 'dark';}}
+function initial():Theme {try {return localStorage.getItem(KEY)==='dark'?'dark':'light';}catch{return 'light';}}
 function applyTheme(theme:Theme){
  document.documentElement.dataset.theme=theme;
- document.querySelector('meta[name="theme-color"]')?.setAttribute('content',theme==='dark'?'#20211f':'#f4f2eb');
+ document.querySelector('meta[name="theme-color"]')?.setAttribute('content',theme==='dark'?'#101110':'#F4F4F2');
 }
 const first=initial();applyTheme(first);
 export function useTheme():[Theme,()=>void]{
@@ -21,5 +21,5 @@ export function ThemeToggle({theme,onToggle}:{theme:Theme;onToggle:()=>void}){
 }
 
 export function ThemeSwitch({theme,onToggle}:{theme:Theme;onToggle:()=>void}){
- return <button type="button" role="switch" aria-checked={theme==='dark'} aria-label="地形黄深色主题" title={'切换到'+themeName[theme==='dark'?'light':'dark']} className="theme-switch" onClick={onToggle}><span aria-hidden="true"/></button>;
+ return <button type="button" role="switch" aria-checked={theme==='dark'} aria-label="工业黄深色主题" title={'切换到'+themeName[theme==='dark'?'light':'dark']} className="theme-switch" onClick={onToggle}><span aria-hidden="true"/></button>;
 }

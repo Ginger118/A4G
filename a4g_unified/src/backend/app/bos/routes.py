@@ -1,3 +1,4 @@
+from ..sessions import ensure_writable
 from fastapi import APIRouter, Depends, HTTPException
 
 from .. import storage
@@ -70,6 +71,7 @@ def build_router(actor):
 
     @router.post('/intake/resolve')
     def intake(body: Intake, user=Depends(actor)):
+        ensure_writable(user['id'],body.session_id)
         result = resolve(user['id'], body)
         if 'status' not in result:
             return result
