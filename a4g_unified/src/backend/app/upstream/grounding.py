@@ -39,6 +39,7 @@ async def evidence_answer(state):
     missing = {'answer': '当前资料没有可核验的答案。请补充直接说明这一问题的文档或缩小问题范围。', 'evidence': []}
     if not sentences:
         return missing
+    limited = False
     if state['mode'] == 'demo':
         selection = local_selection(state['question'], sentences)
     else:
@@ -46,7 +47,7 @@ async def evidence_answer(state):
                   '仅输出 JSON，包括 coverage（complete/partial/none）和 sentences（最多八个原句整数编号）。'
                   '逐项核对对象、条件、日期、单位和问题各部分。主题相关但无法推出答案时用 none 和空列表，'
                   '只能回答部分问题时用 partial。保留必要条件、否定和例外。不要添加自己的句子。')
-        message, _ = await llm.completion([
+        messages = [
             {'role': 'system', 'content': prompt},
             {'role': 'user', 'content': dumps({
                 'question': state['question'],
@@ -54,12 +55,19 @@ async def evidence_answer(state):
                 'passages': [{'id': i, 'document': hits[source]['document'], 'text': text}
                              for i, (source, text) in enumerate(sentences)]
             })},
-        ], json_mode=True, max_tokens=400)
+        ]
         try:
+            # Only sentence IDs and coverage are needed in this internal response.
+            message, _ = await llm.completion(messages, json_mode=True, max_tokens=1024, reasoning_effort='off')
             selection = PassageSelection.model_validate(llm.json_content(message))
+        except llm.ModelOutputTruncated:
+            limited = True
+            selection = local_selection(state['question'], sentences)
         except ValueError:
             return {'answer': '本轮未能校验资料引用。请重试或指定文档。', 'evidence': []}
     if selection.coverage == 'none' or not selection.sentences:
+        if limited:
+            return {'answer': '已召回资料，但模型选句达到输出上限，也没有匹配原句。请指定文档或缩小问题范围。', 'evidence': []}
         return missing
     indices = list(dict.fromkeys(selection.sentences))
     if any(i < 0 or i >= len(sentences) for i in indices):
@@ -74,6 +82,8 @@ async def evidence_answer(state):
             sources.append(hits[source])
             numbers[source] = len(sources)
         lines.append(f'{text} [{numbers[source]}]')
+    if limited:
+        lines.insert(0, '已召回资料。模型选句达到输出上限，以下是按关键词匹配的原文，供核对：')
     if selection.coverage == 'partial':
         lines.append('以上为相关原文。资料未明确说明的部分，无法据此确认。')
     return {'answer': '\n\n'.join(lines), 'evidence': sources}

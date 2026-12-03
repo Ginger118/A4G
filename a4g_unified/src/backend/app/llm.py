@@ -10,8 +10,9 @@ request_effort = ContextVar('request_effort', default='off')
 def model_name():
     return request_model.get() or settings.model
 
-def thinking_options():
-    effort = request_effort.get()
+def thinking_options(effort=None):
+    if effort is None:
+        effort = request_effort.get()
     if effort == 'off':
         return {'thinking': {'type':'disabled'}}
     return {'thinking': {'type':'enabled'}, 'reasoning_effort': effort}
@@ -19,11 +20,15 @@ def thinking_options():
 class ModelUnavailable(Exception):
     pass
 
-async def completion(messages, tools=None, json_mode=False, vision=False, max_tokens=2600):
+class ModelOutputTruncated(ModelUnavailable):
+    pass
+
+
+async def completion(messages, tools=None, json_mode=False, vision=False, max_tokens=2600, reasoning_effort=None):
     if not settings.live:
         raise ModelUnavailable('未配置真实模型。请设置 AGENT_API_KEY，或切换本地规则演示。')
     if not vision:
-        return await langchain_completion(messages,tools,json_mode,max_tokens)
+        return await langchain_completion(messages,tools,json_mode,max_tokens,reasoning_effort)
     body = {'model': settings.vision_model if vision else settings.model,
             'messages': messages, 'max_tokens': max_tokens, 'temperature': 0.2}
     if 'deepseek.com' in settings.api_base:
@@ -57,17 +62,19 @@ def json_content(message):
         content = content.split('\n',1)[1].rsplit('```',1)[0]
     return json.loads(content)
 
-async def langchain_completion(messages, tools=None, json_mode=False, max_tokens=2600):
+async def langchain_completion(messages, tools=None, json_mode=False, max_tokens=2600, reasoning_effort=None):
     """Real LangChain invocation, behind the existing replaceable model boundary."""
     from langchain_deepseek import ChatDeepSeek
     import openai
     try:
         model=ChatDeepSeek(model=model_name(),api_key=settings.api_key,api_base=settings.api_base,
                           temperature=0.2,max_tokens=max_tokens,timeout=150,max_retries=2,
-                          extra_body=thinking_options())
+                          extra_body=thinking_options(reasoning_effort))
         runnable=model.bind_tools(tools,parallel_tool_calls=False) if tools else model
         if json_mode:runnable=runnable.bind(response_format={'type':'json_object'})
         result=await runnable.ainvoke(messages)
+        if result.response_metadata.get('finish_reason') == 'length':
+            raise ModelOutputTruncated('模型达到输出长度上限，未生成完整结果。')
         content=result.content if isinstance(result.content,str) else ''.join(p.get('text','') for p in result.content if isinstance(p,dict))
         message={'role':'assistant','content':content}
         if result.tool_calls:
@@ -82,6 +89,8 @@ async def langchain_completion(messages, tools=None, json_mode=False, max_tokens
     except ImportError as exc:
         if 'socks' not in str(exc).lower():raise
         raise ModelUnavailable('当前 SOCKS 代理需要为 A4G Python 环境安装 httpx[socks]。') from exc
+    except openai.LengthFinishReasonError as exc:
+        raise ModelOutputTruncated('模型达到输出长度上限，未生成完整结果。') from exc
     except openai.APIStatusError as exc:
         raise ModelUnavailable(provider_error(exc.status_code)) from exc
     except (openai.APIConnectionError,openai.APITimeoutError) as exc:

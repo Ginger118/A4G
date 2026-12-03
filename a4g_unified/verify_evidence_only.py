@@ -21,6 +21,7 @@ def check(client):
         request = {'mode':'live','question':question,'document_ids':[doc['id']],
                    'evidence_only':True,'scene_ref':'already-selected','session_id':session}
         async def selector(messages, **options):
+            assert options['reasoning_effort']=='off' and options['json_mode']
             table = json.loads(messages[-1]['content'])['passages']
             assert table and all(row['document']==doc['name'] for row in table)
             payload = selection(table)
@@ -50,6 +51,35 @@ def check(client):
         events,saved=run(lambda rows:payload,'test_'+label)
         assert saved['contract']['status']=='needs_evidence' and not saved['sources']
         assert all(e!='source' for e,d in events)
+    # Exercise the SDK exception observed on the live service, with a high-effort
+    # user request. The internal selector disables reasoning only on that call.
+    import asyncio
+    import openai
+    from unittest.mock import AsyncMock
+    from openai.types.chat import ChatCompletion
+    async def check_adapter():
+        token=llm.request_effort.set('high')
+        try:
+            response=ChatCompletion(id='test',choices=[],created=0,model='test',object='chat.completion')
+            with patch.object(settings,'api_key','local-test'), patch('langchain_deepseek.ChatDeepSeek') as make:
+                make.return_value.bind.return_value.ainvoke=AsyncMock(side_effect=openai.LengthFinishReasonError(completion=response))
+                try:
+                    await llm.completion([],json_mode=True,reasoning_effort='off')
+                except llm.ModelOutputTruncated:
+                    pass
+                else:
+                    raise AssertionError('SDK truncation lost')
+                assert make.call_args.kwargs['extra_body']=={'thinking':{'type':'disabled'}}
+                assert llm.thinking_options()['reasoning_effort']=='high'
+        finally:
+            llm.request_effort.reset(token)
+    asyncio.run(check_adapter())
+    def exhausted(_):
+        raise llm.ModelOutputTruncated('length')
+    events,saved=run(exhausted,'test_exhausted')
+    assert '按关键词匹配的原文' in saved['answer'] and saved['sources']
+    assert all(s['document_id']==doc['id'] for s in saved['sources'])
+    assert next(d for e,d in events if e=='answer_final')['text']==saved['answer']
     with patch.object(rag,'search',return_value=[]):
         events,saved=run(lambda _: (_ for _ in ()).throw(AssertionError('empty evidence called model')),'test_empty')
         assert saved['contract']['status']=='needs_evidence' and not saved['sources']
