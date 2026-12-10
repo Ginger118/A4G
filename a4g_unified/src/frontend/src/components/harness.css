@@ -1,2 +1,93 @@
-.harness{width:min(1120px,100%);margin:0 auto;padding:clamp(12px,3vw,32px);box-sizing:border-box}.harness-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:18px;align-items:start}.harness-card{background:var(--panel,var(--surface,transparent));border:1px solid var(--border,#8c81aa55);border-radius:16px;padding:clamp(14px,2vw,24px);margin-bottom:16px}.harness-card h2{font-size:1.08rem;margin:0 0 16px}.harness-card p,.harness-card small{font-size:.86rem;line-height:1.55}.harness-card small{margin-left:.6em;opacity:.75}.harness-card label{display:block;margin:.7em 0}.harness-card label>textarea,.harness-card label>select,.harness-card label>input:not([type=checkbox]){box-sizing:border-box;width:100%;margin-top:6px;padding:9px;border-radius:8px;border:1px solid var(--border,#8c81aa66);font:inherit;color:inherit;background:var(--panel,var(--surface,transparent))}.harness-card article,.harness-card details{border-top:1px solid var(--border,#8c81aa44);padding:12px 0;margin-top:10px}.harness summary{cursor:pointer;font-weight:600}.harness-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.harness-card pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto;font:inherit;font-size:.88rem}.harness-card code{overflow-wrap:anywhere;margin-right:6px}.harness-files{max-height:170px;overflow:auto}.harness-files label{overflow-wrap:anywhere}.harness-status{padding:10px 14px;border-left:3px solid #9472da}@media(max-width:820px){.harness-layout{grid-template-columns:minmax(0,1fr)}}
-
+.harness {
+  width: min(1120px, 100%);
+  margin: 0 auto;
+  padding: clamp(12px, 3vw, 32px);
+  box-sizing: border-box;
+}
+.harness-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 18px;
+  align-items: start;
+}
+.harness-card {
+  background: var(--panel, var(--surface, transparent));
+  border: 1px solid var(--border, #8c81aa55);
+  border-radius: 16px;
+  padding: clamp(14px, 2vw, 24px);
+  margin-bottom: 16px;
+}
+.harness-card h2 {
+  font-size: 1.08rem;
+  margin: 0 0 16px;
+}
+.harness-card p,
+.harness-card small {
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+.harness-card small {
+  margin-left: 0.6em;
+  opacity: 0.75;
+}
+.harness-card label {
+  display: block;
+  margin: 0.7em 0;
+}
+.harness-card label > textarea,
+.harness-card label > select,
+.harness-card label > input:not([type="checkbox"]) {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 6px;
+  padding: 9px;
+  border-radius: 8px;
+  border: 1px solid var(--border, #8c81aa66);
+  font: inherit;
+  color: inherit;
+  background: var(--panel, var(--surface, transparent));
+}
+.harness-card article,
+.harness-card details {
+  border-top: 1px solid var(--border, #8c81aa44);
+  padding: 12px 0;
+  margin-top: 10px;
+}
+.harness summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.harness-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.harness-card pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 360px;
+  overflow: auto;
+  font: inherit;
+  font-size: 0.88rem;
+}
+.harness-card code {
+  overflow-wrap: anywhere;
+  margin-right: 6px;
+}
+.harness-files {
+  max-height: 170px;
+  overflow: auto;
+}
+.harness-files label {
+  overflow-wrap: anywhere;
+}
+.harness-status {
+  padding: 10px 14px;
+  border-left: 3px solid #9472da;
+}
+@media (max-width: 820px) {
+  .harness-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

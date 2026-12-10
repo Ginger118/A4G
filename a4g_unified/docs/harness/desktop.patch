@@ -1,69 +1,146 @@
+diff --git a/.agents/skills/line-loading/SKILL.md b/.agents/skills/line-loading/SKILL.md
+new file mode 100644
+index 0000000..df3fcb3
+--- /dev/null
++++ b/.agents/skills/line-loading/SKILL.md
+@@ -0,0 +1,6 @@
++---
++name: line-loading
++description: 检查线路 CSV 的有功越限、统计线路负载率并生成线路巡检报告。Use for line loading reports.
++---
++先检查所选线路数据的列和行，再按指定线路计算有功负载率。检索本轮资料空间中的依据，生成报告并回读已验证的报告标识。缺少线路数据时询问用户。仅解释上传样本。
++
+diff --git a/.agents/skills/material-review/SKILL.md b/.agents/skills/material-review/SKILL.md
+new file mode 100644
+index 0000000..b75f01b
+--- /dev/null
++++ b/.agents/skills/material-review/SKILL.md
+@@ -0,0 +1,6 @@
++---
++name: material-review
++description: 检索资料空间的原文，核对文档依据并给出带文件名的摘录。Use for source excerpts and document review.
++---
++在本轮可用文件中检索用户提及的术语；按实际命中给出文件名、片段号和原文。缺少依据时明确说明。
++
+diff --git a/.agents/skills/power-units/SKILL.md b/.agents/skills/power-units/SKILL.md
+new file mode 100644
+index 0000000..8a4dbf3
+--- /dev/null
++++ b/.agents/skills/power-units/SKILL.md
+@@ -0,0 +1,6 @@
++---
++name: power-units
++description: 电力单位换算，将功率数值在 kW、MW、GW 之间转换。Convert power units.
++---
++发现 power-units MCP 服务的工具，调用 convert_power，将输入值、原单位和目标单位按用户请求传入。依据服务的真实返回值回答。
++
+diff --git a/config/harness-mcp.json b/config/harness-mcp.json
+new file mode 100644
+index 0000000..6c072ea
+--- /dev/null
++++ b/config/harness-mcp.json
+@@ -0,0 +1,7 @@
++{
++  "power-units": {
++    "command": ["{python}", "mcp_servers/power_units.py"],
++    "users": ["*"],
++    "tools": ["convert_power"]
++  }
++}
+diff --git a/mcp_servers/power_units.py b/mcp_servers/power_units.py
+new file mode 100644
+index 0000000..a92bb5b
+--- /dev/null
++++ b/mcp_servers/power_units.py
+@@ -0,0 +1,74 @@
++"""Local MCP stdio reference server. Convert explicit power units on synthetic or user inputs."""
++
++import json
++import math
++import sys
++
++FACTORS = {"kW": 1, "MW": 1000, "GW": 1000000}
++SCHEMA = {
++    "type": "object",
++    "required": ["value", "source", "target"],
++    "additionalProperties": False,
++    "properties": {
++        "value": {"type": "number"},
++        **{k: {"type": "string", "enum": list(FACTORS)} for k in ("source", "target")},
++    },
++}
++TOOL = {
++    "name": "convert_power",
++    "description": "在 kW、MW 与 GW 之间转换功率数值。",
++    "inputSchema": SCHEMA,
++}
++
++
++def reply(request):
++    method = request.get("method")
++    if method == "initialize":
++        return {
++            "protocolVersion": "2025-06-18",
++            "capabilities": {"tools": {}},
++            "serverInfo": {"name": "power-units", "version": "1.0"},
++        }
++    if method == "ping":
++        return {}
++    if method == "tools/list":
++        return {"tools": [TOOL]}
++    if method == "tools/call":
++        params = request["params"]
++        if params.get("name") != "convert_power":
++            raise KeyError("unknown tool")
++        try:
++            args = params["arguments"]
++            value = args["value"]
++            if not isinstance(value, (int, float)) or isinstance(value, bool):
++                raise ValueError()
++            result = value * FACTORS[args["source"]] / FACTORS[args["target"]]
++            if not math.isfinite(result):
++                raise ValueError()
++            return {
++                "content": [{"type": "text", "text": f"{result:g} {args['target']}"}]
++            }
++        except (KeyError, ValueError, TypeError, OverflowError):
++            return {
++                "isError": True,
++                "content": [
++                    {"type": "text", "text": "请提供有限功率数值以及有效单位。"}
++                ],
++            }
++    raise KeyError("unknown method")
++
++
++if __name__ == "__main__":
++    for raw in sys.stdin:
++        try:
++            msg = json.loads(raw)
++        except ValueError:
++            continue
++        if "id" not in msg:
++            continue
++        response = {"jsonrpc": "2.0", "id": msg["id"]}
++        try:
++            response["result"] = reply(msg)
++        except KeyError:
++            response["error"] = {"code": -32601, "message": "Method or tool not found"}
++        print(json.dumps(response, ensure_ascii=False), flush=True)
 diff --git a/requirements.txt b/requirements.txt
+index 23eaed6..732aa82 100644
 --- a/requirements.txt
 +++ b/requirements.txt
-@@ -17,3 +17,4 @@
+@@ -17,3 +17,4 @@ langgraph==1.2.8
  langgraph-checkpoint-sqlite==3.1.3
  aiosqlite==0.22.1
  PyMuPDF==1.26.7
 +PyYAML>=6.0,<7
-diff --git a/uv.lock b/uv.lock
---- a/uv.lock
-+++ b/uv.lock
-@@ -29,6 +29,7 @@
-     { name = "pymupdf" },
-     { name = "pytest" },
-     { name = "python-dotenv" },
-+    { name = "pyyaml" },
-     { name = "uvicorn" },
- ]
- 
-@@ -59,6 +60,7 @@
-     { name = "pymupdf", specifier = "==1.26.7" },
-     { name = "pytest", specifier = "==9.1.1" },
-     { name = "python-dotenv", specifier = "==1.2.2" },
-+    { name = "pyyaml", specifier = ">=6.0,<7" },
-     { name = "uvicorn", specifier = "==0.51.0" },
- ]
- provides-extras = ["enterprise"]
-diff --git a/src/backend/app/main.py b/src/backend/app/main.py
---- a/src/backend/app/main.py
-+++ b/src/backend/app/main.py
-@@ -26,6 +26,11 @@
- from .bos.routes import build_router as build_bos_router
- from . import local_demo, optimization, reference, unified, sessions, scoped_memory
- 
-+from .harness import service as harness_service
-+from .harness.routes import build_router as harness_router
-+from .harness.tools import registry as build_harness_registry
-+
-+harness_registry=build_harness_registry()
- registry=build_power_registry()
- running: dict[str,asyncio.Task]={}
- 
-@@ -38,7 +43,11 @@
-     optimization.init()
-     local_demo.init()
-     sessions.init()
-+    harness_service.init()
-+    clock=asyncio.create_task(harness_service.scheduler(harness_registry,running))
-     yield
-+    clock.cancel()
-+    await asyncio.gather(clock,return_exceptions=True)
-     pending=list(running.values())
-     for task in pending: task.cancel()
-     if pending: await asyncio.gather(*pending,return_exceptions=True)
-@@ -486,6 +495,7 @@
- from .evaluation import build_evaluation_router
- app.include_router(build_evaluation_router(actor))
- app.include_router(build_bos_router(actor))
-+app.include_router(harness_router(actor,harness_registry,running))
- app.include_router(sessions.build_router(actor))
- app.include_router(scoped_memory.build_router(actor))
- app.include_router(unified.build_router(actor))
 diff --git a/src/backend/app/agent/executor.py b/src/backend/app/agent/executor.py
+index 1af2b17..9bcb155 100644
 --- a/src/backend/app/agent/executor.py
 +++ b/src/backend/app/agent/executor.py
-@@ -19,6 +19,11 @@
+@@ -19,6 +19,11 @@ class Executor:
              if not actor or (tool.permission != 'user' and actor['role'] != 'admin'):
                  raise ValueError('当前用户无权调用此工具')
              args = tool.input_model.model_validate(call.arguments)
@@ -76,9 +153,10 @@ diff --git a/src/backend/app/agent/executor.py b/src/backend/app/agent/executor.
              import jsonschema
              jsonschema.validate(output, tool.output_schema)
 diff --git a/src/backend/app/agent/runtime.py b/src/backend/app/agent/runtime.py
+index e685007..f825e57 100644
 --- a/src/backend/app/agent/runtime.py
 +++ b/src/backend/app/agent/runtime.py
-@@ -14,15 +14,23 @@
+@@ -14,15 +14,23 @@ PLANNERS = {'live': LLMToolCallingPlanner, 'demo': DemoPlanner}
  async def run_task(task_id, registry):
      task=store.one('SELECT * FROM tasks WHERE id=?',(task_id,))
      context=PlanningContext(task_id,task['owner'],task['prompt'],task['mode'],json.loads(task['state']),[],registry.available_specs())
@@ -105,7 +183,7 @@ diff --git a/src/backend/app/agent/runtime.py b/src/backend/app/agent/runtime.py
          'retrieval':{'embedding':settings.embedding_model if settings.embedding_backend=='ollama' else 'hashed-char-2048-v1','splitter':'RecursiveCharacterTextSplitter','vector_store':settings.vector_backend,'chunk_size':420,'overlap':60},
          'tools':[{'id':t.tool_id,'version':t.version,'input_schema':t.input_model.model_json_schema(),
                    'output_schema':t.output_schema,'permission':t.permission,'timeout':t.timeout} for t in context.tools]})
-@@ -43,6 +51,9 @@
+@@ -43,6 +51,9 @@ async def run_task(task_id, registry):
                          raise ValueError('最终产物核验未通过')
                      store.update_task(task_id,status='succeeded',state=context.state,result=decision.message)
                      store.event(task_id,'task_completed','任务完成 · 产物已验证',{'report_id':report['id'],'verification':report['metadata']['verified']})
@@ -115,7 +193,7 @@ diff --git a/src/backend/app/agent/runtime.py b/src/backend/app/agent/runtime.py
                  else:
                      store.update_task(task_id,status='waiting_input',state=context.state,result=decision.message)
                      store.event(task_id,'waiting_input','需要补充信息',{'message':decision.message})
-@@ -54,12 +65,18 @@
+@@ -54,12 +65,18 @@ async def run_task(task_id, registry):
                  if store.one('SELECT status FROM tasks WHERE id=?',(task_id,))['status']=='cancelled': return
                  result=await executor.execute(call,context)
                  used+=1
@@ -134,454 +212,21 @@ diff --git a/src/backend/app/agent/runtime.py b/src/backend/app/agent/runtime.py
          raise ValueError('已达到最大规划轮数，任务已停止')
      except asyncio.CancelledError:
          store.update_task(task_id,status='interrupted',error='服务停止，任务被中断',state=context.state)
-diff --git a/src/backend/app/tools/business.py b/src/backend/app/tools/business.py
---- a/src/backend/app/tools/business.py
-+++ b/src/backend/app/tools/business.py
-@@ -142,7 +142,7 @@
-     return {'statistics_id':out['id'], **result}
- 
- async def search_knowledge(args, context):
--    hits = rag.search(context.owner,args.query,args.top_k)
-+    hits = rag.search(context.owner,args.query,args.top_k,document_ids=context.state.get('file_ids'))
-     out = store.asset(context.owner,'规范检索证据','evidence',store.dumps(hits),{'query':args.query})
-     context.state['evidence_id'] = out['id']
-     context.state['citations'] = hits
-diff --git a/src/frontend/src/components/ChatWorkspace.tsx b/src/frontend/src/components/ChatWorkspace.tsx
---- a/src/frontend/src/components/ChatWorkspace.tsx
-+++ b/src/frontend/src/components/ChatWorkspace.tsx
-@@ -120,6 +120,7 @@
-   const q=question.trim();
-   if(!q||busyRef.current||files.uploading||loading)return;
-   if(files.pending.length){setError('请重试或移除上传失败的文件。');return;}
-+  const consultSkills=!manualMode.current || /\$[a-z0-9]/.test(q);
-   const route=manualMode.current?workMode:inferMode(q,docs.length>0,tables.length>0,priorMode.current);
- 
-   if(route==='upstream'&&docs.length>8){setError('资料问答每轮最多选择 8 份知识文档。');return;}
-@@ -127,7 +128,7 @@
-   const sid=session||crypto.randomUUID();
-   setSession(sid);p.onSessionChange(sid);
-   manualMode.current=false;priorMode.current=route;setWorkMode(route);
--  if(route==='unified'&&p.onBosGoal(q,sid)){priorMode.current='unified';returningFromWork.current=true;workOffscreen.current=false;return;}
-+
-   busyRef.current=true;setBusy(true);p.onBusy(true);setError('');setQuestion('');stick.current=true;setAtBottom(true);
-   const id=crypto.randomUUID(),controller=new AbortController();abort.current=controller;liveTask.current='';
-   setTurns(v=>[...v,{id:id+'u',role:'user',kind:modeKind[route],content:q,files:files.selected},{id,role:'assistant',kind:modeKind[route],content:'',status:'streaming',sources:[],steps:[]}]);setInspected(id);
-@@ -142,7 +143,17 @@
-    if(event==='done')update(id,t=>({...t,status:'complete',taskId:data.task_id||liveTask.current||undefined}));
-   };
-   try{
--   if(route==='unified'){
-+   const matched=consultSkills?await api('/harness/resolve',{prompt:q,mode:p.mode,file_ids:files.selected.map(f=>f.id)},controller.signal):null;
-+   if(matched?.skill || matched?.file_action){
-+    setWorkMode('unified');priorMode.current='unified';
-+    setTurns(v=>v.map(t=>t.id===id||t.id===id+'u'?{...t,kind:'work'}:t));
-+    const job=await api('/harness/runs',{prompt:q,mode:p.mode,session_id:sid,skill_hint:matched.skill||null,file_ids:files.selected.map(f=>f.id),web_enabled:webEnabled},controller.signal);
-+    liveTask.current=job.id;
-+    await readEventStream('/tasks/'+job.id+'/events',undefined,controller.signal,receive);
-+   }else if(route==='unified'&&p.onBosGoal(q,sid)){
-+    setTurns(v=>v.filter(t=>t.id!==id&&t.id!==id+'u'));
-+    setQuestion(q);priorMode.current='unified';returningFromWork.current=true;workOffscreen.current=false;
-+   }else if(route==='unified'){
-     returningFromWork.current=true;workOffscreen.current=false;
-     const resolved=await api('/intake/resolve',{text:q,scope:{scene,snapshot},document_selected:false,session_id:sid},controller.signal);
-     if(resolved.contract){
-diff --git a/src/frontend/src/main.tsx b/src/frontend/src/main.tsx
---- a/src/frontend/src/main.tsx
-+++ b/src/frontend/src/main.tsx
-@@ -6,6 +6,7 @@
- import React, {useEffect, useRef, useState} from 'react';
- import {createRoot} from 'react-dom/client';
- import './style.css';
-+import HarnessPanel from './components/HarnessPanel';
- import ChatWorkspace, {type ComposerMode} from './components/ChatWorkspace';
- import {parseKesGoal, type ConfirmedKesGoal, type KesProposal} from './components/kes-goal';
- import KesConfirmation from './components/KesConfirmation';
-@@ -34,7 +35,7 @@
- type TraceEvent = {seq:number;type:string;title:string;payload:Record<string,any>;created:string};
- type Task = {id:string;session_id:string;prompt:string;mode:string;status:string;created:string;updated:string;result:string;error:string;state:Record<string,any>;events?:TraceEvent[]};
- type Settings = {model_preferences?:boolean;live_available:boolean;model:string;vision_model:string;provider_host:string;embedding:string;retrieval:string;version:string;framework:string;framework_version:string;splitter:string;vector_store:string;object_store:string;chunk_size:number;chunk_overlap:number;max_steps:number;tool_timeout:number;tools:any[]};
--type Page = 'workspace'|'knowledge'|'files'|'history'|'settings'|'bos'|'unified';
-+type Page = 'workspace'|'knowledge'|'files'|'history'|'settings'|'bos'|'unified'|'harness';
- type IconName = 'home'|'more'|'grid'|'book'|'file'|'history'|'settings'|'plus'|'arrow'|'chevron'|'spark'|'upload'|'check'|'close'|'image'|'download'|'logout'|'play'|'clock'|'search'|'shield'|'menu'|'report'|'link'|'stop';
- 
- const paths:Record<IconName,string> = {
-@@ -174,7 +175,7 @@
-  },[]);
- 
-  function updateUser(next:User|null){
--  if(next){sessionStorage.removeItem("a4g-guide-"+next.id);history.replaceState(null,'',location.pathname);setShowLogin(false);setProductPreview(false)}else setShowLogin(false);
-+  if(next){sessionStorage.removeItem("a4g-guide-"+next.id);if(new URLSearchParams(location.search).get('view')!=='harness')history.replaceState(null,'',location.pathname);setShowLogin(false);setProductPreview(false)}else setShowLogin(false);
-   setUser(next);
-   try {localStorage.setItem(authChangeKey,crypto.randomUUID());}catch{/* The active tab can still switch. */}
-  }
-@@ -228,7 +229,7 @@
-  const [isNarrow,setIsNarrow]=useState(window.innerWidth<=760);
-  useEffect(()=>{const resize=()=>setIsNarrow(window.innerWidth<=760);window.addEventListener('resize',resize);return()=>window.removeEventListener('resize',resize);},[]);
-  const [sidebarCollapsed,setSidebarCollapsed]=useState(false),[workspaceEpoch,setWorkspaceEpoch]=useState(0),[workspaceSelection,setWorkspaceSelection]=useState<any>(null),[workspaceSeed,setWorkspaceSeed]=useState('');
-- const [page,setPage]=useState<Page>(new URLSearchParams(window.location.search).get('view')==='knowledge'?'knowledge':new URLSearchParams(window.location.search).get('view')==='bos'?'bos':new URLSearchParams(window.location.search).get('view')==='unified'?'unified':'workspace'),[settings,setSettings]=useState<Settings|null>(null);
-+ const [page,setPage]=useState<Page>(new URLSearchParams(window.location.search).get('view')==='harness'?'harness':new URLSearchParams(window.location.search).get('view')==='knowledge'?'knowledge':new URLSearchParams(window.location.search).get('view')==='bos'?'bos':new URLSearchParams(window.location.search).get('view')==='unified'?'unified':'workspace'),[settings,setSettings]=useState<Settings|null>(null);
-  const pageSurface=useRef<HTMLElement>(null);
-  React.useLayoutEffect(()=>{
-   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-@@ -430,9 +431,9 @@
-  function askKnowledge(q:string){if(!q.trim())return;setComposerMode('upstream');setWorkspaceSelection(null);setWorkspaceSeed(q);setWorkspaceEpoch(v=>v+1);setTask(null);setPage('workspace');}
-  async function imageSelected(file:File|undefined){if(!file)return;if(file.size>4_000_000){fail(new Error('图片请控制在 4MB 内'));return;}const reader=new FileReader();reader.onload=()=>{setVisionImage(reader.result as string);setVisionResult(null);};reader.readAsDataURL(file);}
-  async function analyzeImage(){setVisionBusy(true);try{setVisionResult(await api('/vision',{image_base64:visionImage.split(',')[1],prompt:'请用中文提取图片中的电力资料或图表中的可见信息。区分可见事实与推测，给出需要人工核对的事项。'}));}catch(e){fail(e);}finally{setVisionBusy(false);}}
-- const moreItems:[Page,IconName,string][]=[['files','file','文件与报告'],['settings','settings','模型与工具']];
-+ const moreItems:[Page,IconName,string][]=[['harness','settings','智能体工作台'],['files','file','文件与报告'],['settings','settings','模型与工具']];
-  const activeRail=moreOpen?'more':page==='workspace'||page==='history'?'home':moreItems.some(([key])=>key===page)?'more':page;
-- const titles:Record<Page,string>={workspace:'工作台',knowledge:'电力知识库',bos:'BOS 数据库',unified:'统合编排',files:'文件与报告',history:'执行记录',settings:'模型与工具'};
-+ const titles:Record<Page,string>={harness:'智能体工作台',workspace:'工作台',knowledge:'电力知识库',bos:'BOS 数据库',unified:'统合编排',files:'文件与报告',history:'执行记录',settings:'模型与工具'};
-  const usage=task?.events?.filter(e=>e.type==='planner_decision'||e.type==='model_completed').reduce((n,e)=>n+(e.payload.usage?.total_tokens||0),0)||0;
-  const allUsage=task?.events?.filter(e=>e.type==='tool_completed').reduce((n,e)=>{const u=e.payload.output?.usage;if(Array.isArray(u))return n+u.reduce((a:number,v:any)=>a+(v.total_tokens||0),0);return n+(u?.total_tokens||0);},usage)||usage;
-  const taskDuration=task?Math.max(0,(new Date(task.updated).getTime()-new Date(task.created).getTime())/1000):0;
-@@ -470,6 +471,7 @@
-   <div className="knowledge-name"><strong>{a.name}</strong><small>{a.metadata.chunk_count??0} 个知识片段 · {dateText(a.created)}</small></div>
-   <div className="knowledge-actions"><button className="secondary" onClick={()=>api<Asset>('/assets/'+a.id).then(setPreview).catch(fail)}>预览</button><a className="secondary" href={'/api/assets/'+encodeURIComponent(a.id)+'/download'} download={a.name}>下载</a><button className="secondary" onClick={()=>removeDocument(a)}>删除</button></div>
-  </article>)}</div><div className="document-foot"><Icon name="shield" size={14}/>仅检索当前账号拥有的知识文档</div></section><dialog ref={searchDialog} className="knowledge-tools"><div className="modal-heading"><h2>检索工具</h2><button className="secondary" onClick={()=>searchDialog.current?.close()}>关闭</button></div><label className="sr-only" htmlFor="knowledge-question">知识问题</label><textarea id="knowledge-question" maxLength={findMode==='web'?400:undefined} placeholder="例如：线路功率为负值时，应该如何计算比值？" value={question} onChange={e=>setQuestion(e.target.value)}/>{findMode==='web'&&<p className="section-guide">仅将此问题发送给网页搜索服务，最多 400 字。</p>}{guided&&findMode!=='web'&&<p className="section-guide">{findMode==='literal'?'输入字段键，再选文档范围；展开结果可定位对应的原文片段。':'输入自然语言问题并点「检索原文」。查找特定字段时可切换到「逐字查找」。'}</p>}<div className="search-control-row"><label>检索方式 <select value={findMode} disabled={asking} onChange={e=>{setFindMode(e.target.value as 'similar'|'literal'|'web');setAnswer(null);}}><option value="similar">相关片段</option><option value="literal">逐字查找</option><option value="web">联网检索</option></select></label>{findMode==='literal'&&<label>文档范围 <select value={sourceId} onChange={e=>{setSourceId(e.target.value);setAnswer(null);}}><option value="">全部文档</option>{knowledge.map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select></label>}</div><div className="qa-submit"><button className="secondary" disabled={asking||question.trim().length<(findMode==='literal'?1:2)||(findMode==='web'&&question.trim().length>400)} onClick={searchPassages}>{findMode==='web'?'联网搜索此问题':'检索原文'}</button></div>{answer&&<div className="qa-answer"><Markdown text={answer.answer}/><div className="citations"><span className="small-label">本次检索来源 · {answer.citations.length} 个片段</span>{answer.citations.map((h:any,i:number)=><details key={i}><summary><span className="citation-number">{i+1}</span>{h.document}<small>{h.url?'网页':'片段 '+h.chunk_id}{h.page?` · 第 ${h.page} 页`:""}</small></summary><p><EvidenceText text={h.text} terms={h.highlights??(findMode==='literal'?[question.trim()]:[])}/></p>{h.url&&<a href={h.url} target="_blank" rel="noreferrer">打开网页 ↗</a>}{h.document_id&&<button className="secondary" onClick={()=>{searchDialog.current?.close();void openCitation(h)}}>定位原文</button>}</details>)}</div></div>}</dialog></div><div className="info-line"><Icon name="link" size={15}/>{settings?.retrieval} · 不足以证明答案正确时，应以原始文档为准。</div><details className="evaluation-fold" open={showEvaluation} onToggle={e=>setShowEvaluation(e.currentTarget.open)}><summary>检索评估与回答复核</summary>{showEvaluation&&<RetrievalDemo key={user.id} request={api} onImported={refresh} knowledgeKey={knowledge.map(a=>a.id+':'+a.metadata.sha256).join('|')} onQuestion={askKnowledge}/>}{showEvaluation&&<AnswerReviews request={api} retry={q=>{setComposerMode('upstream');setWorkspaceSelection(null);setWorkspaceSeed(q);setWorkspaceEpoch(v=>v+1);setPage('workspace')}}/>}</details></>}
-+   {page==='harness'&&<HarnessPanel mode={mode} assets={assets} refresh={refresh}/>}
-    {page==='bos'&&<BosWorkspace theme={theme} guided={guided}/>}
-    {page==='unified'&&<UnifiedWorkspace onGuideEvent={guideEvent} guideRunId={tour.id} guideHistoryRequest={['history','record','done'].includes(tour.phase)?guideHistory:0} confirmedKes={confirmedKes} onKesConsumed={consumeKes} guided={guided} csvTask={task} context={planContext} seed={unifiedSeed} selectedRunId={unifiedRunId.startsWith('demo_')?'':unifiedRunId} selectedDemoId={unifiedRunId.startsWith('demo_')?unifiedRunId:undefined} selectionEpoch={unifiedSelectEpoch} theme={theme} mode={mode} onChanged={()=>refresh().catch(fail)} />}
-    {page==='files'&&<><div className="page-heading"><div><div className="eyebrow">FILES & ARTIFACTS</div><h1>文件与报告</h1><p>上传业务数据，查看知识文档与任务生成的报告。</p></div><button className="primary" disabled={busy} onClick={()=>filesInput.current?.click()}><Icon name="upload" size={16}/>上传文件</button></div>{uploadFeedback('files')}<section className="card files-card"><div className="files-toolbar"><span className="section-title">全部文件 <span className="count">{assets.length}</span></span><div className="search-input"><Icon name="search" size={15}/><input placeholder="搜索文件名称" value={fileSearch} onChange={e=>setFileSearch(e.target.value)}/></div></div>{!assets.length?<div className="empty-state"><span className="large-icon"><Icon name="file" size={28}/></span><h3>工作空间还没有文件</h3><p>上传线路运行 CSV，或载入示例材料开始体验。</p><button className="secondary" onClick={seed} disabled={busy}>载入示例材料<Icon name="arrow" size={14}/></button></div>:<div className="table-scroll"><table className="file-table"><thead><tr><th>文件名称</th><th>类型</th><th>内容</th><th>创建时间</th><th>操作</th></tr></thead><tbody>{assets.filter(a=>a.name.toLowerCase().includes(fileSearch.toLowerCase())).map(a=><tr key={a.id}><td><button className="file-name" onClick={()=>api<Asset>('/assets/'+a.id).then(setPreview).catch(fail)}><span className={'file-icon '+(a.kind==='knowledge'?'green':a.kind==='report'?'purple':'blue')}><Icon name={a.kind==='knowledge'?'book':a.kind==='report'?'report':'file'} size={17}/></span><strong>{a.name}</strong></button></td><td><span className={'file-type '+a.kind}>{a.kind==='dataset'?'业务数据':a.kind==='knowledge'?'知识文档':a.kind==='attachment'?'原件附件':'分析报告'}</span></td><td>{a.metadata.row_count?`${a.metadata.row_count} 条记录`:a.metadata.chunk_count?`${a.metadata.chunk_count} 个片段`:a.kind==='attachment'?a.metadata.size_bytes+' B · 已归档':'Markdown'}</td><td className="muted">{dateText(a.created)}</td><td><button className="icon-button" aria-label={'下载 '+a.name} onClick={()=>download('/assets/'+a.id+'/download')}><Icon name="download" size={16}/></button></td></tr>)}</tbody></table></div>}</section><ConversationArtifacts tasks={tasks}/><div className="schema-guide"><Icon name="file" size={18}/><div><strong>线路数据格式</strong><p>CSV 包含 line_id、active_power_mw、limit_mw 三列。计算功率绝对值与限值的比值，单次最多 500 条；不涉及实际调度。</p></div></div></>}
-diff --git a/src/frontend/src/components/HarnessPanel.tsx b/src/frontend/src/components/HarnessPanel.tsx
-new file mode 100644
---- /dev/null
-+++ b/src/frontend/src/components/HarnessPanel.tsx
-@@ -0,0 +1,56 @@
-+import {useEffect,useRef,useState} from 'react';
-+import {uploadWorkspaceFile,type WorkspaceFile} from './workspace-files';
-+import './harness.css';
-+
-+type Skill={name:string;description:string;source:string};
-+type Space={id:string;name:string;file_ids:string[]};
-+type Tool={id:string;name:string;description:string};
-+type Schedule={id:string;minutes:number;enabled:number;next_due:number;input:{prompt:string;mode:string};last_task?:string;last_status?:string;last_error?:string;task_error?:string};
-+type Task={id:string;status:string;result:string;error:string;state:{report_id?:string;generated_files?:Record<string,string>;skill?:string;skill_reason?:string};events:{seq:number;type:string;title:string;payload:Record<string,unknown>}[]};
-+type Props={mode:'live'|'demo';assets:WorkspaceFile[];refresh:()=>Promise<unknown>};
-+
-+async function request<T>(path:string,method='GET',data?:unknown):Promise<T>{
-+ const response=await fetch('/api'+path,{method,headers:data===undefined?{}:{'Content-Type':'application/json'},body:data===undefined?undefined:JSON.stringify(data)});
-+ if(!response.ok){const err=await response.json();throw new Error(typeof err.detail==='string'?err.detail:'输入未通过校验');}return response.json();
-+}
-+const statusNames:Record<string,string>={succeeded:'完成',waiting_input:'待补充',running:'运行中',pending:'排队中',failed:'失败',cancelled:'已取消',interrupted:'已中断'};
-+export default function HarnessPanel({mode,assets,refresh}:Props){
-+ const [catalog,setCatalog]=useState<{skills:Skill[];spaces:Space[];tools:Tool[]}>({skills:[],spaces:[],tools:[]});
-+ const [schedules,setSchedules]=useState<Schedule[]>([]),[prompt,setPrompt]=useState(''),[space,setSpace]=useState(''),[minutes,setMinutes]=useState(60),[web,setWeb]=useState(false);
-+ const [spaceName,setSpaceName]=useState(''),[ids,setIds]=useState<string[]>([]),[editing,setEditing]=useState('');
-+ const [taskId,setTaskId]=useState(''),[task,setTask]=useState<Task|null>(null),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
-+ const [detail,setDetail]=useState('');const importRef=useRef<HTMLInputElement>(null),fileRef=useRef<HTMLInputElement>(null);
-+ async function reload(){const [c,s]=await Promise.all([request<typeof catalog>('/harness/catalog'),request<Schedule[]>('/harness/schedules')]);setCatalog(c);setSchedules(s);}
-+ useEffect(()=>{reload().catch(e=>setMessage(e.message));const timer=setInterval(()=>request<Schedule[]>('/harness/schedules').then(setSchedules).catch(()=>{}),6000);return()=>clearInterval(timer)},[]);
-+ useEffect(()=>{if(!taskId)return;let alive=true;let timer:ReturnType<typeof setTimeout>;
-+  async function poll(){try{const t=await request<Task>('/tasks/'+taskId);if(!alive)return;setTask(t);if(['pending','running'].includes(t.status))timer=setTimeout(poll,500);else await refresh();}
-+   catch(e){if(alive)setMessage((e as Error).message)}}
-+  void poll();return()=>{alive=false;clearTimeout(timer)}},[taskId]);
-+ async function act(fn:()=>Promise<void>){setBusy(true);setMessage('');try{await fn()}catch(e){setMessage((e as Error).message)}finally{setBusy(false)}}
-+ function edit(s?:Space){setEditing(s?.id||'');setSpaceName(s?.name||'');setIds(s?.file_ids||[])}
-+ async function submit(repeat:boolean){const input={prompt:prompt.trim(),mode,space_id:space||null,web_enabled:web};
-+  if(repeat){await request('/harness/schedules','POST',{...input,minutes});await reload();setMessage('定时任务已保存')}
-+  else{const job=await request<{id:string}>('/harness/runs','POST',input);setTask(null);setTaskId(job.id)}}
-+ const pending=task&&['pending','running'].includes(task.status);
-+ return <section className="harness"><header className="page-heading"><div><h1>智能体工作台</h1><p>选择资料，运行技能，查看每一步的工具结果。</p></div></header>
-+ <div className="harness-layout"><div>
-+ <section className="harness-card"><h2>运行任务</h2><label>任务指令<textarea rows={3} value={prompt} onChange={e=>setPrompt(e.target.value)} placeholder="例如：检索资料空间，摘录线路巡检依据"/></label>
-+ <label>资料空间<select value={space} onChange={e=>setSpace(e.target.value)}><option value="">本轮无文件</option>{catalog.spaces.map(s=><option key={s.id} value={s.id}>{s.name} · {s.file_ids.length} 份文件</option>)}</select></label>
-+ <div className="harness-actions"><button className="primary" disabled={busy||!!pending||!prompt.trim()} onClick={()=>act(()=>submit(false))}>运行任务</button><label><input type="checkbox" checked={web} onChange={e=>setWeb(e.target.checked)}/>允许网页检索</label><small>{mode==='live'?'在线模型':'本地规则'}</small></div>
-+ <details><summary>定时运行</summary><label>间隔（分钟）<input type="number" min={1} max={525600} value={minutes} onChange={e=>setMinutes(Number(e.target.value))}/></label><p>服务运行时按间隔执行。关机错过的周期会在下次启动时合并为一次。</p><button className="secondary" disabled={busy||!prompt.trim()||minutes<1} onClick={()=>act(()=>submit(true))}>保存定时任务</button></details></section>
-+ {message&&<p className="harness-status" role="status">{message}</p>}
-+ {task&&<section className="harness-card"><h2>运行结果 · {statusNames[task.status]||task.status}</h2>{task.state.skill&&<p>技能 <code>{task.state.skill}</code> · {task.state.skill_reason==='explicit'?'显式指定':task.state.skill_reason==='model'?'模型选择':'描述匹配'}</p>}<pre>{task.error||task.result}</pre>
-+ <div className="harness-actions">{task.state.report_id&&<a href={'/api/assets/'+task.state.report_id+'/download'}>下载报告</a>}{Object.entries(task.state.generated_files||{}).map(([id,name])=><a key={id} href={'/api/assets/'+id+'/download'}>{name}</a>)}<a href={'/api/tasks/'+task.id+'/trace'}>下载执行轨迹</a>{pending&&<button className="secondary" onClick={()=>act(async()=>{await request('/tasks/'+task.id+'/cancel','POST',{})})}>停止</button>}</div>
-+ {task.events.filter(e=>['tool_completed','tool_failed'].includes(e.type)).map(e=><details key={e.seq}><summary>{e.type==='tool_failed'?'失败':'完成'} · {e.title}</summary><pre>{JSON.stringify(e.payload.output??e.payload.error,null,2)}</pre></details>)}</section>}
-+ <section className="harness-card"><h2>定时任务</h2>{!schedules.length&&<p>暂无定时任务。</p>}{schedules.map(s=><article key={s.id}><strong>{s.input.prompt}</strong><p>{s.input.mode==='demo'?'本地规则':'在线模型'} · 每 {s.minutes} 分钟 · {s.enabled?'下次 '+new Date(s.next_due*1000).toLocaleString():'已暂停'}</p>{(s.last_error||s.task_error)&&<p>{s.last_error||s.task_error}</p>}<div className="harness-actions">{s.last_task&&<button className="secondary" onClick={()=>setTaskId(s.last_task!)}>最近运行 · {statusNames[s.last_status||'']}</button>}<button className="secondary" disabled={busy} onClick={()=>act(async()=>{await request('/harness/schedules/'+s.id,'PATCH',{enabled:!s.enabled});await reload()})}>{s.enabled?'暂停':'恢复'}</button><button className="secondary" disabled={busy} onClick={()=>act(async()=>{await request('/harness/schedules/'+s.id,'DELETE');await reload()})}>移除计划</button></div></article>)}</section></div>
-+ <div><section className="harness-card"><h2>Skills</h2>
-+ <input hidden type="file" accept=".md,.zip" ref={importRef} onChange={e=>{const f=e.target.files?.[0];e.target.value='';if(f)act(async()=>{const r=await fetch('/api/harness/skills?filename='+encodeURIComponent(f.name),{method:'POST',body:f});const d=await r.json();if(!r.ok)throw new Error(d.detail);await reload();setMessage('已导入 $'+d.name)})}}/>
-+ <button className="secondary" disabled={busy} onClick={()=>importRef.current?.click()}>导入 SKILL.md 或 ZIP</button>
-+ {catalog.skills.map(s=><article key={s.name}><code>${s.name}</code><small>{s.source==='project'?'项目技能':'我的技能'}</small><p>{s.description}</p><div className="harness-actions"><button className="secondary" onClick={()=>setPrompt('$'+s.name+' '+prompt.replace(/^\$[a-z0-9-]+\s*/,''))}>使用</button><button className="secondary" onClick={()=>act(async()=>{const d=await request<{instructions:string;resources:string[]}>('/harness/skills/'+s.name);setDetail(d.instructions+'\n'+d.resources.join('\n'))})}>查看说明</button>{s.source==='import'&&<a href={'/api/harness/skills/'+s.name+'/download'}>下载原包</a>}{s.source==='import'&&<button className="secondary" onClick={()=>act(async()=>{await request('/harness/skills/'+s.name,'DELETE');setDetail('');await reload()})}>移除</button>}</div></article>)}{detail&&<pre>{detail}</pre>}</section>
-+ <section className="harness-card"><h2>资料空间</h2>{catalog.spaces.map(s=><button className="secondary" key={s.id} onClick={()=>edit(s)}>{s.name} · 编辑</button>)}<label>空间名称<input value={spaceName} maxLength={80} onChange={e=>setSpaceName(e.target.value)} placeholder="例如：线路巡检"/></label>
-+ <div className="harness-files">{assets.map(a=><label key={a.id}><input type="checkbox" checked={ids.includes(a.id)} onChange={e=>setIds(old=>e.target.checked?[...old,a.id]:old.filter(i=>i!==a.id))}/>{a.name}</label>)}</div>
-+ <input type="file" multiple hidden ref={fileRef} onChange={e=>{const all=Array.from(e.target.files||[]);e.target.value='';act(async()=>{try{for(const f of all){const {asset}=await uploadWorkspaceFile(f);setIds(old=>[...new Set([...old,asset.id])]);}}finally{await refresh()}})}}/>
-+ <div className="harness-actions"><button className="secondary" disabled={busy} onClick={()=>fileRef.current?.click()}>添加文件</button><button className="primary" disabled={busy||!spaceName.trim()} onClick={()=>act(async()=>{const s=await request<Space>('/harness/spaces'+(editing?'/'+editing:''),editing?'PUT':'POST',{name:spaceName,file_ids:ids});await reload();setSpace(s.id);edit();setMessage('已保存资料空间')})}>{editing?'保存修改':'创建空间'}</button>{editing&&<button className="secondary" onClick={()=>edit()}>取消编辑</button>}</div></section>
-+ <details className="harness-card"><summary>可调用工具 · {catalog.tools.length}</summary>{catalog.tools.map(t=><article key={t.id}><strong>{t.name}</strong><code>{t.id}</code><p>{t.description}</p></article>)}</details></div></div></section>
-+}
-+
-diff --git a/src/frontend/src/components/harness.css b/src/frontend/src/components/harness.css
-new file mode 100644
---- /dev/null
-+++ b/src/frontend/src/components/harness.css
-@@ -0,0 +1,2 @@
-+.harness{width:min(1120px,100%);margin:0 auto;padding:clamp(12px,3vw,32px);box-sizing:border-box}.harness-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:18px;align-items:start}.harness-card{background:var(--panel,var(--surface,transparent));border:1px solid var(--border,#8c81aa55);border-radius:16px;padding:clamp(14px,2vw,24px);margin-bottom:16px}.harness-card h2{font-size:1.08rem;margin:0 0 16px}.harness-card p,.harness-card small{font-size:.86rem;line-height:1.55}.harness-card small{margin-left:.6em;opacity:.75}.harness-card label{display:block;margin:.7em 0}.harness-card label>textarea,.harness-card label>select,.harness-card label>input:not([type=checkbox]){box-sizing:border-box;width:100%;margin-top:6px;padding:9px;border-radius:8px;border:1px solid var(--border,#8c81aa66);font:inherit;color:inherit;background:var(--panel,var(--surface,transparent))}.harness-card article,.harness-card details{border-top:1px solid var(--border,#8c81aa44);padding:12px 0;margin-top:10px}.harness summary{cursor:pointer;font-weight:600}.harness-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.harness-card pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto;font:inherit;font-size:.88rem}.harness-card code{overflow-wrap:anywhere;margin-right:6px}.harness-files{max-height:170px;overflow:auto}.harness-files label{overflow-wrap:anywhere}.harness-status{padding:10px 14px;border-left:3px solid #9472da}@media(max-width:820px){.harness-layout{grid-template-columns:minmax(0,1fr)}}
-+
-diff --git a/config/harness-mcp.json b/config/harness-mcp.json
-new file mode 100644
---- /dev/null
-+++ b/config/harness-mcp.json
-@@ -0,0 +1,7 @@
-+{
-+  "power-units": {
-+    "command": ["{python}", "mcp_servers/power_units.py"],
-+    "users": ["*"],
-+    "tools": ["convert_power"]
-+  }
-+}
-diff --git a/mcp_servers/power_units.py b/mcp_servers/power_units.py
-new file mode 100644
---- /dev/null
-+++ b/mcp_servers/power_units.py
-@@ -0,0 +1,42 @@
-+"""Local MCP stdio reference server. Convert explicit power units on synthetic or user inputs."""
-+import json
-+import math
-+import sys
-+
-+FACTORS = {'kW': 1, 'MW': 1000, 'GW': 1000000}
-+SCHEMA = {'type':'object','required':['value','source','target'],'additionalProperties':False,
-+          'properties':{'value':{'type':'number'},**{k:{'type':'string','enum':list(FACTORS)} for k in ('source','target')}}}
-+TOOL = {'name':'convert_power','description':'在 kW、MW 与 GW 之间转换功率数值。','inputSchema':SCHEMA}
-+
-+
-+def reply(request):
-+    method = request.get('method')
-+    if method=='initialize':
-+        return {'protocolVersion':'2025-06-18','capabilities':{'tools':{}},'serverInfo':{'name':'power-units','version':'1.0'}}
-+    if method=='ping': return {}
-+    if method=='tools/list': return {'tools':[TOOL]}
-+    if method=='tools/call':
-+        params=request['params']
-+        if params.get('name')!='convert_power': raise KeyError('unknown tool')
-+        try:
-+            args=params['arguments']
-+            value=args['value']
-+            if not isinstance(value,(int,float)) or isinstance(value,bool): raise ValueError()
-+            result=value*FACTORS[args['source']]/FACTORS[args['target']]
-+            if not math.isfinite(result): raise ValueError()
-+            return {'content':[{'type':'text','text':f"{result:g} {args['target']}"}]}
-+        except (KeyError,ValueError,TypeError,OverflowError):
-+            return {'isError':True,'content':[{'type':'text','text':'请提供有限功率数值以及有效单位。'}]}
-+    raise KeyError('unknown method')
-+
-+
-+if __name__=='__main__':
-+    for raw in sys.stdin:
-+        try: msg=json.loads(raw)
-+        except ValueError: continue
-+        if 'id' not in msg: continue
-+        response={'jsonrpc':'2.0','id':msg['id']}
-+        try: response['result']=reply(msg)
-+        except KeyError: response['error']={'code':-32601,'message':'Method or tool not found'}
-+        print(json.dumps(response,ensure_ascii=False),flush=True)
-+
-diff --git a/verify_harness.py b/verify_harness.py
-new file mode 100644
---- /dev/null
-+++ b/verify_harness.py
-@@ -0,0 +1,195 @@
-+"""Exercise the real FastAPI application against a disposable SQLite workspace."""
-+import argparse
-+import io
-+import json
-+import os
-+from pathlib import Path
-+import sys
-+import tempfile
-+import time
-+import zipfile
-+from unittest.mock import patch
-+
-+from fastapi.testclient import TestClient
-+
-+ROOT = Path(__file__).resolve().parent
-+sys.path.insert(0,str(ROOT/'src/backend'))
-+
-+
-+def fixture_zip(entries):
-+    out = io.BytesIO()
-+    with zipfile.ZipFile(out,'w') as z:
-+        for name,text in entries.items(): z.writestr(name,text)
-+    return out.getvalue()
-+
-+
-+def verify():
-+    from app.main import app
-+    from app import storage as store, llm
-+    from app.config import settings
-+    from app.harness import service
-+    from app.main import harness_registry, running
-+    passed = []
-+    observed_tools = set()
-+    results = {}
-+    def check(label, condition):
-+        assert condition,label
-+        passed.append(label)
-+    def login(c, name):
-+        c.post('/api/auth/login',json={'username':name,'password':'Agent2026!'}).raise_for_status()
-+    def done(c, key):
-+        deadline = time.monotonic() + 20
-+        while time.monotonic()<deadline:
-+            res = c.get('/api/tasks/'+key);res.raise_for_status()
-+            job = res.json()
-+            if job['status'] not in ('running','pending'): return job
-+            time.sleep(.02)
-+        raise AssertionError('任务等待超时')
-+    def run(c,prompt,**args):
-+        r=c.post('/api/harness/runs',json={'prompt':prompt,**args});r.raise_for_status()
-+        task = done(c,r.json()['id'])
-+        observed_tools.update(event_tools(task))
-+        return task
-+    def event_tools(task):
-+        return [e['title'] for e in task['events'] if e['type']=='tool_completed']
-+    def upload(c,name,kind,content):
-+        response=c.post('/api/assets',json={'name':name,'kind':kind,'content':content});response.raise_for_status()
-+        return response.json()['id']
-+    with TestClient(app) as c:
-+        check('未登录访问返回 401',c.get('/api/harness/catalog').status_code==401)
-+        login(c,'demo')
-+        catalog=c.get('/api/harness/catalog').json()
-+        check('项目技能自动发现',{'line-loading','material-review'} <= {s['name'] for s in catalog['skills']})
-+        check('目录仅返回技能元数据', all('instructions' not in s for s in catalog['skills']))
-+        results['tools']=[t['id'] for t in catalog['tools']]
-+        check('构建版可视入口',c.get('/?view=harness').status_code==200 and
-+              any('智能体工作台' in p.read_text() for p in (ROOT/'src/frontend/dist/assets').glob('*.js')))
-+        skill='---\nname: audit-manual\ndescription: 核对紫砂窑温笔记和炉温记录\n---\n按模板核对原文。'
-+        package=fixture_zip({'audit/SKILL.md':skill,'audit/references/template.md':'温度从原文抄录。','audit/scripts/helper.py':'raise RuntimeError("archive only")','audit/assets/pixel.bin':b'\x00\xff'})
-+        def install(raw,filename):
-+            return c.post('/api/harness/skills',params={'filename':filename},content=raw)
-+        check('直接导入 SKILL.md',install(skill.encode(),'SKILL.md').status_code==201)
-+        check('含参考文件的 ZIP 更新同名技能',install(package,'audit.zip').json()['resources']==['references/template.md'])
-+        check('含脚本及二进制资产的原包逐字节可下载',c.get('/api/harness/skills/audit-manual/download').content==package)
-+        private_package=fixture_zip({'SKILL.md':skill.replace('audit-manual','explicit-only').replace('核对紫砂窑温笔记和炉温记录','测试象牙地图'),
-+                                     'agents/openai.yaml':'policy:\n  allow_implicit_invocation: false\n'})
-+        install(private_package,'private.zip').raise_for_status()
-+        check('显式专用技能遵循包内策略',c.post('/api/harness/resolve',json={'prompt':'测试象牙地图'}).json()['skill'] is None and
-+              c.post('/api/harness/resolve',json={'prompt':'$explicit-only'}).json()['skill']=='explicit-only')
-+        check('异常导入拒绝且旧版本保留',install(fixture_zip({'SKILL.md':skill,'../bad.txt':'bad'}),'bad.zip').status_code==422
-+              and c.get('/api/harness/skills/audit-manual').json()['resources']==['references/template.md'])
-+        check('描述命中与普通聊天区分',c.post('/api/harness/resolve',json={'prompt':'帮我核对紫砂窑温笔记'}).json()['skill']=='audit-manual'
-+              and c.post('/api/harness/resolve',json={'prompt':'你好'}).json()['skill'] is None)
-+        check('未知显式技能拒绝',c.post('/api/harness/resolve',json={'prompt':'$missing'}).status_code==422)
-+        check('自定义技能本地模式明确等待模型',run(c,'$audit-manual')['status']=='waiting_input')
-+        doc=upload(c,'巡检手册.md','knowledge','紫砂窑温以工单复核。青禾线路巡检依据为负载率超过百分之一百时复核。')
-+        other=upload(c,'另一空间.md','knowledge','青禾线路巡检依据为另一空间的独立标记。')
-+        dataset=upload(c,'线路样本.csv','dataset','line_id,active_power_mw,limit_mw\nA,-115,100\nB,60,100\n')
-+        space=c.post('/api/harness/spaces',json={'name':'巡检资料','file_ids':[doc,dataset]}).json()['id']
-+        check('可编辑资料空间',c.put('/api/harness/spaces/'+space,json={'name':'巡检资料 A','file_ids':[doc,dataset]}).status_code==200)
-+        result=run(c,'$line-loading 生成报告',space_id=space)
-+        check('线路技能完整执行',result['status']=='succeeded' and event_tools(result)==['load_skill','inspect_power_data','analyze_line_loading','search_knowledge','generate_power_report'])
-+        report=c.get('/api/assets/'+result['state']['report_id']).json()
-+        check('报告经数据核算且可下载',report['metadata']['verified'] and '115.00%' in report['content'] and
-+              result['state']['statistics']['over_limit_count']==1 and c.get('/api/assets/'+report['id']+'/download').status_code==200)
-+        check('知识结果限制在选定空间',all(h['document_id']==doc for h in result['state']['citations']) and bool(result['state']['citations']))
-+        results['report']={'calls':event_tools(result),'percent':[r['loading_percent'] for r in result['state']['statistics']['items']],
-+                           'over_limit_count':result['state']['statistics']['over_limit_count']}
-+        conversion=run(c,'$power-units 将 2.5 MW 换算为 kW')
-+        check('真实独立 MCP 子进程发现、调用和回传',conversion['result']=='2500 kW' and
-+              event_tools(conversion)==['load_skill','mcp_discover','mcp_call'])
-+        results['mcp']={'input':'2.5 MW','result':conversion['result'],'calls':event_tools(conversion)}
-+        check('事件流与导出轨迹', 'event: done' in c.get('/api/tasks/'+result['id']+'/events').text and
-+              'tool_completed' in c.get('/api/tasks/'+result['id']+'/trace').text)
-+        check('文件列表和空空间边界', '另一空间' not in run(c,'列出文件',space_id=space)['result'] and '为空' in run(c,'列出文件')['result'])
-+        check('首页普通附件识别',c.post('/api/harness/resolve',json={'prompt':'读取文件内容','file_ids':[doc]}).json()['file_action'])
-+        check('选中文件可读取原文', '紫砂窑温' in run(c,'读取文件原文',file_ids=[doc])['result'])
-+        q=run(c,'$material-review 摘录青禾线路巡检依据',file_ids=[doc])
-+        check('只读任务自主结束并引用来源',q['status']=='succeeded' and '巡检手册.md' in q['result'])
-+        actions=[('read_skill_resource',{'name':'audit-manual','path':'references/template.md'}),
-+                 ('read_file',{'file_id':other}),('read_file',{'file_id':doc}),
-+                 ('save_note',{'name':'核对笔记.md','text':'紫砂窑温以工单复核。'})]
-+        async def scripted(messages,tools=None,**kwargs):
-+            called=sum(m['role']=='tool' for m in messages)-1
-+            if called<len(actions):
-+                name,args=actions[called]
-+                return {'role':'assistant','content':'','tool_calls':[{'id':'test'+str(called),'type':'function','function':{'name':name,'arguments':json.dumps(args)}}]},{}
-+            assert any(m['role']=='tool' and '紫砂窑温' in m['content'] for m in messages)
-+            return {'role':'assistant','content':'巡检手册.md 记载紫砂窑温以工单复核。'},{}
-+        with patch.object(settings,'api_key','fixture-only'),patch.object(llm,'completion',scripted):
-+            q=run(c,'$audit-manual 核对手册',file_ids=[doc],mode='live')
-+        check('模型替身经执行器读技能引用并从范围错误恢复',q['status']=='succeeded' and
-+              event_tools(q)==['load_skill','read_skill_resource','read_file','save_note'] and
-+              any(e['type']=='tool_failed' and '资料范围' in e['payload']['error'] for e in q['events']))
-+        note_id=next(iter(q['state']['generated_files']))
-+        check('生成的 Markdown 文件可下载及再次读取',c.get('/api/assets/'+note_id+'/download').text=='紫砂窑温以工单复核。' and
-+              '紫砂窑温' in run(c,'读取文件内容',file_ids=[note_id])['result'])
-+        async def semantic(*args,**kwargs):return {'content':'{"name":"audit-manual"}'},{}
-+        with patch.object(llm,'completion',semantic):
-+            chosen=c.post('/api/harness/resolve',json={'prompt':'看看烧制记录','mode':'live'}).json()
-+        check('模型语义选技能（替身）',chosen=={'skill':'audit-manual','reason':'model','file_action':False})
-+        feedback=upload(c,'反馈.csv','dataset','id,date,product,feedback\nF1,2026-12-01,A,物流慢\n')
-+        feedback_task=run(c,'生成反馈报告',file_ids=[feedback])
-+        check('反馈 CSV 使用原分类统计与报告工具',feedback_task['status']=='succeeded' and feedback_task['state']['report_id'] and
-+              {'inspect_dataset','classify_feedback','aggregate_feedback','generate_report'}<=set(event_tools(feedback_task)))
-+        async def tool_sequence(messages,tools=None,**kwargs):
-+            sequence=[('bos_lookup',{'query':'P'}),('web_lookup',{'query':'公开术语'}),('ask_user',{'question':'需要哪一个单位？'})]
-+            idx=sum(m['role']=='tool' for m in messages)
-+            tool,arguments=sequence[idx]
-+            return {'role':'assistant','content':'','tool_calls':[{'id':str(idx),'type':'function',
-+                    'function':{'name':tool,'arguments':json.dumps(arguments)}}]},{}
-+        async def web_fixture(query):return {'provider':'fixture','results':[{'title':query,'url':'https://example.org/'}]}
-+        with patch.object(settings,'api_key','fixture-only'),patch.object(llm,'completion',tool_sequence),patch('app.tools.web_search.search_web',web_fixture):
-+            gated=run(c,'查指定的公共术语',mode='live')
-+            enabled=run(c,'查指定的公共术语',mode='live',web_enabled=True)
-+        check('BOS 字段读取与缺条件暂停',enabled['status']=='waiting_input' and enabled['result']=='需要哪一个单位？' and
-+              any(e['type']=='tool_completed' and e['title']=='bos_lookup' and e['payload']['output']['total']>0 for e in enabled['events']))
-+        check('联网开关约束实际执行器（网页提供方替身）','web_lookup' in event_tools(enabled) and 'web_lookup' not in event_tools(gated) and
-+              any(e['type']=='tool_failed' and e['title']=='web_lookup' for e in gated['events']))
-+        login(c,'reviewer')
-+        check('账号隔离覆盖技能、空间、运行与文件',c.get('/api/harness/skills/audit-manual').status_code==404 and
-+              c.get('/api/tasks/'+q['id']).status_code==404 and
-+              c.post('/api/harness/runs',json={'prompt':'列出文件','space_id':space}).status_code==422 and
-+              c.post('/api/harness/spaces',json={'name':'测试','file_ids':[doc]}).status_code==422)
-+        login(c,'demo')
-+        job_id=c.post('/api/harness/schedules',json={'prompt':'列出文件','space_id':space,'minutes':1}).json()['id']
-+        check('定时任务可暂停',c.patch('/api/harness/schedules/'+job_id,json={'enabled':False}).status_code==200)
-+        store.execute('UPDATE harness_schedules SET next_due=? WHERE id=?',(time.time()-365,job_id))
-+    with TestClient(app) as c:
-+        login(c,'demo')
-+        schedule=c.get('/api/harness/schedules').json()[0]
-+        check('服务重启后暂停状态及导入技能保留',not schedule['enabled'] and schedule['last_task'] is None and
-+              c.get('/api/harness/skills/audit-manual').status_code==200)
-+        c.patch('/api/harness/schedules/'+job_id,json={'enabled':True}).raise_for_status()
-+        store.execute('UPDATE harness_schedules SET next_due=? WHERE id=?',(time.time()-365,job_id))
-+        # Wait for the actual lifespan worker to claim the overdue slot.
-+        deadline=time.monotonic()+12
-+        while time.monotonic()<deadline:
-+            schedule=c.get('/api/harness/schedules').json()[0]
-+            if schedule['last_task']:break
-+            time.sleep(.15)
-+        task=done(c,schedule['last_task'])
-+        check('后台轮询真实触发，错过周期只补一次',task['status']=='succeeded' and schedule['next_due']>time.time() and
-+              task['state']['schedule_id']==job_id)
-+        c.portal.call(service.tick,harness_registry,running)
-+        check('重复轮询不重复执行',len(store.many("SELECT id FROM tasks WHERE json_extract(state,'$.schedule_id')=?",(job_id,)))==1)
-+        c.delete('/api/harness/schedules/'+job_id).raise_for_status()
-+        check('计划可移除且历史运行可查',not c.get('/api/harness/schedules').json() and c.get('/api/tasks/'+task['id']).status_code==200)
-+    check('注册的全部工具都有成功执行事件',observed_tools==set(results['tools']))
-+    results['observed_tools']=sorted(observed_tools)
-+    return {'checks':passed,'count':len(passed),'data':'合成数据；真实 FastAPI ASGI、SQLite 和工具；在线分支使用可控模型替身。',**results}
-+
-+
-+if __name__=='__main__':
-+    parser=argparse.ArgumentParser()
-+    parser.add_argument('--json',type=Path)
-+    args=parser.parse_args()
-+    with tempfile.TemporaryDirectory() as tmp:
-+        os.environ.update(AGENT_RUNTIME_DIR=tmp,AGENT_API_KEY='',AGENT_VECTOR_BACKEND='memory',AGENT_OBJECT_BACKEND='local',AGENT_EMBEDDING_BACKEND='character')
-+        result=verify()
-+    text=json.dumps(result,ensure_ascii=False,indent=2)
-+    if args.json:
-+        args.json.parent.mkdir(exist_ok=True,parents=True)
-+        args.json.write_text(text+'\n',encoding='utf-8')
-+    print(text)
-+
 diff --git a/src/backend/app/harness/__init__.py b/src/backend/app/harness/__init__.py
 new file mode 100644
+index 0000000..fa11cf6
 --- /dev/null
 +++ b/src/backend/app/harness/__init__.py
 @@ -0,0 +1 @@
 +"""A4G skill-aware task and scheduling services."""
 diff --git a/src/backend/app/harness/mcp.py b/src/backend/app/harness/mcp.py
 new file mode 100644
+index 0000000..d49334f
 --- /dev/null
 +++ b/src/backend/app/harness/mcp.py
-@@ -0,0 +1,114 @@
+@@ -0,0 +1,181 @@
 +"""Bounded MCP stdio client for project-configured tools (protocol 2025-06-18)."""
++
 +import asyncio
 +import json
 +import os
@@ -594,11 +239,11 @@ new file mode 100644
 +from ..agent.contracts import ToolArguments
 +from ..config import settings
 +
-+VERSION = '2025-06-18'
++VERSION = "2025-06-18"
 +
 +
 +class Discover(ToolArguments):
-+    server: str | None = Field(default=None,max_length=80)
++    server: str | None = Field(default=None, max_length=80)
 +
 +
 +class Invoke(ToolArguments):
@@ -608,98 +253,165 @@ new file mode 100644
 +
 +
 +def servers(owner):
-+    path = settings.root/'config'/'harness-mcp.json'
-+    if not path.is_file(): return {}
-+    user = store.one('SELECT username FROM users WHERE id=?',(owner,))
-+    if not user: return {}
++    path = settings.root / "config" / "harness-mcp.json"
++    if not path.is_file():
++        return {}
++    user = store.one("SELECT username FROM users WHERE id=?", (owner,))
++    if not user:
++        return {}
 +    try:
-+        configs = json.loads(path.read_text(encoding='utf-8'))
-+        return {name:cfg for name,cfg in configs.items()
-+                if '*' in cfg['users'] or user['username'] in cfg['users']}
-+    except (ValueError,KeyError,TypeError,AttributeError) as e:
-+        raise ValueError('项目 MCP 配置无效') from e
++        configs = json.loads(path.read_text(encoding="utf-8"))
++        return {
++            name: cfg
++            for name, cfg in configs.items()
++            if "*" in cfg["users"] or user["username"] in cfg["users"]
++        }
++    except (ValueError, KeyError, TypeError, AttributeError) as e:
++        raise ValueError("项目 MCP 配置无效") from e
 +
 +
-+async def exchange(cfg,invoke=None):
-+    command = [sys.executable if v=='{python}' else v for v in cfg['command']]
-+    env = {k:os.environ[k] for k in ('PATH','SystemRoot','TMPDIR','TEMP','TMP') if k in os.environ}
-+    env['PYTHONUTF8']='1'
++async def exchange(cfg, invoke=None):
++    command = [sys.executable if v == "{python}" else v for v in cfg["command"]]
++    env = {
++        k: os.environ[k]
++        for k in ("PATH", "SystemRoot", "TMPDIR", "TEMP", "TMP")
++        if k in os.environ
++    }
++    env["PYTHONUTF8"] = "1"
 +    seq = 0
 +    async with asyncio.timeout(12):
-+        proc = await asyncio.create_subprocess_exec(*command,cwd=settings.root,env=env,
-+            stdin=asyncio.subprocess.PIPE,stdout=asyncio.subprocess.PIPE,stderr=asyncio.subprocess.DEVNULL,limit=256*1024)
++        proc = await asyncio.create_subprocess_exec(
++            *command,
++            cwd=settings.root,
++            env=env,
++            stdin=asyncio.subprocess.PIPE,
++            stdout=asyncio.subprocess.PIPE,
++            stderr=asyncio.subprocess.DEVNULL,
++            limit=256 * 1024,
++        )
++
 +        async def send(obj):
-+            proc.stdin.write((json.dumps({'jsonrpc':'2.0',**obj},ensure_ascii=False)+'\n').encode())
++            proc.stdin.write(
++                (
++                    json.dumps({"jsonrpc": "2.0", **obj}, ensure_ascii=False) + "\n"
++                ).encode()
++            )
 +            await proc.stdin.drain()
 +
 +        async def rpc(method, params):
 +            nonlocal seq
 +            seq += 1
-+            await send({'id':seq,'method':method,'params':params})
++            await send({"id": seq, "method": method, "params": params})
 +            for _ in range(32):
 +                line = await proc.stdout.readline()
-+                if not line: raise ValueError('MCP 服务提前退出')
++                if not line:
++                    raise ValueError("MCP 服务提前退出")
 +                msg = json.loads(line)
-+                if 'method' in msg:
-+                    if msg.get('method')=='ping' and 'id' in msg: await send({'id':msg['id'],'result':{}})
-+                    elif 'id' in msg: await send({'id':msg['id'],'error':{'code':-32601,'message':'Unsupported client method'}})
++                if "method" in msg:
++                    if msg.get("method") == "ping" and "id" in msg:
++                        await send({"id": msg["id"], "result": {}})
++                    elif "id" in msg:
++                        await send(
++                            {
++                                "id": msg["id"],
++                                "error": {
++                                    "code": -32601,
++                                    "message": "Unsupported client method",
++                                },
++                            }
++                        )
 +                    continue
-+                if msg.get('jsonrpc')!='2.0' or msg.get('id')!=seq: raise ValueError('MCP 响应编号或格式无效')
-+                if 'error' in msg: raise ValueError('MCP 服务返回协议错误')
-+                return msg['result']
-+            raise ValueError('MCP 服务发送了过多通知')
++                if msg.get("jsonrpc") != "2.0" or msg.get("id") != seq:
++                    raise ValueError("MCP 响应编号或格式无效")
++                if "error" in msg:
++                    raise ValueError("MCP 服务返回协议错误")
++                return msg["result"]
++            raise ValueError("MCP 服务发送了过多通知")
 +
 +        try:
-+            hello = await rpc('initialize',{'protocolVersion':VERSION,'capabilities':{},
-+                              'clientInfo':{'name':'a4g','version':settings.version}})
-+            if hello.get('protocolVersion')!=VERSION or 'tools' not in hello.get('capabilities',{}):
-+                raise ValueError('MCP 服务工具能力或协议版本不兼容')
-+            await send({'method':'notifications/initialized'})
-+            tools,seen,cursor = {},set(),None
++            hello = await rpc(
++                "initialize",
++                {
++                    "protocolVersion": VERSION,
++                    "capabilities": {},
++                    "clientInfo": {"name": "a4g", "version": settings.version},
++                },
++            )
++            if hello.get("protocolVersion") != VERSION or "tools" not in hello.get(
++                "capabilities", {}
++            ):
++                raise ValueError("MCP 服务工具能力或协议版本不兼容")
++            await send({"method": "notifications/initialized"})
++            tools, seen, cursor = {}, set(), None
 +            for _ in range(16):
-+                page = await rpc('tools/list',{'cursor':cursor} if cursor else {})
-+                for t in page.get('tools',[]):
-+                    if t['name'] in cfg['tools']:
-+                        tools[t['name']] = {k:t[k] for k in ('name','description','inputSchema') if k in t}
-+                cursor = page.get('nextCursor')
-+                if not cursor: break
-+                if cursor in seen: raise ValueError('MCP 工具目录游标重复')
++                page = await rpc("tools/list", {"cursor": cursor} if cursor else {})
++                for t in page.get("tools", []):
++                    if t["name"] in cfg["tools"]:
++                        tools[t["name"]] = {
++                            k: t[k]
++                            for k in ("name", "description", "inputSchema")
++                            if k in t
++                        }
++                cursor = page.get("nextCursor")
++                if not cursor:
++                    break
++                if cursor in seen:
++                    raise ValueError("MCP 工具目录游标重复")
 +                seen.add(cursor)
-+            else: raise ValueError('MCP 工具目录过大')
-+            if invoke is None: return {'tools':list(tools.values())}
-+            if invoke.tool not in tools: raise ValueError('此 MCP 工具未获授权或未由服务提供')
-+            schema = tools[invoke.tool]['inputSchema']
-+            if not jsonschema.validators.validator_for(schema)(schema).is_valid(invoke.arguments):
-+                raise ValueError('MCP 工具参数与服务声明不符')
-+            output = await rpc('tools/call',{'name':invoke.tool,'arguments':invoke.arguments})
-+            if output.get('isError'): raise ValueError('MCP 工具失败：'+str(output.get('content',[]))[:220])
-+            return {'server':invoke.server,'tool':invoke.tool,'content':output.get('content',[]),
-+                    'structuredContent':output.get('structuredContent')}
++            else:
++                raise ValueError("MCP 工具目录过大")
++            if invoke is None:
++                return {"tools": list(tools.values())}
++            if invoke.tool not in tools:
++                raise ValueError("此 MCP 工具未获授权或未由服务提供")
++            schema = tools[invoke.tool]["inputSchema"]
++            if not jsonschema.validators.validator_for(schema)(schema).is_valid(
++                invoke.arguments
++            ):
++                raise ValueError("MCP 工具参数与服务声明不符")
++            output = await rpc(
++                "tools/call", {"name": invoke.tool, "arguments": invoke.arguments}
++            )
++            if output.get("isError"):
++                raise ValueError(
++                    "MCP 工具失败：" + str(output.get("content", []))[:220]
++                )
++            return {
++                "server": invoke.server,
++                "tool": invoke.tool,
++                "content": output.get("content", []),
++                "structuredContent": output.get("structuredContent"),
++            }
 +        finally:
 +            proc.stdin.close()
-+            try: await asyncio.wait_for(proc.wait(),.7)
++            try:
++                await asyncio.wait_for(proc.wait(), 0.7)
 +            except asyncio.TimeoutError:
-+                if proc.returncode is None: proc.kill()
++                if proc.returncode is None:
++                    proc.kill()
 +                await proc.wait()
 +
 +
-+async def discover(args,ctx):
++async def discover(args, ctx):
 +    allowed = servers(ctx.owner)
-+    if args.server is None: return {'servers':sorted(allowed)}
-+    if args.server not in allowed: raise ValueError('MCP 服务不可用')
++    if args.server is None:
++        return {"servers": sorted(allowed)}
++    if args.server not in allowed:
++        raise ValueError("MCP 服务不可用")
 +    return await exchange(allowed[args.server])
 +
 +
-+async def invoke(args,ctx):
++async def invoke(args, ctx):
 +    cfg = servers(ctx.owner).get(args.server)
-+    if not cfg or args.tool not in cfg['tools']: raise ValueError('此 MCP 工具未获授权')
-+    return await exchange(cfg,args)
-+
++    if not cfg or args.tool not in cfg["tools"]:
++        raise ValueError("此 MCP 工具未获授权")
++    return await exchange(cfg, args)
 diff --git a/src/backend/app/harness/planner.py b/src/backend/app/harness/planner.py
 new file mode 100644
+index 0000000..42a75c3
 --- /dev/null
 +++ b/src/backend/app/harness/planner.py
-@@ -0,0 +1,97 @@
+@@ -0,0 +1,208 @@
 +import json
 +import re
 +
@@ -717,91 +429,203 @@ new file mode 100644
 +
 +
 +def call(name, args):
-+    return PlannerDecision(kind='call_tool', calls=[ToolCall(tool_id=name, arguments=args, call_id=store.uid('call'))])
++    return PlannerDecision(
++        kind="call_tool",
++        calls=[ToolCall(tool_id=name, arguments=args, call_id=store.uid("call"))],
++    )
 +
 +
 +class HarnessPlanner:
 +    async def decide(self, ctx):
 +        s = ctx.state
-+        if s.get('clarification'):
-+            return PlannerDecision(kind='ask_user', message=s['clarification'])
++        if s.get("clarification"):
++            return PlannerDecision(kind="ask_user", message=s["clarification"])
 +        if not ctx.history:
-+            available = skills.prompt_catalog([item for item in skills.catalog(ctx.owner) if item.get('implicit',True) or item['name']==s.get('skill')],ctx.prompt)
-+            ctx.history.extend([{'role':'system','content':SYSTEM},
-+                {'role':'user','content':store.dumps({'任务':ctx.prompt,'最近对话':s.get('conversation',[]),
-+                 '本轮文件':files(ctx.owner,s['file_ids']),'技能目录':available})}])
-+            if s.get('skill'):
-+                decision = call('load_skill', {'name':s['skill']})
++            available = skills.prompt_catalog(
++                [
++                    item
++                    for item in skills.catalog(ctx.owner)
++                    if item.get("implicit", True) or item["name"] == s.get("skill")
++                ],
++                ctx.prompt,
++            )
++            ctx.history.extend(
++                [
++                    {"role": "system", "content": SYSTEM},
++                    {
++                        "role": "user",
++                        "content": store.dumps(
++                            {
++                                "任务": ctx.prompt,
++                                "最近对话": s.get("conversation", []),
++                                "本轮文件": files(ctx.owner, s["file_ids"]),
++                                "技能目录": available,
++                            }
++                        ),
++                    },
++                ]
++            )
++            if s.get("skill"):
++                decision = call("load_skill", {"name": s["skill"]})
 +                c = decision.calls[0]
-+                ctx.history.append({'role':'assistant','content':'','tool_calls':[{'id':c.call_id,'type':'function',
-+                    'function':{'name':c.tool_id,'arguments':store.dumps(c.arguments)}}]})
++                ctx.history.append(
++                    {
++                        "role": "assistant",
++                        "content": "",
++                        "tool_calls": [
++                            {
++                                "id": c.call_id,
++                                "type": "function",
++                                "function": {
++                                    "name": c.tool_id,
++                                    "arguments": store.dumps(c.arguments),
++                                },
++                            }
++                        ],
++                    }
++                )
 +                return decision
 +
-+        if ctx.mode == 'demo':
++        if ctx.mode == "demo":
 +            return await self.demo(ctx)
-+        message, usage = await llm.completion(ctx.history, [tool.schema() for tool in ctx.tools])
-+        ctx.history.append({k:v for k,v in message.items() if k in ('role','content','tool_calls','reasoning_content')})
++        message, usage = await llm.completion(
++            ctx.history, [tool.schema() for tool in ctx.tools]
++        )
++        ctx.history.append(
++            {
++                k: v
++                for k, v in message.items()
++                if k in ("role", "content", "tool_calls", "reasoning_content")
++            }
++        )
 +        requested = []
-+        for c in message.get('tool_calls') or []:
-+            try: args = json.loads(c['function']['arguments'])
-+            except (ValueError, TypeError): args = None
-+            requested.append(ToolCall(tool_id=c['function']['name'], arguments=args if isinstance(args,dict) else {'_invalid':True}, call_id=c['id']))
++        for c in message.get("tool_calls") or []:
++            try:
++                args = json.loads(c["function"]["arguments"])
++            except (ValueError, TypeError):
++                args = None
++            requested.append(
++                ToolCall(
++                    tool_id=c["function"]["name"],
++                    arguments=args if isinstance(args, dict) else {"_invalid": True},
++                    call_id=c["id"],
++                )
++            )
 +        if requested:
-+            return PlannerDecision(kind='call_tool',calls=requested,usage=usage)
-+        text = (message.get('content') or '').strip()
-+        if not text: raise ValueError('模型没有返回工具调用或答案')
-+        if not s.get('last_ok') or not s.get('observed') or (s.get('needs_report') and not s.get('report_id')):
-+            return PlannerDecision(kind='ask_user', message='尚未获得完成任务所需的工具结果。请核对所选文件与任务条件。')
-+        return PlannerDecision(kind='finish',message=text,usage=usage)
++            return PlannerDecision(kind="call_tool", calls=requested, usage=usage)
++        text = (message.get("content") or "").strip()
++        if not text:
++            raise ValueError("模型没有返回工具调用或答案")
++        if (
++            not s.get("last_ok")
++            or not s.get("observed")
++            or (s.get("needs_report") and not s.get("report_id"))
++        ):
++            return PlannerDecision(
++                kind="ask_user",
++                message="尚未获得完成任务所需的工具结果。请核对所选文件与任务条件。",
++            )
++        return PlannerDecision(kind="finish", message=text, usage=usage)
 +
 +    async def demo(self, ctx):
 +        s = ctx.state
-+        selected = s.get('skill')
-+        if selected and (selected not in ('line-loading','material-review','power-units') or s.get('skill_source') != 'project'):
-+            return PlannerDecision(kind='ask_user', message='已加载所选技能。自定义指令需要在线模型解释，请切换真实模型后运行。')
-+        if selected == 'power-units':
-+            quantity = re.search(r'(-?\d+(?:\.\d+)?)\s*(kW|MW|GW).*?(kW|MW|GW)',ctx.prompt,re.I)
-+            if not quantity: return PlannerDecision(kind='ask_user',message='请给出数值、原单位和目标单位，例如 2.5 MW 换算为 kW。')
-+            last = json.loads(ctx.history[-1]['content'])
-+            if not last.get('success'): raise ValueError(last.get('error','MCP 调用失败'))
-+            output = last['output']
-+            if 'content' in output:
-+                return PlannerDecision(kind='finish',message=output['content'][0]['text'])
-+            if 'tools' not in output:
-+                return call('mcp_discover',{'server':'power-units'})
-+            units={s.lower():s for s in ('kW','MW','GW')}
-+            return call('mcp_call',{'server':'power-units','tool':'convert_power','arguments':{
-+                'value':float(quantity[1]),'source':units[quantity[2].lower()],'target':units[quantity[3].lower()]}})
-+        if selected == 'line-loading' and s['business']!='power':
-+            return PlannerDecision(kind='ask_user', message='线路巡检需要线路 CSV，请重新选择数据集。')
-+        if selected == 'line-loading' or (s.get('input_id') and s['needs_report']):
++        selected = s.get("skill")
++        if selected and (
++            selected not in ("line-loading", "material-review", "power-units")
++            or s.get("skill_source") != "project"
++        ):
++            return PlannerDecision(
++                kind="ask_user",
++                message="已加载所选技能。自定义指令需要在线模型解释，请切换真实模型后运行。",
++            )
++        if selected == "power-units":
++            quantity = re.search(
++                r"(-?\d+(?:\.\d+)?)\s*(kW|MW|GW).*?(kW|MW|GW)", ctx.prompt, re.I
++            )
++            if not quantity:
++                return PlannerDecision(
++                    kind="ask_user",
++                    message="请给出数值、原单位和目标单位，例如 2.5 MW 换算为 kW。",
++                )
++            last = json.loads(ctx.history[-1]["content"])
++            if not last.get("success"):
++                raise ValueError(last.get("error", "MCP 调用失败"))
++            output = last["output"]
++            if "content" in output:
++                return PlannerDecision(
++                    kind="finish", message=output["content"][0]["text"]
++                )
++            if "tools" not in output:
++                return call("mcp_discover", {"server": "power-units"})
++            units = {s.lower(): s for s in ("kW", "MW", "GW")}
++            return call(
++                "mcp_call",
++                {
++                    "server": "power-units",
++                    "tool": "convert_power",
++                    "arguments": {
++                        "value": float(quantity[1]),
++                        "source": units[quantity[2].lower()],
++                        "target": units[quantity[3].lower()],
++                    },
++                },
++            )
++        if selected == "line-loading" and s["business"] != "power":
++            return PlannerDecision(
++                kind="ask_user", message="线路巡检需要线路 CSV，请重新选择数据集。"
++            )
++        if selected == "line-loading" or (s.get("input_id") and s["needs_report"]):
 +            return await DemoPlanner().decide(ctx)
-+        if s['needs_report']:
-+            return PlannerDecision(kind='ask_user', message='生成分析报告需要选择一份可解析的 CSV。')
-+        if not s.get('observed'):
-+            if selected == 'material-review' or re.search('检索|查找|引用|依据|摘录',ctx.prompt):
-+                return call('search_knowledge',{'query':skills.MENTION.sub('',ctx.prompt).strip()[:1000] or '资料'})
-+            if len(s['file_ids']) == 1 and re.search('读取|阅读|内容|原文',ctx.prompt):
-+                return call('read_file',{'file_id':s['file_ids'][0]})
-+            if re.search('文件|清单|目录|列出',ctx.prompt):
-+                return call('list_files',{})
-+            return PlannerDecision(kind='ask_user',message='本地模式支持文件清单、读取原文、资料检索和 CSV 报告。请指定一项操作。')
-+        if not s.get('last_ok'): raise ValueError('本地工具执行失败，请查看调用记录')
-+        last = json.loads(ctx.history[-1]['content'])['output']
-+        if 'hits' in last:
-+            answer = '\n\n'.join(f"《{h['document']}》片段 {h['chunk_id']}\n{h['text']}" for h in last['hits']) or '本轮资料未检索到相关依据。'
-+        elif 'files' in last:
-+            answer = '\n'.join(f"• {f['name']}" for f in last['files']) or '本轮资料空间为空。'
++        if s["needs_report"]:
++            return PlannerDecision(
++                kind="ask_user", message="生成分析报告需要选择一份可解析的 CSV。"
++            )
++        if not s.get("observed"):
++            if selected == "material-review" or re.search(
++                "检索|查找|引用|依据|摘录", ctx.prompt
++            ):
++                return call(
++                    "search_knowledge",
++                    {
++                        "query": skills.MENTION.sub("", ctx.prompt).strip()[:1000]
++                        or "资料"
++                    },
++                )
++            if len(s["file_ids"]) == 1 and re.search("读取|阅读|内容|原文", ctx.prompt):
++                return call("read_file", {"file_id": s["file_ids"][0]})
++            if re.search("文件|清单|目录|列出", ctx.prompt):
++                return call("list_files", {})
++            return PlannerDecision(
++                kind="ask_user",
++                message="本地模式支持文件清单、读取原文、资料检索和 CSV 报告。请指定一项操作。",
++            )
++        if not s.get("last_ok"):
++            raise ValueError("本地工具执行失败，请查看调用记录")
++        last = json.loads(ctx.history[-1]["content"])["output"]
++        if "hits" in last:
++            answer = (
++                "\n\n".join(
++                    f"《{h['document']}》片段 {h['chunk_id']}\n{h['text']}"
++                    for h in last["hits"]
++                )
++                or "本轮资料未检索到相关依据。"
++            )
++        elif "files" in last:
++            answer = (
++                "\n".join(f"• {f['name']}" for f in last["files"])
++                or "本轮资料空间为空。"
++            )
 +        else:
-+            answer = last.get('text') or '文件没有可读正文。'
-+            if last.get('next_offset'): answer += '\n（本地预览显示前 4000 字）'
-+        return PlannerDecision(kind='finish',message=answer)
-+
++            answer = last.get("text") or "文件没有可读正文。"
++            if last.get("next_offset"):
++                answer += "\n（本地预览显示前 4000 字）"
++        return PlannerDecision(kind="finish", message=answer)
 diff --git a/src/backend/app/harness/routes.py b/src/backend/app/harness/routes.py
 new file mode 100644
+index 0000000..f3648e2
 --- /dev/null
 +++ b/src/backend/app/harness/routes.py
-@@ -0,0 +1,146 @@
+@@ -0,0 +1,252 @@
 +import json
 +import re
 +import time
@@ -814,146 +638,254 @@ new file mode 100644
 +
 +
 +class Space(BaseModel):
-+    name: str = Field(min_length=1,max_length=80)
-+    file_ids: list[str] = Field(default_factory=list,max_length=64)
++    name: str = Field(min_length=1, max_length=80)
++    file_ids: list[str] = Field(default_factory=list, max_length=64)
 +
 +
 +class Switch(BaseModel):
 +    enabled: bool
 +
 +
-+def build_router(actor,registry,running):
-+    router = APIRouter(prefix='/api/harness')
++def build_router(actor, registry, running):
++    router = APIRouter(prefix="/api/harness")
 +
-+    @router.get('/catalog')
++    @router.get("/catalog")
 +    def catalog(user=Depends(actor)):
-+        spaces = store.many('SELECT id,name,file_ids FROM harness_spaces WHERE owner=? ORDER BY name,id',(user['id'],))
-+        for s in spaces: s['file_ids'] = json.loads(s['file_ids'])
-+        return {'skills':skills.catalog(user['id']), 'spaces':spaces,
-+                'tools':[{'id':t.tool_id,'name':t.name,'description':t.description} for t in registry.available_specs(user['role'])]}
++        spaces = store.many(
++            "SELECT id,name,file_ids FROM harness_spaces WHERE owner=? ORDER BY name,id",
++            (user["id"],),
++        )
++        for s in spaces:
++            s["file_ids"] = json.loads(s["file_ids"])
++        return {
++            "skills": skills.catalog(user["id"]),
++            "spaces": spaces,
++            "tools": [
++                {"id": t.tool_id, "name": t.name, "description": t.description}
++                for t in registry.available_specs(user["role"])
++            ],
++        }
 +
-+    @router.post('/resolve')
-+    async def resolve(body:service.RunInput,user=Depends(actor)):
-+        items = skills.catalog(user['id'])
-+        try: name,reason = skills.match(body.prompt,items)
-+        except ValueError as e: raise HTTPException(422,str(e))
++    @router.post("/resolve")
++    async def resolve(body: service.RunInput, user=Depends(actor)):
++        items = skills.catalog(user["id"])
++        try:
++            name, reason = skills.match(body.prompt, items)
++        except ValueError as e:
++            raise HTTPException(422, str(e))
 +        # A generic unscoped document question belongs to the existing RAG route.
-+        if name=='material-review' and reason=='description' and not (body.file_ids or body.space_id):
-+            name,reason = None,None
-+        selectable = [s for s in items if s['source']=='import' and s.get('implicit',True)]
-+        if not name and body.mode=='live' and selectable:
++        if (
++            name == "material-review"
++            and reason == "description"
++            and not (body.file_ids or body.space_id)
++        ):
++            name, reason = None, None
++        selectable = [
++            s for s in items if s["source"] == "import" and s.get("implicit", True)
++        ]
++        if not name and body.mode == "live" and selectable:
 +            try:
-+                result,_ = await llm.completion([{'role':'system','content':'只按任务与技能描述的语义匹配，输出 JSON {"name":已登记名称或null}。无关或不确定时为 null。'},
-+                    {'role':'user','content':store.dumps({'任务':body.prompt,'技能':skills.prompt_catalog(selectable,body.prompt)})}],
-+                    json_mode=True,max_tokens=80,reasoning_effort='off')
-+                choice = llm.json_content(result).get('name')
-+                if any(s['name']==choice for s in selectable):
-+                    name,reason = choice,'model'
-+            except (llm.ModelUnavailable,ValueError,AttributeError):
++                result, _ = await llm.completion(
++                    [
++                        {
++                            "role": "system",
++                            "content": '只按任务与技能描述的语义匹配，输出 JSON {"name":已登记名称或null}。无关或不确定时为 null。',
++                        },
++                        {
++                            "role": "user",
++                            "content": store.dumps(
++                                {
++                                    "任务": body.prompt,
++                                    "技能": skills.prompt_catalog(
++                                        selectable, body.prompt
++                                    ),
++                                }
++                            ),
++                        },
++                    ],
++                    json_mode=True,
++                    max_tokens=80,
++                    reasoning_effort="off",
++                )
++                choice = llm.json_content(result).get("name")
++                if any(s["name"] == choice for s in selectable):
++                    name, reason = choice, "model"
++            except (llm.ModelUnavailable, ValueError, AttributeError):
 +                pass
-+        file_action = bool(body.file_ids and re.search('列出|清单|读取.{0,6}文件|文件.{0,4}内容',body.prompt))
-+        return {'skill':name,'reason':reason,'file_action':file_action}
++        file_action = bool(
++            body.file_ids
++            and re.search("列出|清单|读取.{0,6}文件|文件.{0,4}内容", body.prompt)
++        )
++        return {"skill": name, "reason": reason, "file_action": file_action}
 +
-+    @router.post('/skills',status_code=201)
-+    async def install(request:Request,filename:str,user=Depends(actor)):
-+        if filename != 'SKILL.md' and not filename.lower().endswith('.zip'):
-+            raise HTTPException(422,'请选择 SKILL.md 或 ZIP')
++    @router.post("/skills", status_code=201)
++    async def install(request: Request, filename: str, user=Depends(actor)):
++        if filename != "SKILL.md" and not filename.lower().endswith(".zip"):
++            raise HTTPException(422, "请选择 SKILL.md 或 ZIP")
 +        raw = bytearray()
 +        async for chunk in request.stream():
-+            if len(raw)+len(chunk)>skills.MAX_PACKAGE: raise HTTPException(413,'技能包过大')
++            if len(raw) + len(chunk) > skills.MAX_PACKAGE:
++                raise HTTPException(413, "技能包过大")
 +            raw.extend(chunk)
-+        try: meta,body,resources = skills.unpack(bytes(raw),filename!='SKILL.md')
-+        except ValueError as e: raise HTTPException(422,str(e))
++        try:
++            meta, body, resources = skills.unpack(bytes(raw), filename != "SKILL.md")
++        except ValueError as e:
++            raise HTTPException(422, str(e))
 +        with store.db() as db:
-+            db.execute('INSERT INTO harness_skills VALUES(?,?,?,?,?) ON CONFLICT(owner,name) DO UPDATE SET '
-+                       'description=excluded.description,body=excluded.body,resources=excluded.resources',
-+                       (user['id'],meta['name'],meta['description'],body,store.dumps(resources)))
-+            db.execute('INSERT OR REPLACE INTO harness_skill_sources VALUES(?,?,?,?,?)',
-+                       (user['id'],meta['name'],'SKILL.md' if filename=='SKILL.md' else meta['name']+'.zip',bytes(raw),int(meta['implicit'])))
-+        return {**meta,'resources':sorted(resources)}
++            db.execute(
++                "INSERT INTO harness_skills VALUES(?,?,?,?,?) ON CONFLICT(owner,name) DO UPDATE SET "
++                "description=excluded.description,body=excluded.body,resources=excluded.resources",
++                (
++                    user["id"],
++                    meta["name"],
++                    meta["description"],
++                    body,
++                    store.dumps(resources),
++                ),
++            )
++            db.execute(
++                "INSERT OR REPLACE INTO harness_skill_sources VALUES(?,?,?,?,?)",
++                (
++                    user["id"],
++                    meta["name"],
++                    "SKILL.md" if filename == "SKILL.md" else meta["name"] + ".zip",
++                    bytes(raw),
++                    int(meta["implicit"]),
++                ),
++            )
++        return {**meta, "resources": sorted(resources)}
 +
-+    @router.get('/skills/{name}')
-+    def detail(name:str,user=Depends(actor)):
-+        try: return skills.load(user['id'],name)
-+        except ValueError as e: raise HTTPException(404,str(e))
++    @router.get("/skills/{name}")
++    def detail(name: str, user=Depends(actor)):
++        try:
++            return skills.load(user["id"], name)
++        except ValueError as e:
++            raise HTTPException(404, str(e))
 +
-+    @router.get('/skills/{name}/download')
-+    def original(name:str,user=Depends(actor)):
-+        row=store.one('SELECT filename,source FROM harness_skill_sources WHERE name=? AND owner=?',(name,user['id']))
-+        if not row: raise HTTPException(404,'技能原包不存在')
-+        return Response(row['source'],media_type='application/octet-stream',headers={'Content-Disposition':'attachment; filename="'+row['filename']+'"'})
++    @router.get("/skills/{name}/download")
++    def original(name: str, user=Depends(actor)):
++        row = store.one(
++            "SELECT filename,source FROM harness_skill_sources WHERE name=? AND owner=?",
++            (name, user["id"]),
++        )
++        if not row:
++            raise HTTPException(404, "技能原包不存在")
++        return Response(
++            row["source"],
++            media_type="application/octet-stream",
++            headers={
++                "Content-Disposition": 'attachment; filename="' + row["filename"] + '"'
++            },
++        )
 +
-+    @router.delete('/skills/{name}')
-+    def remove(name:str,user=Depends(actor)):
++    @router.delete("/skills/{name}")
++    def remove(name: str, user=Depends(actor)):
 +        with store.db() as db:
-+            for table in ('harness_skills','harness_skill_sources'):
-+                db.execute(f'DELETE FROM {table} WHERE owner=? AND name=?',(user['id'],name))
-+        return {'ok':True}
++            for table in ("harness_skills", "harness_skill_sources"):
++                db.execute(
++                    f"DELETE FROM {table} WHERE owner=? AND name=?", (user["id"], name)
++                )
++        return {"ok": True}
 +
-+    def save_space(owner,body,key=None):
-+        try: ids = service.valid_files(owner,body.file_ids)
-+        except ValueError as e: raise HTTPException(422,str(e))
++    def save_space(owner, body, key=None):
++        try:
++            ids = service.valid_files(owner, body.file_ids)
++        except ValueError as e:
++            raise HTTPException(422, str(e))
 +        name = body.name.strip()
-+        if not name: raise HTTPException(422,'请输入空间名称')
++        if not name:
++            raise HTTPException(422, "请输入空间名称")
 +        if key:
 +            with store.db() as db:
-+                if not db.execute('UPDATE harness_spaces SET name=?,file_ids=? WHERE owner=? AND id=?',
-+                                  (name,store.dumps(ids),owner,key)).rowcount: raise HTTPException(404,'资料空间不存在')
++                if not db.execute(
++                    "UPDATE harness_spaces SET name=?,file_ids=? WHERE owner=? AND id=?",
++                    (name, store.dumps(ids), owner, key),
++                ).rowcount:
++                    raise HTTPException(404, "资料空间不存在")
 +        else:
-+            key = store.uid('space')
-+            store.execute('INSERT INTO harness_spaces VALUES(?,?,?,?)',(key,owner,name,store.dumps(ids)))
-+        return {'id':key,'name':name,'file_ids':ids}
++            key = store.uid("space")
++            store.execute(
++                "INSERT INTO harness_spaces VALUES(?,?,?,?)",
++                (key, owner, name, store.dumps(ids)),
++            )
++        return {"id": key, "name": name, "file_ids": ids}
 +
-+    @router.post('/spaces',status_code=201)
-+    def create_space(body:Space,user=Depends(actor)): return save_space(user['id'],body)
++    @router.post("/spaces", status_code=201)
++    def create_space(body: Space, user=Depends(actor)):
++        return save_space(user["id"], body)
 +
-+    @router.put('/spaces/{key}')
-+    def update_space(key:str,body:Space,user=Depends(actor)): return save_space(user['id'],body,key)
++    @router.put("/spaces/{key}")
++    def update_space(key: str, body: Space, user=Depends(actor)):
++        return save_space(user["id"], body, key)
 +
-+    @router.post('/runs',status_code=202)
-+    async def run(body:service.RunInput,user=Depends(actor)):
-+        try: return service.submit(user['id'],body,registry,running)
-+        except ValueError as e: raise HTTPException(422,str(e))
++    @router.post("/runs", status_code=202)
++    async def run(body: service.RunInput, user=Depends(actor)):
++        try:
++            return service.submit(user["id"], body, registry, running)
++        except ValueError as e:
++            raise HTTPException(422, str(e))
 +
-+    @router.get('/schedules')
++    @router.get("/schedules")
 +    def schedules(user=Depends(actor)):
-+        rows = store.many("""SELECT s.id,s.minutes,s.next_due,s.enabled,s.last_error,s.last_task,s.payload,
++        rows = store.many(
++            """SELECT s.id,s.minutes,s.next_due,s.enabled,s.last_error,s.last_task,s.payload,
 +                            t.status AS last_status,t.error AS task_error FROM harness_schedules s
-+                            LEFT JOIN tasks t ON t.id=s.last_task AND t.owner=s.owner WHERE s.owner=? ORDER BY s.next_due""",(user['id'],))
-+        for row in rows: row['input'] = json.loads(row.pop('payload'))
++                            LEFT JOIN tasks t ON t.id=s.last_task AND t.owner=s.owner WHERE s.owner=? ORDER BY s.next_due""",
++            (user["id"],),
++        )
++        for row in rows:
++            row["input"] = json.loads(row.pop("payload"))
 +        return rows
 +
-+    @router.post('/schedules',status_code=201)
-+    def schedule(body:service.ScheduleInput,user=Depends(actor)):
-+        payload = service.RunInput.model_validate(body.model_dump(exclude={'minutes'}))
-+        try: service.prepare(user['id'],payload)
-+        except ValueError as e: raise HTTPException(422,str(e))
-+        key = store.uid('schedule')
-+        store.execute('INSERT INTO harness_schedules VALUES(?,?,?,?,?,1,NULL,?,?,?)',
-+                      (key,user['id'],payload.model_dump_json(),body.minutes,time.time()+60*body.minutes,'',
-+                       llm.request_model.get(),llm.request_effort.get()))
-+        return {'id':key}
++    @router.post("/schedules", status_code=201)
++    def schedule(body: service.ScheduleInput, user=Depends(actor)):
++        payload = service.RunInput.model_validate(body.model_dump(exclude={"minutes"}))
++        try:
++            service.prepare(user["id"], payload)
++        except ValueError as e:
++            raise HTTPException(422, str(e))
++        key = store.uid("schedule")
++        store.execute(
++            "INSERT INTO harness_schedules VALUES(?,?,?,?,?,1,NULL,?,?,?)",
++            (
++                key,
++                user["id"],
++                payload.model_dump_json(),
++                body.minutes,
++                time.time() + 60 * body.minutes,
++                "",
++                llm.request_model.get(),
++                llm.request_effort.get(),
++            ),
++        )
++        return {"id": key}
 +
-+    @router.patch('/schedules/{key}')
-+    def toggle(key:str,body:Switch,user=Depends(actor)):
++    @router.patch("/schedules/{key}")
++    def toggle(key: str, body: Switch, user=Depends(actor)):
 +        with store.db() as db:
-+            if not db.execute('UPDATE harness_schedules SET enabled=?,next_due=?+60*minutes WHERE id=? AND owner=?',
-+                              (int(body.enabled),time.time(),key,user['id'])).rowcount: raise HTTPException(404,'计划不存在')
-+        return {'ok':True}
++            if not db.execute(
++                "UPDATE harness_schedules SET enabled=?,next_due=?+60*minutes WHERE id=? AND owner=?",
++                (int(body.enabled), time.time(), key, user["id"]),
++            ).rowcount:
++                raise HTTPException(404, "计划不存在")
++        return {"ok": True}
 +
-+    @router.delete('/schedules/{key}')
-+    def delete_schedule(key:str,user=Depends(actor)):
-+        store.execute('DELETE FROM harness_schedules WHERE id=? AND owner=?',(key,user['id']))
-+        return {'ok':True}
++    @router.delete("/schedules/{key}")
++    def delete_schedule(key: str, user=Depends(actor)):
++        store.execute(
++            "DELETE FROM harness_schedules WHERE id=? AND owner=?", (key, user["id"])
++        )
++        return {"ok": True}
 +
 +    return router
-+
 diff --git a/src/backend/app/harness/service.py b/src/backend/app/harness/service.py
 new file mode 100644
+index 0000000..e76a72f
 --- /dev/null
 +++ b/src/backend/app/harness/service.py
-@@ -0,0 +1,157 @@
+@@ -0,0 +1,243 @@
 +"""Persistent materials, task submission and one due occurrence per local schedule."""
++
 +import asyncio
 +import json
 +import logging
@@ -973,18 +905,18 @@ new file mode 100644
 +
 +
 +class RunInput(BaseModel):
-+    model_config = ConfigDict(extra='forbid', str_strip_whitespace=True)
-+    prompt: str = Field(min_length=1,max_length=6000)
-+    skill_hint: str | None = Field(default=None,max_length=64)
-+    mode: Literal['demo','live'] = 'demo'
-+    space_id: str | None = Field(default=None,max_length=100)
++    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
++    prompt: str = Field(min_length=1, max_length=6000)
++    skill_hint: str | None = Field(default=None, max_length=64)
++    mode: Literal["demo", "live"] = "demo"
++    space_id: str | None = Field(default=None, max_length=100)
 +    web_enabled: bool = False
-+    file_ids: list[str] = Field(default_factory=list,max_length=64)
-+    session_id: str = Field(default='',max_length=100,pattern=r'^[a-zA-Z0-9_-]*$')
++    file_ids: list[str] = Field(default_factory=list, max_length=64)
++    session_id: str = Field(default="", max_length=100, pattern=r"^[a-zA-Z0-9_-]*$")
 +
 +
 +class ScheduleInput(RunInput):
-+    minutes: int = Field(ge=1,le=525600)
++    minutes: int = Field(ge=1, le=525600)
 +
 +
 +def init():
@@ -1003,119 +935,206 @@ new file mode 100644
 +
 +def file_info(owner, ids):
 +    ids = list(dict.fromkeys(ids))
-+    if len(ids) > 64: raise ValueError('每轮最多 64 个文件')
-+    if not ids: return []
-+    placeholders = ','.join('?' for _ in ids)
-+    rows = store.many(f'SELECT id,kind,metadata FROM assets WHERE owner=? AND id IN ({placeholders})',(owner,*ids))
-+    info = {r['id']:{**r,'metadata':json.loads(r['metadata'])} for r in rows}
-+    if len(info)!=len(ids): raise ValueError('文件不存在，或当前用户无权访问')
++    if len(ids) > 64:
++        raise ValueError("每轮最多 64 个文件")
++    if not ids:
++        return []
++    placeholders = ",".join("?" for _ in ids)
++    rows = store.many(
++        f"SELECT id,kind,metadata FROM assets WHERE owner=? AND id IN ({placeholders})",
++        (owner, *ids),
++    )
++    info = {r["id"]: {**r, "metadata": json.loads(r["metadata"])} for r in rows}
++    if len(info) != len(ids):
++        raise ValueError("文件不存在，或当前用户无权访问")
 +    for a in info.values():
-+        if a['kind'] not in ('knowledge','attachment','dataset','report') or a['metadata'].get('index_status')=='pending':
-+            raise ValueError('文件未就绪或类型不可用')
++        if (
++            a["kind"] not in ("knowledge", "attachment", "dataset", "report")
++            or a["metadata"].get("index_status") == "pending"
++        ):
++            raise ValueError("文件未就绪或类型不可用")
 +    return [info[key] for key in ids]
 +
 +
 +def valid_files(owner, ids):
-+    return [a['id'] for a in file_info(owner,ids)]
++    return [a["id"] for a in file_info(owner, ids)]
 +
 +
 +def prepare(owner, body):
-+    if body.mode == 'live' and not settings.live: raise ValueError('当前实例未配置在线模型')
-+    sessions.ensure_writable(owner,body.session_id)
++    if body.mode == "live" and not settings.live:
++        raise ValueError("当前实例未配置在线模型")
++    sessions.ensure_writable(owner, body.session_id)
 +    ids = body.file_ids.copy()
 +    if body.space_id:
-+        space = store.one('SELECT file_ids FROM harness_spaces WHERE id=? AND owner=?',(body.space_id,owner))
-+        if not space: raise ValueError('资料空间不存在')
-+        ids.extend(json.loads(space['file_ids']))
-+    info = file_info(owner,ids)
-+    ids = [a['id'] for a in info]
-+    datasets = [a for a in info if a['kind']=='dataset']
++        space = store.one(
++            "SELECT file_ids FROM harness_spaces WHERE id=? AND owner=?",
++            (body.space_id, owner),
++        )
++        if not space:
++            raise ValueError("资料空间不存在")
++        ids.extend(json.loads(space["file_ids"]))
++    info = file_info(owner, ids)
++    ids = [a["id"] for a in info]
++    datasets = [a for a in info if a["kind"] == "dataset"]
 +    available = skills.catalog(owner)
 +    skill, reason = skills.match(body.prompt, available)
-+    if reason != 'explicit' and body.skill_hint and body.skill_hint != skill:
-+        if not any(s['name']==body.skill_hint and s.get('implicit',True) for s in available): raise ValueError('先前选择的技能已移除')
-+        skill,reason = body.skill_hint,'model'
-+    source = next((s['source'] for s in available if s['name'] == skill),None)
-+    selected = datasets[0] if len(datasets)==1 else None
-+    history = store.many('SELECT role,content FROM messages WHERE owner=? AND session_id=? ORDER BY created DESC LIMIT 6',
-+                         (owner,body.session_id)) if body.session_id else []
-+    return {'task_type':'harness','business':'feedback' if selected and selected['metadata'].get('domain')!='power' else 'power',
-+            'input_id':selected['id'] if selected else None,'space_id':body.space_id,'file_ids':ids,
-+            'web_enabled':body.web_enabled,'effort':llm.request_effort.get(),
-+            'skill':skill,'skill_reason':reason,'skill_source':source,'step':0,
-+            'needs_report':bool(re.search(r'(生成|导出|制作|输出|撰写|写).{0,8}报告|generate.{0,10}report',body.prompt,re.I)),
-+            'conversation':list(reversed(history))}
++    if reason != "explicit" and body.skill_hint and body.skill_hint != skill:
++        if not any(
++            s["name"] == body.skill_hint and s.get("implicit", True) for s in available
++        ):
++            raise ValueError("先前选择的技能已移除")
++        skill, reason = body.skill_hint, "model"
++    source = next((s["source"] for s in available if s["name"] == skill), None)
++    selected = datasets[0] if len(datasets) == 1 else None
++    history = (
++        store.many(
++            "SELECT role,content FROM messages WHERE owner=? AND session_id=? ORDER BY created DESC LIMIT 6",
++            (owner, body.session_id),
++        )
++        if body.session_id
++        else []
++    )
++    return {
++        "task_type": "harness",
++        "business": "feedback"
++        if selected and selected["metadata"].get("domain") != "power"
++        else "power",
++        "input_id": selected["id"] if selected else None,
++        "space_id": body.space_id,
++        "file_ids": ids,
++        "web_enabled": body.web_enabled,
++        "effort": llm.request_effort.get(),
++        "skill": skill,
++        "skill_reason": reason,
++        "skill_source": source,
++        "step": 0,
++        "needs_report": bool(
++            re.search(
++                r"(生成|导出|制作|输出|撰写|写).{0,8}报告|generate.{0,10}report",
++                body.prompt,
++                re.I,
++            )
++        ),
++        "conversation": list(reversed(history)),
++    }
 +
 +
-+def insert(db,owner,body,state):
-+    task_id,sid,now = store.uid('task'), body.session_id or store.uid('session'), store.now()
-+    db.execute('INSERT INTO tasks VALUES(?,?,?,?,?,?,?,?,?,?,?)',
-+               (task_id,owner,sid,body.prompt,body.mode,'pending',store.dumps(state),'','',now,now))
-+    db.execute('INSERT INTO messages VALUES(?,?,?,?,?,?)',(store.uid('msg'),owner,sid,'user',body.prompt,now))
-+    return {'id':task_id,'session_id':sid,'status':'pending'}
++def insert(db, owner, body, state):
++    task_id, sid, now = (
++        store.uid("task"),
++        body.session_id or store.uid("session"),
++        store.now(),
++    )
++    db.execute(
++        "INSERT INTO tasks VALUES(?,?,?,?,?,?,?,?,?,?,?)",
++        (
++            task_id,
++            owner,
++            sid,
++            body.prompt,
++            body.mode,
++            "pending",
++            store.dumps(state),
++            "",
++            "",
++            now,
++            now,
++        ),
++    )
++    db.execute(
++        "INSERT INTO messages VALUES(?,?,?,?,?,?)",
++        (store.uid("msg"), owner, sid, "user", body.prompt, now),
++    )
++    return {"id": task_id, "session_id": sid, "status": "pending"}
 +
 +
-+def start(job,registry,running):
-+    task_id = job['id']
-+    job_task = asyncio.create_task(run_task(task_id,registry))
++def start(job, registry, running):
++    task_id = job["id"]
++    job_task = asyncio.create_task(run_task(task_id, registry))
 +    running[task_id] = job_task
-+    job_task.add_done_callback(lambda _:running.pop(task_id,None))
++    job_task.add_done_callback(lambda _: running.pop(task_id, None))
 +
 +
-+def active(db,owner):
-+    return db.execute("SELECT 1 FROM tasks WHERE owner=? AND status IN ('pending','running')",(owner,)).fetchone()
++def active(db, owner):
++    return db.execute(
++        "SELECT 1 FROM tasks WHERE owner=? AND status IN ('pending','running')",
++        (owner,),
++    ).fetchone()
 +
 +
-+def submit(owner,body,registry,running):
-+    state = prepare(owner,body)
++def submit(owner, body, registry, running):
++    state = prepare(owner, body)
 +    with store.db() as db:
-+        db.execute('BEGIN IMMEDIATE')
-+        if active(db,owner): raise HTTPException(409,'已有任务运行中')
-+        job = insert(db,owner,body,state)
-+    start(job,registry,running)
++        db.execute("BEGIN IMMEDIATE")
++        if active(db, owner):
++            raise HTTPException(409, "已有任务运行中")
++        job = insert(db, owner, body, state)
++    start(job, registry, running)
 +    return job
 +
 +
-+def tick(registry,running,now=None):
++def tick(registry, running, now=None):
 +    now = time.time() if now is None else now
-+    due = store.many('SELECT id FROM harness_schedules WHERE enabled=1 AND next_due<=? ORDER BY next_due LIMIT 100',(now,))
++    due = store.many(
++        "SELECT id FROM harness_schedules WHERE enabled=1 AND next_due<=? ORDER BY next_due LIMIT 100",
++        (now,),
++    )
 +    for item in due:
 +        with store.db() as db:
-+            db.execute('BEGIN IMMEDIATE')
-+            row = db.execute('SELECT * FROM harness_schedules WHERE id=? AND enabled=1 AND next_due<=?',(item['id'],now)).fetchone()
-+            if not row or active(db,row['owner']): continue
-+            next_due = row['next_due'] + (int((now-row['next_due']) // (row['minutes']*60))+1)*row['minutes']*60
-+            try:
-+                body = RunInput.model_validate_json(row['payload'])
-+                state = prepare(row['owner'],body)
-+            except (ValueError,HTTPException) as exc:
-+                message = exc.detail if isinstance(exc,HTTPException) else str(exc)
-+                db.execute('UPDATE harness_schedules SET last_error=?,next_due=? WHERE id=?',(message[:240],next_due,row['id']))
++            db.execute("BEGIN IMMEDIATE")
++            row = db.execute(
++                "SELECT * FROM harness_schedules WHERE id=? AND enabled=1 AND next_due<=?",
++                (item["id"], now),
++            ).fetchone()
++            if not row or active(db, row["owner"]):
 +                continue
-+            state['schedule_id'] = row['id']
-+            state['effort'] = row['effort']
-+            job = insert(db,row['owner'],body,state)
-+            db.execute("UPDATE harness_schedules SET next_due=?,last_task=?,last_error='' WHERE id=?",(next_due,job['id'],row['id']))
-+        mt = llm.request_model.set(row['model'])
-+        et = llm.request_effort.set(row['effort'])
-+        try: start(job,registry,running)
++            next_due = (
++                row["next_due"]
++                + (int((now - row["next_due"]) // (row["minutes"] * 60)) + 1)
++                * row["minutes"]
++                * 60
++            )
++            try:
++                body = RunInput.model_validate_json(row["payload"])
++                state = prepare(row["owner"], body)
++            except (ValueError, HTTPException) as exc:
++                message = exc.detail if isinstance(exc, HTTPException) else str(exc)
++                db.execute(
++                    "UPDATE harness_schedules SET last_error=?,next_due=? WHERE id=?",
++                    (message[:240], next_due, row["id"]),
++                )
++                continue
++            state["schedule_id"] = row["id"]
++            state["effort"] = row["effort"]
++            job = insert(db, row["owner"], body, state)
++            db.execute(
++                "UPDATE harness_schedules SET next_due=?,last_task=?,last_error='' WHERE id=?",
++                (next_due, job["id"], row["id"]),
++            )
++        mt = llm.request_model.set(row["model"])
++        et = llm.request_effort.set(row["effort"])
++        try:
++            start(job, registry, running)
 +        finally:
 +            llm.request_model.reset(mt)
 +            llm.request_effort.reset(et)
 +
 +
-+async def scheduler(registry,running):
++async def scheduler(registry, running):
 +    while True:
-+        try: tick(registry,running)
-+        except Exception: LOG.exception('定时任务轮询失败')
++        try:
++            tick(registry, running)
++        except Exception:
++            LOG.exception("定时任务轮询失败")
 +        await asyncio.sleep(5)
-+
 diff --git a/src/backend/app/harness/skills.py b/src/backend/app/harness/skills.py
 new file mode 100644
+index 0000000..dd148bd
 --- /dev/null
 +++ b/src/backend/app/harness/skills.py
-@@ -0,0 +1,178 @@
+@@ -0,0 +1,273 @@
 +"""Instruction-only skills. Discover metadata first and read resources on demand."""
++
 +import hashlib
 +import io
 +import json
@@ -1128,177 +1147,273 @@ new file mode 100644
 +from .. import storage as store
 +from ..config import settings
 +
-+NAME = re.compile(r'[a-z0-9]+(?:-[a-z0-9]+)*')
-+MENTION = re.compile(r'(?<![A-Za-z0-9_])\$([a-z0-9][a-z0-9-]*)\b')
++NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
++MENTION = re.compile(r"(?<![A-Za-z0-9_])\$([a-z0-9][a-z0-9-]*)\b")
 +MAX_PACKAGE = 512 * 1024
 +MAX_TEXT = 32 * 1024
-+RESOURCE_EXT = {'.md', '.txt', '.csv', '.json', '.yaml', '.yml'}
++RESOURCE_EXT = {".md", ".txt", ".csv", ".json", ".yaml", ".yml"}
 +
 +
 +def parse(text):
-+    lines = text.lstrip('\ufeff').splitlines()
-+    if not lines or lines[0].strip() != '---':
-+        raise ValueError('SKILL.md 需要 YAML 元数据')
++    lines = text.lstrip("\ufeff").splitlines()
++    if not lines or lines[0].strip() != "---":
++        raise ValueError("SKILL.md 需要 YAML 元数据")
 +    try:
-+        end = lines.index('---', 1)
-+        meta = yaml.safe_load('\n'.join(lines[1:end]))
++        end = lines.index("---", 1)
++        meta = yaml.safe_load("\n".join(lines[1:end]))
 +    except (ValueError, yaml.YAMLError, RecursionError) as exc:
-+        raise ValueError('技能 YAML 无效') from exc
++        raise ValueError("技能 YAML 无效") from exc
 +    meta = meta if isinstance(meta, dict) else {}
-+    name, desc = meta.get('name'), meta.get('description')
-+    body = '\n'.join(lines[end + 1:]).strip()
++    name, desc = meta.get("name"), meta.get("description")
++    body = "\n".join(lines[end + 1 :]).strip()
 +    if not isinstance(name, str) or len(name) > 64 or not NAME.fullmatch(name):
-+        raise ValueError('技能名须为 1–64 位小写字母、数字或连字符')
++        raise ValueError("技能名须为 1–64 位小写字母、数字或连字符")
 +    if not isinstance(desc, str) or not 1 <= len(desc.strip()) <= 1024 or not body:
-+        raise ValueError('请填写技能描述（最多 1024 字）和正文')
-+    return {'name': name, 'description': desc.strip()}, body
++        raise ValueError("请填写技能描述（最多 1024 字）和正文")
++    return {"name": name, "description": desc.strip()}, body
 +
 +
 +def safe_resource(path):
 +    p = PurePosixPath(path)
-+    return (not p.is_absolute() and len(p.parts) >= 2 and p.parts[0] in ('references', 'assets')
-+            and p.suffix.lower() in RESOURCE_EXT and '..' not in p.parts and '\\' not in path)
++    return (
++        not p.is_absolute()
++        and len(p.parts) >= 2
++        and p.parts[0] in ("references", "assets")
++        and p.suffix.lower() in RESOURCE_EXT
++        and ".." not in p.parts
++        and "\\" not in path
++    )
 +
 +
 +def unpack(raw, zipped):
 +    if len(raw) > MAX_PACKAGE:
-+        raise ValueError('技能包最大 512 KiB')
++        raise ValueError("技能包最大 512 KiB")
 +    resources = {}
 +    implicit = True
 +    try:
 +        if zipped:
 +            with zipfile.ZipFile(io.BytesIO(raw)) as z:
-+                files = [i for i in z.infolist() if not i.is_dir() and not i.filename.startswith('__MACOSX/')]
++                files = [
++                    i
++                    for i in z.infolist()
++                    if not i.is_dir() and not i.filename.startswith("__MACOSX/")
++                ]
 +                if len(files) > 64 or sum(f.file_size for f in files) > MAX_PACKAGE:
-+                    raise ValueError('技能包展开后超出容量限制')
++                    raise ValueError("技能包展开后超出容量限制")
 +                for f in files:
 +                    p = PurePosixPath(f.filename)
-+                    if p.is_absolute() or '..' in p.parts or '\\' in f.filename or f.flag_bits & 1:
-+                        raise ValueError('技能包路径或加密方式不受支持')
-+                roots = [f for f in files if PurePosixPath(f.filename).name == 'SKILL.md']
++                    if (
++                        p.is_absolute()
++                        or ".." in p.parts
++                        or "\\" in f.filename
++                        or f.flag_bits & 1
++                    ):
++                        raise ValueError("技能包路径或加密方式不受支持")
++                roots = [
++                    f for f in files if PurePosixPath(f.filename).name == "SKILL.md"
++                ]
 +                if len(roots) != 1 or roots[0].file_size > MAX_TEXT:
-+                    raise ValueError('每个包须包含一份至多 32 KiB 的 SKILL.md')
++                    raise ValueError("每个包须包含一份至多 32 KiB 的 SKILL.md")
 +                root = roots[0]
-+                prefix = root.filename[:-len('SKILL.md')]
-+                text = z.read(root).decode('utf-8-sig')
++                prefix = root.filename[: -len("SKILL.md")]
++                text = z.read(root).decode("utf-8-sig")
 +                paths = set()
 +                for f in files:
-+                    if f == root: continue
++                    if f == root:
++                        continue
 +                    path = f.filename.removeprefix(prefix)
 +                    if not f.filename.startswith(prefix) or path in paths:
-+                        raise ValueError('技能包包含根目录外或重复的文件')
++                        raise ValueError("技能包包含根目录外或重复的文件")
 +                    paths.add(path)
-+                    if path == 'agents/openai.yaml' and f.file_size <= MAX_TEXT:
++                    if path == "agents/openai.yaml" and f.file_size <= MAX_TEXT:
 +                        try:
 +                            cfg = yaml.safe_load(z.read(f))
-+                            if isinstance(cfg,dict) and isinstance(cfg.get('policy'),dict):
-+                                implicit = cfg['policy'].get('allow_implicit_invocation') is not False
++                            if isinstance(cfg, dict) and isinstance(
++                                cfg.get("policy"), dict
++                            ):
++                                implicit = (
++                                    cfg["policy"].get("allow_implicit_invocation")
++                                    is not False
++                                )
 +                        except yaml.YAMLError as exc:
-+                            raise ValueError('agents/openai.yaml 无效') from exc
++                            raise ValueError("agents/openai.yaml 无效") from exc
 +                    if safe_resource(path) and f.file_size <= MAX_TEXT:
-+                        try: resources[path] = z.read(f).decode('utf-8-sig')
-+                        except UnicodeDecodeError: pass
++                        try:
++                            resources[path] = z.read(f).decode("utf-8-sig")
++                        except UnicodeDecodeError:
++                            pass
 +        else:
-+            if len(raw) > MAX_TEXT: raise ValueError('SKILL.md 最大 32 KiB')
-+            text = raw.decode('utf-8-sig')
-+    except (UnicodeDecodeError, zipfile.BadZipFile, NotImplementedError, RuntimeError) as exc:
-+        raise ValueError('无法读取 UTF-8 技能文件或 ZIP') from exc
++            if len(raw) > MAX_TEXT:
++                raise ValueError("SKILL.md 最大 32 KiB")
++            text = raw.decode("utf-8-sig")
++    except (
++        UnicodeDecodeError,
++        zipfile.BadZipFile,
++        NotImplementedError,
++        RuntimeError,
++    ) as exc:
++        raise ValueError("无法读取 UTF-8 技能文件或 ZIP") from exc
 +    meta, body = parse(text)
-+    return {**meta,'implicit':implicit}, body, resources
++    return {**meta, "implicit": implicit}, body, resources
 +
 +
 +def project_entries():
-+    root = settings.root / '.agents' / 'skills'
-+    if root.is_symlink() or root.parent.is_symlink(): return
-+    for path in sorted(root.glob('*/SKILL.md')):
-+        if path.is_symlink() or path.parent.is_symlink() or path.stat().st_size > MAX_TEXT: continue
++    root = settings.root / ".agents" / "skills"
++    if root.is_symlink() or root.parent.is_symlink():
++        return
++    for path in sorted(root.glob("*/SKILL.md")):
++        if (
++            path.is_symlink()
++            or path.parent.is_symlink()
++            or path.stat().st_size > MAX_TEXT
++        ):
++            continue
 +        try:
-+            with path.open(encoding='utf-8-sig') as stream:
++            with path.open(encoding="utf-8-sig") as stream:
 +                header = []
 +                for line in stream:
 +                    header.append(line)
-+                    if len(header) > 1 and line.strip() == '---': break
-+            meta, _ = parse(''.join(header) + '\nbody')
-+            if meta['name'] == path.parent.name:
++                    if len(header) > 1 and line.strip() == "---":
++                        break
++            meta, _ = parse("".join(header) + "\nbody")
++            if meta["name"] == path.parent.name:
 +                yield meta, path
 +        except (UnicodeError, ValueError, OSError):
 +            continue
 +
 +
 +def catalog(owner):
-+    items = {m['name']: {**m, 'source': 'project'} for m, _ in project_entries()}
-+    for row in store.many('SELECT s.name,s.description,COALESCE(p.implicit,1) AS implicit FROM harness_skills s '
-+                          'LEFT JOIN harness_skill_sources p ON p.owner=s.owner AND p.name=s.name WHERE s.owner=?',(owner,)):
-+        items[row['name']] = {**row, 'implicit':bool(row['implicit']), 'source':'import'}
-+    return sorted(items.values(), key=lambda s: s['name'])
++    items = {m["name"]: {**m, "source": "project"} for m, _ in project_entries()}
++    for row in store.many(
++        "SELECT s.name,s.description,COALESCE(p.implicit,1) AS implicit FROM harness_skills s "
++        "LEFT JOIN harness_skill_sources p ON p.owner=s.owner AND p.name=s.name WHERE s.owner=?",
++        (owner,),
++    ):
++        items[row["name"]] = {
++            **row,
++            "implicit": bool(row["implicit"]),
++            "source": "import",
++        }
++    return sorted(items.values(), key=lambda s: s["name"])
 +
 +
 +def load(owner, name, resource=None):
-+    row = store.one('SELECT body,resources FROM harness_skills WHERE owner=? AND name=?', (owner, name))
++    row = store.one(
++        "SELECT body,resources FROM harness_skills WHERE owner=? AND name=?",
++        (owner, name),
++    )
 +    if row:
-+        resources = json.loads(row['resources'])
-+        body = row['body']
++        resources = json.loads(row["resources"])
++        body = row["body"]
 +    else:
-+        path = next((p for m, p in project_entries() if m['name'] == name), None)
-+        if not path: raise ValueError('技能不存在')
-+        _, body = parse(path.read_text(encoding='utf-8-sig'))
++        path = next((p for m, p in project_entries() if m["name"] == name), None)
++        if not path:
++            raise ValueError("技能不存在")
++        _, body = parse(path.read_text(encoding="utf-8-sig"))
 +        resources = {}
-+        for folder in ('references', 'assets'):
-+            for p in (path.parent / folder).rglob('*'):
++        for folder in ("references", "assets"):
++            for p in (path.parent / folder).rglob("*"):
 +                key = p.relative_to(path.parent).as_posix()
-+                if (safe_resource(key) and p.resolve().is_relative_to(path.parent.resolve())
-+                        and p.is_file() and p.stat().st_size <= MAX_TEXT):
++                if (
++                    safe_resource(key)
++                    and p.resolve().is_relative_to(path.parent.resolve())
++                    and p.is_file()
++                    and p.stat().st_size <= MAX_TEXT
++                ):
 +                    resources[key] = p
 +    if resource is not None:
-+        if resource not in resources: raise ValueError('技能资料不存在')
++        if resource not in resources:
++            raise ValueError("技能资料不存在")
 +        value = resources[resource]
-+        return {'path': resource, 'text': value.read_text(encoding='utf-8') if isinstance(value, Path) else value}
-+    return {'name': name, 'instructions': body, 'resources': sorted(resources),
-+            'sha256': hashlib.sha256(body.encode()).hexdigest()}
++        return {
++            "path": resource,
++            "text": value.read_text(encoding="utf-8")
++            if isinstance(value, Path)
++            else value,
++        }
++    return {
++        "name": name,
++        "instructions": body,
++        "resources": sorted(resources),
++        "sha256": hashlib.sha256(body.encode()).hexdigest(),
++    }
 +
 +
 +def tokens(text):
-+    words = set(re.findall(r'[a-z0-9][a-z0-9_-]+', text.lower()))
-+    for block in re.findall(r'[\u3400-\u9fff]+', text):
-+        words.update(block[i:i+2] for i in range(len(block)-1))
-+    return words - {'请问','可以','一下','如何','这个','一个','帮助','使用','需要','根据','生成','报告','输出','文件','步骤','执行','任务','数据','进行'}
++    words = set(re.findall(r"[a-z0-9][a-z0-9_-]+", text.lower()))
++    for block in re.findall(r"[\u3400-\u9fff]+", text):
++        words.update(block[i : i + 2] for i in range(len(block) - 1))
++    return words - {
++        "请问",
++        "可以",
++        "一下",
++        "如何",
++        "这个",
++        "一个",
++        "帮助",
++        "使用",
++        "需要",
++        "根据",
++        "生成",
++        "报告",
++        "输出",
++        "文件",
++        "步骤",
++        "执行",
++        "任务",
++        "数据",
++        "进行",
++    }
 +
 +
-+def prompt_catalog(items,prompt,budget=8000):
-+    words=tokens(prompt)
-+    ordered=sorted(items,key=lambda s:-len(words & tokens(s['description']+' '+s['name'])))
-+    result=[]
++def prompt_catalog(items, prompt, budget=8000):
++    words = tokens(prompt)
++    ordered = sorted(
++        items, key=lambda s: -len(words & tokens(s["description"] + " " + s["name"]))
++    )
++    result = []
 +    for item in ordered:
-+        meta={'name':item['name'],'description':item['description'][:320]}
-+        size=len(meta['name'])+len(meta['description'])+35
-+        if budget<size: break
++        meta = {"name": item["name"], "description": item["description"][:320]}
++        size = len(meta["name"]) + len(meta["description"]) + 35
++        if budget < size:
++            break
 +        result.append(meta)
-+        budget-=size
++        budget -= size
 +    return result
 +
 +
 +def match(prompt, items):
 +    named = MENTION.findall(prompt)
 +    if named:
-+        if len(set(named)) > 1: raise ValueError('每轮可指定一项技能')
-+        if not any(s['name'] == named[0] for s in items): raise ValueError('未找到技能 $' + named[0])
-+        return named[0], 'explicit'
-+    if re.search(r'(读取|打开|列出).{0,4}文件|文件(清单|列表|内容)',prompt):
-+        return None,None
++        if len(set(named)) > 1:
++            raise ValueError("每轮可指定一项技能")
++        if not any(s["name"] == named[0] for s in items):
++            raise ValueError("未找到技能 $" + named[0])
++        return named[0], "explicit"
++    if re.search(r"(读取|打开|列出).{0,4}文件|文件(清单|列表|内容)", prompt):
++        return None, None
 +    words = tokens(prompt)
-+    items = [s for s in items if s.get('implicit',True)]
-+    scores = [(len(words & tokens(s['description'] + ' ' + s['name'])), s['name']) for s in items]
++    items = [s for s in items if s.get("implicit", True)]
++    scores = [
++        (len(words & tokens(s["description"] + " " + s["name"])), s["name"])
++        for s in items
++    ]
 +    scores.sort(reverse=True)
-+    if scores and scores[0][0] >= 2 and (len(scores) == 1 or scores[0][0] > scores[1][0]):
-+        return scores[0][1], 'description'
++    if (
++        scores
++        and scores[0][0] >= 2
++        and (len(scores) == 1 or scores[0][0] > scores[1][0])
++    ):
++        return scores[0][1], "description"
 +    return None, None
-+
 diff --git a/src/backend/app/harness/tools.py b/src/backend/app/harness/tools.py
 new file mode 100644
+index 0000000..75add66
 --- /dev/null
 +++ b/src/backend/app/harness/tools.py
-@@ -0,0 +1,140 @@
+@@ -0,0 +1,269 @@
 +"""Scoped adapters for the existing A4G executor."""
++
 +import asyncio
 +import hashlib
 +from pathlib import Path
@@ -1326,39 +1441,80 @@ new file mode 100644
 +
 +
 +class Lookup(ToolArguments):
-+    query: str = Field(min_length=1,max_length=180)
++    query: str = Field(min_length=1, max_length=180)
 +
 +
 +async def bos_lookup(args, context):
 +    from ..bos.repository import fields
++
 +    needle = args.query.casefold()
-+    rows = [f for f in fields(context.owner) if any(needle in str(f.get(k,'')).casefold() for k in ('key','label','aliases'))]
-+    return {'total':len(rows),'fields':[{k:f.get(k) for k in ('key','label','unit','description','metadata_status')} for f in rows[:12]]}
++    rows = [
++        f
++        for f in fields(context.owner)
++        if any(
++            needle in str(f.get(k, "")).casefold() for k in ("key", "label", "aliases")
++        )
++    ]
++    return {
++        "total": len(rows),
++        "fields": [
++            {
++                k: f.get(k)
++                for k in ("key", "label", "unit", "description", "metadata_status")
++            }
++            for f in rows[:12]
++        ],
++    }
 +
 +
 +async def web_lookup(args, context):
 +    from ..tools.web_search import search_web
++
 +    return await search_web(args.query)
 +
 +
 +class Note(ToolArguments):
-+    name: str = Field(min_length=1,max_length=120)
-+    text: str = Field(min_length=1,max_length=32000)
++    name: str = Field(min_length=1, max_length=120)
++    text: str = Field(min_length=1, max_length=32000)
 +
 +
-+async def save_note(args,context):
++async def save_note(args, context):
 +    name = args.name.strip()
-+    if (Path(name).suffix.lower() not in ('.md','.txt') or '/' in name or chr(92) in name
-+            or any(ord(c)<32 for c in name)):
-+        raise ValueError('生成文件需要 .md 或 .txt 文件名')
++    if (
++        Path(name).suffix.lower() not in (".md", ".txt")
++        or "/" in name
++        or chr(92) in name
++        or any(ord(c) < 32 for c in name)
++    ):
++        raise ValueError("生成文件需要 .md 或 .txt 文件名")
 +    digest = hashlib.sha256(args.text.encode()).hexdigest()
-+    key = 'note_'+hashlib.sha256((context.task_id+'\u0000'+name+'\u0000'+digest).encode()).hexdigest()
-+    metadata = {'sha256':digest,'task_id':context.task_id,'size_bytes':len(args.text.encode()),'processing_status':'generated'}
-+    store.execute('INSERT OR IGNORE INTO assets VALUES(?,?,?,?,?,?,?)',
-+                  (key,context.owner,name,'attachment',args.text,store.dumps(metadata),store.now()))
-+    outputs = context.state.setdefault('generated_files',{})
++    key = (
++        "note_"
++        + hashlib.sha256(
++            (context.task_id + "\u0000" + name + "\u0000" + digest).encode()
++        ).hexdigest()
++    )
++    metadata = {
++        "sha256": digest,
++        "task_id": context.task_id,
++        "size_bytes": len(args.text.encode()),
++        "processing_status": "generated",
++    }
++    store.execute(
++        "INSERT OR IGNORE INTO assets VALUES(?,?,?,?,?,?,?)",
++        (
++            key,
++            context.owner,
++            name,
++            "attachment",
++            args.text,
++            store.dumps(metadata),
++            store.now(),
++        ),
++    )
++    outputs = context.state.setdefault("generated_files", {})
 +    outputs[key] = name
-+    return {'file_id':key,'name':name,'sha256':digest}
++    return {"file_id": key, "name": name, "sha256": digest}
 +
 +
 +class Clarify(ToolArguments):
@@ -1366,108 +1522,1514 @@ new file mode 100644
 +
 +
 +async def load_skill(args, context):
-+    allowed = [s for s in skills.catalog(context.owner) if s['name']==args.name]
-+    if allowed and not allowed[0].get('implicit',True) and not (context.state.get('skill_reason')=='explicit' and context.state.get('skill')==args.name):
-+        raise ValueError('此技能需要用 $名称 显式指定')
++    allowed = [s for s in skills.catalog(context.owner) if s["name"] == args.name]
++    if (
++        allowed
++        and not allowed[0].get("implicit", True)
++        and not (
++            context.state.get("skill_reason") == "explicit"
++            and context.state.get("skill") == args.name
++        )
++    ):
++        raise ValueError("此技能需要用 $名称 显式指定")
 +    result = skills.load(context.owner, args.name)
-+    context.state.setdefault('loaded_skills', {})[args.name] = result['sha256']
++    context.state.setdefault("loaded_skills", {})[args.name] = result["sha256"]
 +    return result
 +
 +
 +async def read_resource(args, context):
-+    if args.name not in context.state.get('loaded_skills', {}):
-+        raise ValueError('请先加载这项技能')
++    if args.name not in context.state.get("loaded_skills", {}):
++        raise ValueError("请先加载这项技能")
 +    return skills.load(context.owner, args.name, args.path)
 +
 +
 +def files(owner, ids):
-+    if not ids: return []
-+    placeholders = ','.join('?' for _ in ids)
-+    return store.many(f"SELECT id,name,kind FROM assets WHERE owner=? AND id IN ({placeholders}) ORDER BY name,id",
-+                      (owner, *ids))
++    if not ids:
++        return []
++    placeholders = ",".join("?" for _ in ids)
++    return store.many(
++        f"SELECT id,name,kind FROM assets WHERE owner=? AND id IN ({placeholders}) ORDER BY name,id",
++        (owner, *ids),
++    )
 +
 +
 +async def list_files(args, context):
-+    return {'files': files(context.owner, context.state['file_ids'])}
++    return {"files": files(context.owner, context.state["file_ids"])}
 +
 +
 +async def read_file(args, context):
 +    a = store.get_asset(args.file_id, context.owner)
-+    content = a['content']
-+    if a['kind'] == 'attachment' and a['metadata'].get('original_key'):
-+        if Path(a['name']).suffix.lower() not in ('.md','.txt','.json','.csv','.yaml','.yml','.log'):
-+            raise ValueError('原件已归档；此类型尚无文本解析器')
++    content = a["content"]
++    if a["kind"] == "attachment" and a["metadata"].get("original_key"):
++        if Path(a["name"]).suffix.lower() not in (
++            ".md",
++            ".txt",
++            ".json",
++            ".csv",
++            ".yaml",
++            ".yml",
++            ".log",
++        ):
++            raise ValueError("原件已归档；此类型尚无文本解析器")
 +        try:
-+            content = (await asyncio.to_thread(read_original, a)).decode('utf-8-sig')
++            content = (await asyncio.to_thread(read_original, a)).decode("utf-8-sig")
 +        except UnicodeDecodeError as exc:
-+            raise ValueError('附件不是 UTF-8 文本') from exc
++            raise ValueError("附件不是 UTF-8 文本") from exc
 +    end = min(len(content), args.offset + 4000)
-+    return {'file_id': a['id'], 'name': a['name'], 'offset': args.offset,
-+            'text': content[args.offset:end], 'next_offset': end if end < len(content) else None}
++    return {
++        "file_id": a["id"],
++        "name": a["name"],
++        "offset": args.offset,
++        "text": content[args.offset : end],
++        "next_offset": end if end < len(content) else None,
++    }
 +
 +
 +async def ask_user(args, context):
-+    context.state['clarification'] = args.question
-+    return {'question': args.question}
++    context.state["clarification"] = args.question
++    return {"question": args.question}
 +
 +
 +def validate_scope(call, state):
-+    allowed = set(state['file_ids']) | set(state.get('generated_files',{}))
-+    allowed.update(state[k] for k in ('classified_id','statistics_id','evidence_id','report_id') if state.get(k))
-+    for key in ('file_id','dataset_id','statistics_id','evidence_id'):
++    allowed = set(state["file_ids"]) | set(state.get("generated_files", {}))
++    allowed.update(
++        state[k]
++        for k in ("classified_id", "statistics_id", "evidence_id", "report_id")
++        if state.get(k)
++    )
++    for key in ("file_id", "dataset_id", "statistics_id", "evidence_id"):
 +        if key in call.arguments and call.arguments[key] not in allowed:
-+            raise ValueError('工具输入不在本轮资料范围内')
++            raise ValueError("工具输入不在本轮资料范围内")
 +
 +
 +def registry():
 +    result = build_power_registry()
 +    for t in build_registry().available_specs():
-+        if t.tool_id not in result.tools: result.register(t)
++        if t.tool_id not in result.tools:
++            result.register(t)
 +    for name, label, description, schema, fn in [
-+        ('mcp_discover','发现 MCP 工具','列出可用 MCP 服务；指定服务名可获取工具和输入契约。',mcp.Discover,mcp.discover),
-+        ('mcp_call','调用 MCP 工具','在配置的服务上调用获准工具，参数须符合发现的 schema。',mcp.Invoke,mcp.invoke),
-+        ('bos_lookup','查 BOS 字段','查找本账号可见的 BOS 字段定义、单位及核对状态。',Lookup,bos_lookup),
-+        ('web_lookup','搜索网页','本轮允许联网时，用公开查询检索网页来源。',Lookup,web_lookup),
-+        ('load_skill','加载技能','按名称读取技能的操作说明和资源目录。',SkillName,load_skill),
-+        ('read_skill_resource','读取技能资料','按已加载技能的资源目录读取模板或参考资料。',Resource,read_resource),
-+        ('list_files','列出本轮文件','查看本轮文件的名称、类型和 ID。',ToolArguments,list_files),
-+        ('save_note','保存任务文件','根据已获取材料新建可下载的 Markdown 或 TXT 文件，返回本轮文件 ID。',Note,save_note),
-+        ('read_file','读取文件','分页读取本轮文件的原文，每页最多 4000 字。',FilePage,read_file),
-+        ('ask_user','请求补充','条件缺失时记录一个具体问题并暂停任务。',Clarify,ask_user),
++        (
++            "mcp_discover",
++            "发现 MCP 工具",
++            "列出可用 MCP 服务；指定服务名可获取工具和输入契约。",
++            mcp.Discover,
++            mcp.discover,
++        ),
++        (
++            "mcp_call",
++            "调用 MCP 工具",
++            "在配置的服务上调用获准工具，参数须符合发现的 schema。",
++            mcp.Invoke,
++            mcp.invoke,
++        ),
++        (
++            "bos_lookup",
++            "查 BOS 字段",
++            "查找本账号可见的 BOS 字段定义、单位及核对状态。",
++            Lookup,
++            bos_lookup,
++        ),
++        (
++            "web_lookup",
++            "搜索网页",
++            "本轮允许联网时，用公开查询检索网页来源。",
++            Lookup,
++            web_lookup,
++        ),
++        (
++            "load_skill",
++            "加载技能",
++            "按名称读取技能的操作说明和资源目录。",
++            SkillName,
++            load_skill,
++        ),
++        (
++            "read_skill_resource",
++            "读取技能资料",
++            "按已加载技能的资源目录读取模板或参考资料。",
++            Resource,
++            read_resource,
++        ),
++        (
++            "list_files",
++            "列出本轮文件",
++            "查看本轮文件的名称、类型和 ID。",
++            ToolArguments,
++            list_files,
++        ),
++        (
++            "save_note",
++            "保存任务文件",
++            "根据已获取材料新建可下载的 Markdown 或 TXT 文件，返回本轮文件 ID。",
++            Note,
++            save_note,
++        ),
++        (
++            "read_file",
++            "读取文件",
++            "分页读取本轮文件的原文，每页最多 4000 字。",
++            FilePage,
++            read_file,
++        ),
++        (
++            "ask_user",
++            "请求补充",
++            "条件缺失时记录一个具体问题并暂停任务。",
++            Clarify,
++            ask_user,
++        ),
 +    ]:
-+        result.register(ToolSpec(name,label,description,schema,fn))
++        result.register(ToolSpec(name, label, description, schema, fn))
 +    return result
+diff --git a/src/backend/app/main.py b/src/backend/app/main.py
+index 48ca4d1..dbfdf19 100644
+--- a/src/backend/app/main.py
++++ b/src/backend/app/main.py
+@@ -26,6 +26,11 @@ from .bos import repository as bos_store
+ from .bos.routes import build_router as build_bos_router
+ from . import local_demo, optimization, reference, unified, sessions, scoped_memory
+ 
++from .harness import service as harness_service
++from .harness.routes import build_router as harness_router
++from .harness.tools import registry as build_harness_registry
 +
-diff --git a/.agents/skills/line-loading/SKILL.md b/.agents/skills/line-loading/SKILL.md
++harness_registry=build_harness_registry()
+ registry=build_power_registry()
+ running: dict[str,asyncio.Task]={}
+ 
+@@ -38,7 +43,11 @@ async def lifespan(app):
+     optimization.init()
+     local_demo.init()
+     sessions.init()
++    harness_service.init()
++    clock=asyncio.create_task(harness_service.scheduler(harness_registry,running))
+     yield
++    clock.cancel()
++    await asyncio.gather(clock,return_exceptions=True)
+     pending=list(running.values())
+     for task in pending: task.cancel()
+     if pending: await asyncio.gather(*pending,return_exceptions=True)
+@@ -486,6 +495,7 @@ app.include_router(review_router(actor))
+ from .evaluation import build_evaluation_router
+ app.include_router(build_evaluation_router(actor))
+ app.include_router(build_bos_router(actor))
++app.include_router(harness_router(actor,harness_registry,running))
+ app.include_router(sessions.build_router(actor))
+ app.include_router(scoped_memory.build_router(actor))
+ app.include_router(unified.build_router(actor))
+diff --git a/src/backend/app/tools/business.py b/src/backend/app/tools/business.py
+index edc477c..c413519 100644
+--- a/src/backend/app/tools/business.py
++++ b/src/backend/app/tools/business.py
+@@ -142,7 +142,7 @@ async def aggregate_feedback(args, context):
+     return {'statistics_id':out['id'], **result}
+ 
+ async def search_knowledge(args, context):
+-    hits = rag.search(context.owner,args.query,args.top_k)
++    hits = rag.search(context.owner,args.query,args.top_k,document_ids=context.state.get('file_ids'))
+     out = store.asset(context.owner,'规范检索证据','evidence',store.dumps(hits),{'query':args.query})
+     context.state['evidence_id'] = out['id']
+     context.state['citations'] = hits
+diff --git a/src/frontend/src/components/ChatWorkspace.tsx b/src/frontend/src/components/ChatWorkspace.tsx
+index 9f8447e..aa99b13 100644
+--- a/src/frontend/src/components/ChatWorkspace.tsx
++++ b/src/frontend/src/components/ChatWorkspace.tsx
+@@ -120,6 +120,7 @@ export default function ChatWorkspace(p:Props){
+   const q=question.trim();
+   if(!q||busyRef.current||files.uploading||loading)return;
+   if(files.pending.length){setError('请重试或移除上传失败的文件。');return;}
++  const consultSkills=!manualMode.current || /\$[a-z0-9]/.test(q);
+   const route=manualMode.current?workMode:inferMode(q,docs.length>0,tables.length>0,priorMode.current);
+ 
+   if(route==='upstream'&&docs.length>8){setError('资料问答每轮最多选择 8 份知识文档。');return;}
+@@ -127,7 +128,7 @@ export default function ChatWorkspace(p:Props){
+   const sid=session||crypto.randomUUID();
+   setSession(sid);p.onSessionChange(sid);
+   manualMode.current=false;priorMode.current=route;setWorkMode(route);
+-  if(route==='unified'&&p.onBosGoal(q,sid)){priorMode.current='unified';returningFromWork.current=true;workOffscreen.current=false;return;}
++
+   busyRef.current=true;setBusy(true);p.onBusy(true);setError('');setQuestion('');stick.current=true;setAtBottom(true);
+   const id=crypto.randomUUID(),controller=new AbortController();abort.current=controller;liveTask.current='';
+   setTurns(v=>[...v,{id:id+'u',role:'user',kind:modeKind[route],content:q,files:files.selected},{id,role:'assistant',kind:modeKind[route],content:'',status:'streaming',sources:[],steps:[]}]);setInspected(id);
+@@ -142,7 +143,17 @@ export default function ChatWorkspace(p:Props){
+    if(event==='done')update(id,t=>({...t,status:'complete',taskId:data.task_id||liveTask.current||undefined}));
+   };
+   try{
+-   if(route==='unified'){
++   const matched=consultSkills?await api('/harness/resolve',{prompt:q,mode:p.mode,file_ids:files.selected.map(f=>f.id)},controller.signal):null;
++   if(matched?.skill || matched?.file_action){
++    setWorkMode('unified');priorMode.current='unified';
++    setTurns(v=>v.map(t=>t.id===id||t.id===id+'u'?{...t,kind:'work'}:t));
++    const job=await api('/harness/runs',{prompt:q,mode:p.mode,session_id:sid,skill_hint:matched.skill||null,file_ids:files.selected.map(f=>f.id),web_enabled:webEnabled},controller.signal);
++    liveTask.current=job.id;
++    await readEventStream('/tasks/'+job.id+'/events',undefined,controller.signal,receive);
++   }else if(route==='unified'&&p.onBosGoal(q,sid)){
++    setTurns(v=>v.filter(t=>t.id!==id&&t.id!==id+'u'));
++    setQuestion(q);priorMode.current='unified';returningFromWork.current=true;workOffscreen.current=false;
++   }else if(route==='unified'){
+     returningFromWork.current=true;workOffscreen.current=false;
+     const resolved=await api('/intake/resolve',{text:q,scope:{scene,snapshot},document_selected:false,session_id:sid},controller.signal);
+     if(resolved.contract){
+diff --git a/src/frontend/src/components/HarnessPanel.tsx b/src/frontend/src/components/HarnessPanel.tsx
 new file mode 100644
+index 0000000..fd2c570
 --- /dev/null
-+++ b/.agents/skills/line-loading/SKILL.md
-@@ -0,0 +1,6 @@
-+---
-+name: line-loading
-+description: 检查线路 CSV 的有功越限、统计线路负载率并生成线路巡检报告。Use for line loading reports.
-+---
-+先检查所选线路数据的列和行，再按指定线路计算有功负载率。检索本轮资料空间中的依据，生成报告并回读已验证的报告标识。缺少线路数据时询问用户。仅解释上传样本。
++++ b/src/frontend/src/components/HarnessPanel.tsx
+@@ -0,0 +1,561 @@
++import { useEffect, useRef, useState } from "react";
++import { uploadWorkspaceFile, type WorkspaceFile } from "./workspace-files";
++import "./harness.css";
 +
-diff --git a/.agents/skills/material-review/SKILL.md b/.agents/skills/material-review/SKILL.md
++type Skill = { name: string; description: string; source: string };
++type Space = { id: string; name: string; file_ids: string[] };
++type Tool = { id: string; name: string; description: string };
++type Schedule = {
++  id: string;
++  minutes: number;
++  enabled: number;
++  next_due: number;
++  input: { prompt: string; mode: string };
++  last_task?: string;
++  last_status?: string;
++  last_error?: string;
++  task_error?: string;
++};
++type Task = {
++  id: string;
++  status: string;
++  result: string;
++  error: string;
++  state: {
++    report_id?: string;
++    generated_files?: Record<string, string>;
++    skill?: string;
++    skill_reason?: string;
++  };
++  events: {
++    seq: number;
++    type: string;
++    title: string;
++    payload: Record<string, unknown>;
++  }[];
++};
++type Props = {
++  mode: "live" | "demo";
++  assets: WorkspaceFile[];
++  refresh: () => Promise<unknown>;
++};
++
++async function request<T>(
++  path: string,
++  method = "GET",
++  data?: unknown,
++): Promise<T> {
++  const response = await fetch("/api" + path, {
++    method,
++    headers: data === undefined ? {} : { "Content-Type": "application/json" },
++    body: data === undefined ? undefined : JSON.stringify(data),
++  });
++  if (!response.ok) {
++    const err = await response.json();
++    throw new Error(
++      typeof err.detail === "string" ? err.detail : "输入未通过校验",
++    );
++  }
++  return response.json();
++}
++const statusNames: Record<string, string> = {
++  succeeded: "完成",
++  waiting_input: "待补充",
++  running: "运行中",
++  pending: "排队中",
++  failed: "失败",
++  cancelled: "已取消",
++  interrupted: "已中断",
++};
++export default function HarnessPanel({ mode, assets, refresh }: Props) {
++  const [catalog, setCatalog] = useState<{
++    skills: Skill[];
++    spaces: Space[];
++    tools: Tool[];
++  }>({ skills: [], spaces: [], tools: [] });
++  const [schedules, setSchedules] = useState<Schedule[]>([]),
++    [prompt, setPrompt] = useState(""),
++    [space, setSpace] = useState(""),
++    [minutes, setMinutes] = useState(60),
++    [web, setWeb] = useState(false);
++  const [spaceName, setSpaceName] = useState(""),
++    [ids, setIds] = useState<string[]>([]),
++    [editing, setEditing] = useState("");
++  const [taskId, setTaskId] = useState(""),
++    [task, setTask] = useState<Task | null>(null),
++    [message, setMessage] = useState(""),
++    [busy, setBusy] = useState(false);
++  const [detail, setDetail] = useState("");
++  const importRef = useRef<HTMLInputElement>(null),
++    fileRef = useRef<HTMLInputElement>(null);
++  async function reload() {
++    const [c, s] = await Promise.all([
++      request<typeof catalog>("/harness/catalog"),
++      request<Schedule[]>("/harness/schedules"),
++    ]);
++    setCatalog(c);
++    setSchedules(s);
++  }
++  useEffect(() => {
++    reload().catch((e) => setMessage(e.message));
++    const timer = setInterval(
++      () =>
++        request<Schedule[]>("/harness/schedules")
++          .then(setSchedules)
++          .catch(() => {}),
++      6000,
++    );
++    return () => clearInterval(timer);
++  }, []);
++  useEffect(() => {
++    if (!taskId) return;
++    let alive = true;
++    let timer: ReturnType<typeof setTimeout>;
++    async function poll() {
++      try {
++        const t = await request<Task>("/tasks/" + taskId);
++        if (!alive) return;
++        setTask(t);
++        if (["pending", "running"].includes(t.status))
++          timer = setTimeout(poll, 500);
++        else await refresh();
++      } catch (e) {
++        if (alive) setMessage((e as Error).message);
++      }
++    }
++    void poll();
++    return () => {
++      alive = false;
++      clearTimeout(timer);
++    };
++  }, [taskId]);
++  async function act(fn: () => Promise<void>) {
++    setBusy(true);
++    setMessage("");
++    try {
++      await fn();
++    } catch (e) {
++      setMessage((e as Error).message);
++    } finally {
++      setBusy(false);
++    }
++  }
++  function edit(s?: Space) {
++    setEditing(s?.id || "");
++    setSpaceName(s?.name || "");
++    setIds(s?.file_ids || []);
++  }
++  async function submit(repeat: boolean) {
++    const input = {
++      prompt: prompt.trim(),
++      mode,
++      space_id: space || null,
++      web_enabled: web,
++    };
++    if (repeat) {
++      await request("/harness/schedules", "POST", { ...input, minutes });
++      await reload();
++      setMessage("定时任务已保存");
++    } else {
++      const job = await request<{ id: string }>("/harness/runs", "POST", input);
++      setTask(null);
++      setTaskId(job.id);
++    }
++  }
++  const pending = task && ["pending", "running"].includes(task.status);
++  return (
++    <section className="harness">
++      <header className="page-heading">
++        <div>
++          <h1>智能体工作台</h1>
++          <p>选择资料，运行技能，查看每一步的工具结果。</p>
++        </div>
++      </header>
++      <div className="harness-layout">
++        <div>
++          <section className="harness-card">
++            <h2>运行任务</h2>
++            <label>
++              任务指令
++              <textarea
++                rows={3}
++                value={prompt}
++                onChange={(e) => setPrompt(e.target.value)}
++                placeholder="例如：检索资料空间，摘录线路巡检依据"
++              />
++            </label>
++            <label>
++              资料空间
++              <select value={space} onChange={(e) => setSpace(e.target.value)}>
++                <option value="">本轮无文件</option>
++                {catalog.spaces.map((s) => (
++                  <option key={s.id} value={s.id}>
++                    {s.name} · {s.file_ids.length} 份文件
++                  </option>
++                ))}
++              </select>
++            </label>
++            <div className="harness-actions">
++              <button
++                className="primary"
++                disabled={busy || !!pending || !prompt.trim()}
++                onClick={() => act(() => submit(false))}
++              >
++                运行任务
++              </button>
++              <label>
++                <input
++                  type="checkbox"
++                  checked={web}
++                  onChange={(e) => setWeb(e.target.checked)}
++                />
++                允许网页检索
++              </label>
++              <small>{mode === "live" ? "在线模型" : "本地规则"}</small>
++            </div>
++            <details>
++              <summary>定时运行</summary>
++              <label>
++                间隔（分钟）
++                <input
++                  type="number"
++                  min={1}
++                  max={525600}
++                  value={minutes}
++                  onChange={(e) => setMinutes(Number(e.target.value))}
++                />
++              </label>
++              <p>
++                服务运行时按间隔执行。关机错过的周期会在下次启动时合并为一次。
++              </p>
++              <button
++                className="secondary"
++                disabled={busy || !prompt.trim() || minutes < 1}
++                onClick={() => act(() => submit(true))}
++              >
++                保存定时任务
++              </button>
++            </details>
++          </section>
++          {message && (
++            <p className="harness-status" role="status">
++              {message}
++            </p>
++          )}
++          {task && (
++            <section className="harness-card">
++              <h2>运行结果 · {statusNames[task.status] || task.status}</h2>
++              {task.state.skill && (
++                <p>
++                  技能 <code>{task.state.skill}</code> ·{" "}
++                  {task.state.skill_reason === "explicit"
++                    ? "显式指定"
++                    : task.state.skill_reason === "model"
++                      ? "模型选择"
++                      : "描述匹配"}
++                </p>
++              )}
++              <pre>{task.error || task.result}</pre>
++              <div className="harness-actions">
++                {task.state.report_id && (
++                  <a href={"/api/assets/" + task.state.report_id + "/download"}>
++                    下载报告
++                  </a>
++                )}
++                {Object.entries(task.state.generated_files || {}).map(
++                  ([id, name]) => (
++                    <a key={id} href={"/api/assets/" + id + "/download"}>
++                      {name}
++                    </a>
++                  ),
++                )}
++                <a href={"/api/tasks/" + task.id + "/trace"}>下载执行轨迹</a>
++                {pending && (
++                  <button
++                    className="secondary"
++                    onClick={() =>
++                      act(async () => {
++                        await request(
++                          "/tasks/" + task.id + "/cancel",
++                          "POST",
++                          {},
++                        );
++                      })
++                    }
++                  >
++                    停止
++                  </button>
++                )}
++              </div>
++              {task.events
++                .filter((e) =>
++                  ["tool_completed", "tool_failed"].includes(e.type),
++                )
++                .map((e) => (
++                  <details key={e.seq}>
++                    <summary>
++                      {e.type === "tool_failed" ? "失败" : "完成"} · {e.title}
++                    </summary>
++                    <pre>
++                      {JSON.stringify(
++                        e.payload.output ?? e.payload.error,
++                        null,
++                        2,
++                      )}
++                    </pre>
++                  </details>
++                ))}
++            </section>
++          )}
++          <section className="harness-card">
++            <h2>定时任务</h2>
++            {!schedules.length && <p>暂无定时任务。</p>}
++            {schedules.map((s) => (
++              <article key={s.id}>
++                <strong>{s.input.prompt}</strong>
++                <p>
++                  {s.input.mode === "demo" ? "本地规则" : "在线模型"} · 每{" "}
++                  {s.minutes} 分钟 ·{" "}
++                  {s.enabled
++                    ? "下次 " + new Date(s.next_due * 1000).toLocaleString()
++                    : "已暂停"}
++                </p>
++                {(s.last_error || s.task_error) && (
++                  <p>{s.last_error || s.task_error}</p>
++                )}
++                <div className="harness-actions">
++                  {s.last_task && (
++                    <button
++                      className="secondary"
++                      onClick={() => setTaskId(s.last_task!)}
++                    >
++                      最近运行 · {statusNames[s.last_status || ""]}
++                    </button>
++                  )}
++                  <button
++                    className="secondary"
++                    disabled={busy}
++                    onClick={() =>
++                      act(async () => {
++                        await request("/harness/schedules/" + s.id, "PATCH", {
++                          enabled: !s.enabled,
++                        });
++                        await reload();
++                      })
++                    }
++                  >
++                    {s.enabled ? "暂停" : "恢复"}
++                  </button>
++                  <button
++                    className="secondary"
++                    disabled={busy}
++                    onClick={() =>
++                      act(async () => {
++                        await request("/harness/schedules/" + s.id, "DELETE");
++                        await reload();
++                      })
++                    }
++                  >
++                    移除计划
++                  </button>
++                </div>
++              </article>
++            ))}
++          </section>
++        </div>
++        <div>
++          <section className="harness-card">
++            <h2>Skills</h2>
++            <input
++              hidden
++              type="file"
++              accept=".md,.zip"
++              ref={importRef}
++              onChange={(e) => {
++                const f = e.target.files?.[0];
++                e.target.value = "";
++                if (f)
++                  act(async () => {
++                    const r = await fetch(
++                      "/api/harness/skills?filename=" +
++                        encodeURIComponent(f.name),
++                      { method: "POST", body: f },
++                    );
++                    const d = await r.json();
++                    if (!r.ok) throw new Error(d.detail);
++                    await reload();
++                    setMessage("已导入 $" + d.name);
++                  });
++              }}
++            />
++            <button
++              className="secondary"
++              disabled={busy}
++              onClick={() => importRef.current?.click()}
++            >
++              导入 SKILL.md 或 ZIP
++            </button>
++            {catalog.skills.map((s) => (
++              <article key={s.name}>
++                <code>${s.name}</code>
++                <small>
++                  {s.source === "project" ? "项目技能" : "我的技能"}
++                </small>
++                <p>{s.description}</p>
++                <div className="harness-actions">
++                  <button
++                    className="secondary"
++                    onClick={() =>
++                      setPrompt(
++                        "$" +
++                          s.name +
++                          " " +
++                          prompt.replace(/^\$[a-z0-9-]+\s*/, ""),
++                      )
++                    }
++                  >
++                    使用
++                  </button>
++                  <button
++                    className="secondary"
++                    onClick={() =>
++                      act(async () => {
++                        const d = await request<{
++                          instructions: string;
++                          resources: string[];
++                        }>("/harness/skills/" + s.name);
++                        setDetail(
++                          d.instructions + "\n" + d.resources.join("\n"),
++                        );
++                      })
++                    }
++                  >
++                    查看说明
++                  </button>
++                  {s.source === "import" && (
++                    <a href={"/api/harness/skills/" + s.name + "/download"}>
++                      下载原包
++                    </a>
++                  )}
++                  {s.source === "import" && (
++                    <button
++                      className="secondary"
++                      onClick={() =>
++                        act(async () => {
++                          await request("/harness/skills/" + s.name, "DELETE");
++                          setDetail("");
++                          await reload();
++                        })
++                      }
++                    >
++                      移除
++                    </button>
++                  )}
++                </div>
++              </article>
++            ))}
++            {detail && <pre>{detail}</pre>}
++          </section>
++          <section className="harness-card">
++            <h2>资料空间</h2>
++            {catalog.spaces.map((s) => (
++              <button className="secondary" key={s.id} onClick={() => edit(s)}>
++                {s.name} · 编辑
++              </button>
++            ))}
++            <label>
++              空间名称
++              <input
++                value={spaceName}
++                maxLength={80}
++                onChange={(e) => setSpaceName(e.target.value)}
++                placeholder="例如：线路巡检"
++              />
++            </label>
++            <div className="harness-files">
++              {assets.map((a) => (
++                <label key={a.id}>
++                  <input
++                    type="checkbox"
++                    checked={ids.includes(a.id)}
++                    onChange={(e) =>
++                      setIds((old) =>
++                        e.target.checked
++                          ? [...old, a.id]
++                          : old.filter((i) => i !== a.id),
++                      )
++                    }
++                  />
++                  {a.name}
++                </label>
++              ))}
++            </div>
++            <input
++              type="file"
++              multiple
++              hidden
++              ref={fileRef}
++              onChange={(e) => {
++                const all = Array.from(e.target.files || []);
++                e.target.value = "";
++                act(async () => {
++                  try {
++                    for (const f of all) {
++                      const { asset } = await uploadWorkspaceFile(f);
++                      setIds((old) => [...new Set([...old, asset.id])]);
++                    }
++                  } finally {
++                    await refresh();
++                  }
++                });
++              }}
++            />
++            <div className="harness-actions">
++              <button
++                className="secondary"
++                disabled={busy}
++                onClick={() => fileRef.current?.click()}
++              >
++                添加文件
++              </button>
++              <button
++                className="primary"
++                disabled={busy || !spaceName.trim()}
++                onClick={() =>
++                  act(async () => {
++                    const s = await request<Space>(
++                      "/harness/spaces" + (editing ? "/" + editing : ""),
++                      editing ? "PUT" : "POST",
++                      { name: spaceName, file_ids: ids },
++                    );
++                    await reload();
++                    setSpace(s.id);
++                    edit();
++                    setMessage("已保存资料空间");
++                  })
++                }
++              >
++                {editing ? "保存修改" : "创建空间"}
++              </button>
++              {editing && (
++                <button className="secondary" onClick={() => edit()}>
++                  取消编辑
++                </button>
++              )}
++            </div>
++          </section>
++          <details className="harness-card">
++            <summary>可调用工具 · {catalog.tools.length}</summary>
++            {catalog.tools.map((t) => (
++              <article key={t.id}>
++                <strong>{t.name}</strong>
++                <code>{t.id}</code>
++                <p>{t.description}</p>
++              </article>
++            ))}
++          </details>
++        </div>
++      </div>
++    </section>
++  );
++}
+diff --git a/src/frontend/src/components/harness.css b/src/frontend/src/components/harness.css
 new file mode 100644
+index 0000000..da67d46
 --- /dev/null
-+++ b/.agents/skills/material-review/SKILL.md
-@@ -0,0 +1,6 @@
-+---
-+name: material-review
-+description: 检索资料空间的原文，核对文档依据并给出带文件名的摘录。Use for source excerpts and document review.
-+---
-+在本轮可用文件中检索用户提及的术语；按实际命中给出文件名、片段号和原文。缺少依据时明确说明。
-+
-diff --git a/.agents/skills/power-units/SKILL.md b/.agents/skills/power-units/SKILL.md
++++ b/src/frontend/src/components/harness.css
+@@ -0,0 +1,93 @@
++.harness {
++  width: min(1120px, 100%);
++  margin: 0 auto;
++  padding: clamp(12px, 3vw, 32px);
++  box-sizing: border-box;
++}
++.harness-layout {
++  display: grid;
++  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
++  gap: 18px;
++  align-items: start;
++}
++.harness-card {
++  background: var(--panel, var(--surface, transparent));
++  border: 1px solid var(--border, #8c81aa55);
++  border-radius: 16px;
++  padding: clamp(14px, 2vw, 24px);
++  margin-bottom: 16px;
++}
++.harness-card h2 {
++  font-size: 1.08rem;
++  margin: 0 0 16px;
++}
++.harness-card p,
++.harness-card small {
++  font-size: 0.86rem;
++  line-height: 1.55;
++}
++.harness-card small {
++  margin-left: 0.6em;
++  opacity: 0.75;
++}
++.harness-card label {
++  display: block;
++  margin: 0.7em 0;
++}
++.harness-card label > textarea,
++.harness-card label > select,
++.harness-card label > input:not([type="checkbox"]) {
++  box-sizing: border-box;
++  width: 100%;
++  margin-top: 6px;
++  padding: 9px;
++  border-radius: 8px;
++  border: 1px solid var(--border, #8c81aa66);
++  font: inherit;
++  color: inherit;
++  background: var(--panel, var(--surface, transparent));
++}
++.harness-card article,
++.harness-card details {
++  border-top: 1px solid var(--border, #8c81aa44);
++  padding: 12px 0;
++  margin-top: 10px;
++}
++.harness summary {
++  cursor: pointer;
++  font-weight: 600;
++}
++.harness-actions {
++  display: flex;
++  align-items: center;
++  gap: 8px;
++  flex-wrap: wrap;
++}
++.harness-card pre {
++  white-space: pre-wrap;
++  overflow-wrap: anywhere;
++  max-height: 360px;
++  overflow: auto;
++  font: inherit;
++  font-size: 0.88rem;
++}
++.harness-card code {
++  overflow-wrap: anywhere;
++  margin-right: 6px;
++}
++.harness-files {
++  max-height: 170px;
++  overflow: auto;
++}
++.harness-files label {
++  overflow-wrap: anywhere;
++}
++.harness-status {
++  padding: 10px 14px;
++  border-left: 3px solid #9472da;
++}
++@media (max-width: 820px) {
++  .harness-layout {
++    grid-template-columns: minmax(0, 1fr);
++  }
++}
+diff --git a/src/frontend/src/main.tsx b/src/frontend/src/main.tsx
+index 328c967..483b302 100644
+--- a/src/frontend/src/main.tsx
++++ b/src/frontend/src/main.tsx
+@@ -6,6 +6,7 @@ import {DictionaryLinks} from './components/TeachingOptimization';
+ import React, {useEffect, useRef, useState} from 'react';
+ import {createRoot} from 'react-dom/client';
+ import './style.css';
++import HarnessPanel from './components/HarnessPanel';
+ import ChatWorkspace, {type ComposerMode} from './components/ChatWorkspace';
+ import {parseKesGoal, type ConfirmedKesGoal, type KesProposal} from './components/kes-goal';
+ import KesConfirmation from './components/KesConfirmation';
+@@ -34,7 +35,7 @@ type Asset = {id:string;name:string;kind:string;created:string;metadata:Record<s
+ type TraceEvent = {seq:number;type:string;title:string;payload:Record<string,any>;created:string};
+ type Task = {id:string;session_id:string;prompt:string;mode:string;status:string;created:string;updated:string;result:string;error:string;state:Record<string,any>;events?:TraceEvent[]};
+ type Settings = {model_preferences?:boolean;live_available:boolean;model:string;vision_model:string;provider_host:string;embedding:string;retrieval:string;version:string;framework:string;framework_version:string;splitter:string;vector_store:string;object_store:string;chunk_size:number;chunk_overlap:number;max_steps:number;tool_timeout:number;tools:any[]};
+-type Page = 'workspace'|'knowledge'|'files'|'history'|'settings'|'bos'|'unified';
++type Page = 'workspace'|'knowledge'|'files'|'history'|'settings'|'bos'|'unified'|'harness';
+ type IconName = 'home'|'more'|'grid'|'book'|'file'|'history'|'settings'|'plus'|'arrow'|'chevron'|'spark'|'upload'|'check'|'close'|'image'|'download'|'logout'|'play'|'clock'|'search'|'shield'|'menu'|'report'|'link'|'stop';
+ 
+ const paths:Record<IconName,string> = {
+@@ -174,7 +175,7 @@ function AuthRoot(){
+  },[]);
+ 
+  function updateUser(next:User|null){
+-  if(next){sessionStorage.removeItem("a4g-guide-"+next.id);history.replaceState(null,'',location.pathname);setShowLogin(false);setProductPreview(false)}else setShowLogin(false);
++  if(next){sessionStorage.removeItem("a4g-guide-"+next.id);if(new URLSearchParams(location.search).get('view')!=='harness')history.replaceState(null,'',location.pathname);setShowLogin(false);setProductPreview(false)}else setShowLogin(false);
+   setUser(next);
+   try {localStorage.setItem(authChangeKey,crypto.randomUUID());}catch{/* The active tab can still switch. */}
+  }
+@@ -228,7 +229,7 @@ function App({user,theme,toggleTheme,onLogout}:{user:User;theme:Theme;toggleThem
+  const [isNarrow,setIsNarrow]=useState(window.innerWidth<=760);
+  useEffect(()=>{const resize=()=>setIsNarrow(window.innerWidth<=760);window.addEventListener('resize',resize);return()=>window.removeEventListener('resize',resize);},[]);
+  const [sidebarCollapsed,setSidebarCollapsed]=useState(false),[workspaceEpoch,setWorkspaceEpoch]=useState(0),[workspaceSelection,setWorkspaceSelection]=useState<any>(null),[workspaceSeed,setWorkspaceSeed]=useState('');
+- const [page,setPage]=useState<Page>(new URLSearchParams(window.location.search).get('view')==='knowledge'?'knowledge':new URLSearchParams(window.location.search).get('view')==='bos'?'bos':new URLSearchParams(window.location.search).get('view')==='unified'?'unified':'workspace'),[settings,setSettings]=useState<Settings|null>(null);
++ const [page,setPage]=useState<Page>(new URLSearchParams(window.location.search).get('view')==='harness'?'harness':new URLSearchParams(window.location.search).get('view')==='knowledge'?'knowledge':new URLSearchParams(window.location.search).get('view')==='bos'?'bos':new URLSearchParams(window.location.search).get('view')==='unified'?'unified':'workspace'),[settings,setSettings]=useState<Settings|null>(null);
+  const pageSurface=useRef<HTMLElement>(null);
+  React.useLayoutEffect(()=>{
+   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+@@ -430,9 +431,9 @@ function App({user,theme,toggleTheme,onLogout}:{user:User;theme:Theme;toggleThem
+  function askKnowledge(q:string){if(!q.trim())return;setComposerMode('upstream');setWorkspaceSelection(null);setWorkspaceSeed(q);setWorkspaceEpoch(v=>v+1);setTask(null);setPage('workspace');}
+  async function imageSelected(file:File|undefined){if(!file)return;if(file.size>4_000_000){fail(new Error('图片请控制在 4MB 内'));return;}const reader=new FileReader();reader.onload=()=>{setVisionImage(reader.result as string);setVisionResult(null);};reader.readAsDataURL(file);}
+  async function analyzeImage(){setVisionBusy(true);try{setVisionResult(await api('/vision',{image_base64:visionImage.split(',')[1],prompt:'请用中文提取图片中的电力资料或图表中的可见信息。区分可见事实与推测，给出需要人工核对的事项。'}));}catch(e){fail(e);}finally{setVisionBusy(false);}}
+- const moreItems:[Page,IconName,string][]=[['files','file','文件与报告'],['settings','settings','模型与工具']];
++ const moreItems:[Page,IconName,string][]=[['harness','settings','智能体工作台'],['files','file','文件与报告'],['settings','settings','模型与工具']];
+  const activeRail=moreOpen?'more':page==='workspace'||page==='history'?'home':moreItems.some(([key])=>key===page)?'more':page;
+- const titles:Record<Page,string>={workspace:'工作台',knowledge:'电力知识库',bos:'BOS 数据库',unified:'统合编排',files:'文件与报告',history:'执行记录',settings:'模型与工具'};
++ const titles:Record<Page,string>={harness:'智能体工作台',workspace:'工作台',knowledge:'电力知识库',bos:'BOS 数据库',unified:'统合编排',files:'文件与报告',history:'执行记录',settings:'模型与工具'};
+  const usage=task?.events?.filter(e=>e.type==='planner_decision'||e.type==='model_completed').reduce((n,e)=>n+(e.payload.usage?.total_tokens||0),0)||0;
+  const allUsage=task?.events?.filter(e=>e.type==='tool_completed').reduce((n,e)=>{const u=e.payload.output?.usage;if(Array.isArray(u))return n+u.reduce((a:number,v:any)=>a+(v.total_tokens||0),0);return n+(u?.total_tokens||0);},usage)||usage;
+  const taskDuration=task?Math.max(0,(new Date(task.updated).getTime()-new Date(task.created).getTime())/1000):0;
+@@ -470,6 +471,7 @@ function App({user,theme,toggleTheme,onLogout}:{user:User;theme:Theme;toggleThem
+   <div className="knowledge-name"><strong>{a.name}</strong><small>{a.metadata.chunk_count??0} 个知识片段 · {dateText(a.created)}</small></div>
+   <div className="knowledge-actions"><button className="secondary" onClick={()=>api<Asset>('/assets/'+a.id).then(setPreview).catch(fail)}>预览</button><a className="secondary" href={'/api/assets/'+encodeURIComponent(a.id)+'/download'} download={a.name}>下载</a><button className="secondary" onClick={()=>removeDocument(a)}>删除</button></div>
+  </article>)}</div><div className="document-foot"><Icon name="shield" size={14}/>仅检索当前账号拥有的知识文档</div></section><dialog ref={searchDialog} className="knowledge-tools"><div className="modal-heading"><h2>检索工具</h2><button className="secondary" onClick={()=>searchDialog.current?.close()}>关闭</button></div><label className="sr-only" htmlFor="knowledge-question">知识问题</label><textarea id="knowledge-question" maxLength={findMode==='web'?400:undefined} placeholder="例如：线路功率为负值时，应该如何计算比值？" value={question} onChange={e=>setQuestion(e.target.value)}/>{findMode==='web'&&<p className="section-guide">仅将此问题发送给网页搜索服务，最多 400 字。</p>}{guided&&findMode!=='web'&&<p className="section-guide">{findMode==='literal'?'输入字段键，再选文档范围；展开结果可定位对应的原文片段。':'输入自然语言问题并点「检索原文」。查找特定字段时可切换到「逐字查找」。'}</p>}<div className="search-control-row"><label>检索方式 <select value={findMode} disabled={asking} onChange={e=>{setFindMode(e.target.value as 'similar'|'literal'|'web');setAnswer(null);}}><option value="similar">相关片段</option><option value="literal">逐字查找</option><option value="web">联网检索</option></select></label>{findMode==='literal'&&<label>文档范围 <select value={sourceId} onChange={e=>{setSourceId(e.target.value);setAnswer(null);}}><option value="">全部文档</option>{knowledge.map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select></label>}</div><div className="qa-submit"><button className="secondary" disabled={asking||question.trim().length<(findMode==='literal'?1:2)||(findMode==='web'&&question.trim().length>400)} onClick={searchPassages}>{findMode==='web'?'联网搜索此问题':'检索原文'}</button></div>{answer&&<div className="qa-answer"><Markdown text={answer.answer}/><div className="citations"><span className="small-label">本次检索来源 · {answer.citations.length} 个片段</span>{answer.citations.map((h:any,i:number)=><details key={i}><summary><span className="citation-number">{i+1}</span>{h.document}<small>{h.url?'网页':'片段 '+h.chunk_id}{h.page?` · 第 ${h.page} 页`:""}</small></summary><p><EvidenceText text={h.text} terms={h.highlights??(findMode==='literal'?[question.trim()]:[])}/></p>{h.url&&<a href={h.url} target="_blank" rel="noreferrer">打开网页 ↗</a>}{h.document_id&&<button className="secondary" onClick={()=>{searchDialog.current?.close();void openCitation(h)}}>定位原文</button>}</details>)}</div></div>}</dialog></div><div className="info-line"><Icon name="link" size={15}/>{settings?.retrieval} · 不足以证明答案正确时，应以原始文档为准。</div><details className="evaluation-fold" open={showEvaluation} onToggle={e=>setShowEvaluation(e.currentTarget.open)}><summary>检索评估与回答复核</summary>{showEvaluation&&<RetrievalDemo key={user.id} request={api} onImported={refresh} knowledgeKey={knowledge.map(a=>a.id+':'+a.metadata.sha256).join('|')} onQuestion={askKnowledge}/>}{showEvaluation&&<AnswerReviews request={api} retry={q=>{setComposerMode('upstream');setWorkspaceSelection(null);setWorkspaceSeed(q);setWorkspaceEpoch(v=>v+1);setPage('workspace')}}/>}</details></>}
++   {page==='harness'&&<HarnessPanel mode={mode} assets={assets} refresh={refresh}/>}
+    {page==='bos'&&<BosWorkspace theme={theme} guided={guided}/>}
+    {page==='unified'&&<UnifiedWorkspace onGuideEvent={guideEvent} guideRunId={tour.id} guideHistoryRequest={['history','record','done'].includes(tour.phase)?guideHistory:0} confirmedKes={confirmedKes} onKesConsumed={consumeKes} guided={guided} csvTask={task} context={planContext} seed={unifiedSeed} selectedRunId={unifiedRunId.startsWith('demo_')?'':unifiedRunId} selectedDemoId={unifiedRunId.startsWith('demo_')?unifiedRunId:undefined} selectionEpoch={unifiedSelectEpoch} theme={theme} mode={mode} onChanged={()=>refresh().catch(fail)} />}
+    {page==='files'&&<><div className="page-heading"><div><div className="eyebrow">FILES & ARTIFACTS</div><h1>文件与报告</h1><p>上传业务数据，查看知识文档与任务生成的报告。</p></div><button className="primary" disabled={busy} onClick={()=>filesInput.current?.click()}><Icon name="upload" size={16}/>上传文件</button></div>{uploadFeedback('files')}<section className="card files-card"><div className="files-toolbar"><span className="section-title">全部文件 <span className="count">{assets.length}</span></span><div className="search-input"><Icon name="search" size={15}/><input placeholder="搜索文件名称" value={fileSearch} onChange={e=>setFileSearch(e.target.value)}/></div></div>{!assets.length?<div className="empty-state"><span className="large-icon"><Icon name="file" size={28}/></span><h3>工作空间还没有文件</h3><p>上传线路运行 CSV，或载入示例材料开始体验。</p><button className="secondary" onClick={seed} disabled={busy}>载入示例材料<Icon name="arrow" size={14}/></button></div>:<div className="table-scroll"><table className="file-table"><thead><tr><th>文件名称</th><th>类型</th><th>内容</th><th>创建时间</th><th>操作</th></tr></thead><tbody>{assets.filter(a=>a.name.toLowerCase().includes(fileSearch.toLowerCase())).map(a=><tr key={a.id}><td><button className="file-name" onClick={()=>api<Asset>('/assets/'+a.id).then(setPreview).catch(fail)}><span className={'file-icon '+(a.kind==='knowledge'?'green':a.kind==='report'?'purple':'blue')}><Icon name={a.kind==='knowledge'?'book':a.kind==='report'?'report':'file'} size={17}/></span><strong>{a.name}</strong></button></td><td><span className={'file-type '+a.kind}>{a.kind==='dataset'?'业务数据':a.kind==='knowledge'?'知识文档':a.kind==='attachment'?'原件附件':'分析报告'}</span></td><td>{a.metadata.row_count?`${a.metadata.row_count} 条记录`:a.metadata.chunk_count?`${a.metadata.chunk_count} 个片段`:a.kind==='attachment'?a.metadata.size_bytes+' B · 已归档':'Markdown'}</td><td className="muted">{dateText(a.created)}</td><td><button className="icon-button" aria-label={'下载 '+a.name} onClick={()=>download('/assets/'+a.id+'/download')}><Icon name="download" size={16}/></button></td></tr>)}</tbody></table></div>}</section><ConversationArtifacts tasks={tasks}/><div className="schema-guide"><Icon name="file" size={18}/><div><strong>线路数据格式</strong><p>CSV 包含 line_id、active_power_mw、limit_mw 三列。计算功率绝对值与限值的比值，单次最多 500 条；不涉及实际调度。</p></div></div></>}
+diff --git a/uv.lock b/uv.lock
+index 192d701..a9df30a 100644
+--- a/uv.lock
++++ b/uv.lock
+@@ -29,6 +29,7 @@ dependencies = [
+     { name = "pymupdf" },
+     { name = "pytest" },
+     { name = "python-dotenv" },
++    { name = "pyyaml" },
+     { name = "uvicorn" },
+ ]
+ 
+@@ -59,6 +60,7 @@ requires-dist = [
+     { name = "pymupdf", specifier = "==1.26.7" },
+     { name = "pytest", specifier = "==9.1.1" },
+     { name = "python-dotenv", specifier = "==1.2.2" },
++    { name = "pyyaml", specifier = ">=6.0,<7" },
+     { name = "uvicorn", specifier = "==0.51.0" },
+ ]
+ provides-extras = ["enterprise"]
+diff --git a/verify_harness.py b/verify_harness.py
 new file mode 100644
+index 0000000..6d6a789
 --- /dev/null
-+++ b/.agents/skills/power-units/SKILL.md
-@@ -0,0 +1,6 @@
-+---
-+name: power-units
-+description: 电力单位换算，将功率数值在 kW、MW、GW 之间转换。Convert power units.
-+---
-+发现 power-units MCP 服务的工具，调用 convert_power，将输入值、原单位和目标单位按用户请求传入。依据服务的真实返回值回答。
++++ b/verify_harness.py
+@@ -0,0 +1,512 @@
++"""Exercise the real FastAPI application against a disposable SQLite workspace."""
 +
++import argparse
++import io
++import json
++import os
++from pathlib import Path
++import sys
++import tempfile
++import time
++import zipfile
++from unittest.mock import patch
++
++from fastapi.testclient import TestClient
++
++ROOT = Path(__file__).resolve().parent
++sys.path.insert(0, str(ROOT / "src/backend"))
++
++
++def fixture_zip(entries):
++    out = io.BytesIO()
++    with zipfile.ZipFile(out, "w") as z:
++        for name, text in entries.items():
++            z.writestr(name, text)
++    return out.getvalue()
++
++
++def verify():
++    from app.main import app
++    from app import storage as store, llm
++    from app.config import settings
++    from app.harness import service
++    from app.main import harness_registry, running
++
++    passed = []
++    observed_tools = set()
++    results = {}
++
++    def check(label, condition):
++        assert condition, label
++        passed.append(label)
++
++    def login(c, name):
++        c.post(
++            "/api/auth/login", json={"username": name, "password": "Agent2026!"}
++        ).raise_for_status()
++
++    def done(c, key):
++        deadline = time.monotonic() + 20
++        while time.monotonic() < deadline:
++            res = c.get("/api/tasks/" + key)
++            res.raise_for_status()
++            job = res.json()
++            if job["status"] not in ("running", "pending"):
++                return job
++            time.sleep(0.02)
++        raise AssertionError("任务等待超时")
++
++    def run(c, prompt, **args):
++        r = c.post("/api/harness/runs", json={"prompt": prompt, **args})
++        r.raise_for_status()
++        task = done(c, r.json()["id"])
++        observed_tools.update(event_tools(task))
++        return task
++
++    def event_tools(task):
++        return [e["title"] for e in task["events"] if e["type"] == "tool_completed"]
++
++    def upload(c, name, kind, content):
++        response = c.post(
++            "/api/assets", json={"name": name, "kind": kind, "content": content}
++        )
++        response.raise_for_status()
++        return response.json()["id"]
++
++    with TestClient(app) as c:
++        check("未登录访问返回 401", c.get("/api/harness/catalog").status_code == 401)
++        login(c, "demo")
++        catalog = c.get("/api/harness/catalog").json()
++        check(
++            "项目技能自动发现",
++            {"line-loading", "material-review"}
++            <= {s["name"] for s in catalog["skills"]},
++        )
++        check(
++            "目录仅返回技能元数据",
++            all("instructions" not in s for s in catalog["skills"]),
++        )
++        results["tools"] = [t["id"] for t in catalog["tools"]]
++        check(
++            "构建版可视入口",
++            c.get("/?view=harness").status_code == 200
++            and any(
++                "智能体工作台" in p.read_text()
++                for p in (ROOT / "src/frontend/dist/assets").glob("*.js")
++            ),
++        )
++        skill = "---\nname: audit-manual\ndescription: 核对紫砂窑温笔记和炉温记录\n---\n按模板核对原文。"
++        package = fixture_zip(
++            {
++                "audit/SKILL.md": skill,
++                "audit/references/template.md": "温度从原文抄录。",
++                "audit/scripts/helper.py": 'raise RuntimeError("archive only")',
++                "audit/assets/pixel.bin": b"\x00\xff",
++            }
++        )
++
++        def install(raw, filename):
++            return c.post(
++                "/api/harness/skills", params={"filename": filename}, content=raw
++            )
++
++        check(
++            "直接导入 SKILL.md", install(skill.encode(), "SKILL.md").status_code == 201
++        )
++        check(
++            "含参考文件的 ZIP 更新同名技能",
++            install(package, "audit.zip").json()["resources"]
++            == ["references/template.md"],
++        )
++        check(
++            "含脚本及二进制资产的原包逐字节可下载",
++            c.get("/api/harness/skills/audit-manual/download").content == package,
++        )
++        private_package = fixture_zip(
++            {
++                "SKILL.md": skill.replace("audit-manual", "explicit-only").replace(
++                    "核对紫砂窑温笔记和炉温记录", "测试象牙地图"
++                ),
++                "agents/openai.yaml": "policy:\n  allow_implicit_invocation: false\n",
++            }
++        )
++        install(private_package, "private.zip").raise_for_status()
++        check(
++            "显式专用技能遵循包内策略",
++            c.post("/api/harness/resolve", json={"prompt": "测试象牙地图"}).json()[
++                "skill"
++            ]
++            is None
++            and c.post(
++                "/api/harness/resolve", json={"prompt": "$explicit-only"}
++            ).json()["skill"]
++            == "explicit-only",
++        )
++        check(
++            "异常导入拒绝且旧版本保留",
++            install(
++                fixture_zip({"SKILL.md": skill, "../bad.txt": "bad"}), "bad.zip"
++            ).status_code
++            == 422
++            and c.get("/api/harness/skills/audit-manual").json()["resources"]
++            == ["references/template.md"],
++        )
++        check(
++            "描述命中与普通聊天区分",
++            c.post(
++                "/api/harness/resolve", json={"prompt": "帮我核对紫砂窑温笔记"}
++            ).json()["skill"]
++            == "audit-manual"
++            and c.post("/api/harness/resolve", json={"prompt": "你好"}).json()["skill"]
++            is None,
++        )
++        check(
++            "未知显式技能拒绝",
++            c.post("/api/harness/resolve", json={"prompt": "$missing"}).status_code
++            == 422,
++        )
++        check(
++            "自定义技能本地模式明确等待模型",
++            run(c, "$audit-manual")["status"] == "waiting_input",
++        )
++        doc = upload(
++            c,
++            "巡检手册.md",
++            "knowledge",
++            "紫砂窑温以工单复核。青禾线路巡检依据为负载率超过百分之一百时复核。",
++        )
++        other = upload(
++            c, "另一空间.md", "knowledge", "青禾线路巡检依据为另一空间的独立标记。"
++        )
++        dataset = upload(
++            c,
++            "线路样本.csv",
++            "dataset",
++            "line_id,active_power_mw,limit_mw\nA,-115,100\nB,60,100\n",
++        )
++        space = c.post(
++            "/api/harness/spaces", json={"name": "巡检资料", "file_ids": [doc, dataset]}
++        ).json()["id"]
++        check(
++            "可编辑资料空间",
++            c.put(
++                "/api/harness/spaces/" + space,
++                json={"name": "巡检资料 A", "file_ids": [doc, dataset]},
++            ).status_code
++            == 200,
++        )
++        result = run(c, "$line-loading 生成报告", space_id=space)
++        check(
++            "线路技能完整执行",
++            result["status"] == "succeeded"
++            and event_tools(result)
++            == [
++                "load_skill",
++                "inspect_power_data",
++                "analyze_line_loading",
++                "search_knowledge",
++                "generate_power_report",
++            ],
++        )
++        report = c.get("/api/assets/" + result["state"]["report_id"]).json()
++        check(
++            "报告经数据核算且可下载",
++            report["metadata"]["verified"]
++            and "115.00%" in report["content"]
++            and result["state"]["statistics"]["over_limit_count"] == 1
++            and c.get("/api/assets/" + report["id"] + "/download").status_code == 200,
++        )
++        check(
++            "知识结果限制在选定空间",
++            all(h["document_id"] == doc for h in result["state"]["citations"])
++            and bool(result["state"]["citations"]),
++        )
++        results["report"] = {
++            "calls": event_tools(result),
++            "percent": [
++                r["loading_percent"] for r in result["state"]["statistics"]["items"]
++            ],
++            "over_limit_count": result["state"]["statistics"]["over_limit_count"],
++        }
++        conversion = run(c, "$power-units 将 2.5 MW 换算为 kW")
++        check(
++            "真实独立 MCP 子进程发现、调用和回传",
++            conversion["result"] == "2500 kW"
++            and event_tools(conversion) == ["load_skill", "mcp_discover", "mcp_call"],
++        )
++        results["mcp"] = {
++            "input": "2.5 MW",
++            "result": conversion["result"],
++            "calls": event_tools(conversion),
++        }
++        check(
++            "事件流与导出轨迹",
++            "event: done" in c.get("/api/tasks/" + result["id"] + "/events").text
++            and "tool_completed" in c.get("/api/tasks/" + result["id"] + "/trace").text,
++        )
++        check(
++            "文件列表和空空间边界",
++            "另一空间" not in run(c, "列出文件", space_id=space)["result"]
++            and "为空" in run(c, "列出文件")["result"],
++        )
++        check(
++            "首页普通附件识别",
++            c.post(
++                "/api/harness/resolve",
++                json={"prompt": "读取文件内容", "file_ids": [doc]},
++            ).json()["file_action"],
++        )
++        check(
++            "选中文件可读取原文",
++            "紫砂窑温" in run(c, "读取文件原文", file_ids=[doc])["result"],
++        )
++        q = run(c, "$material-review 摘录青禾线路巡检依据", file_ids=[doc])
++        check(
++            "只读任务自主结束并引用来源",
++            q["status"] == "succeeded" and "巡检手册.md" in q["result"],
++        )
++        actions = [
++            (
++                "read_skill_resource",
++                {"name": "audit-manual", "path": "references/template.md"},
++            ),
++            ("read_file", {"file_id": other}),
++            ("read_file", {"file_id": doc}),
++            ("save_note", {"name": "核对笔记.md", "text": "紫砂窑温以工单复核。"}),
++        ]
++
++        async def scripted(messages, tools=None, **kwargs):
++            called = sum(m["role"] == "tool" for m in messages) - 1
++            if called < len(actions):
++                name, args = actions[called]
++                return {
++                    "role": "assistant",
++                    "content": "",
++                    "tool_calls": [
++                        {
++                            "id": "test" + str(called),
++                            "type": "function",
++                            "function": {"name": name, "arguments": json.dumps(args)},
++                        }
++                    ],
++                }, {}
++            assert any(
++                m["role"] == "tool" and "紫砂窑温" in m["content"] for m in messages
++            )
++            return {
++                "role": "assistant",
++                "content": "巡检手册.md 记载紫砂窑温以工单复核。",
++            }, {}
++
++        with (
++            patch.object(settings, "api_key", "fixture-only"),
++            patch.object(llm, "completion", scripted),
++        ):
++            q = run(c, "$audit-manual 核对手册", file_ids=[doc], mode="live")
++        check(
++            "模型替身经执行器读技能引用并从范围错误恢复",
++            q["status"] == "succeeded"
++            and event_tools(q)
++            == ["load_skill", "read_skill_resource", "read_file", "save_note"]
++            and any(
++                e["type"] == "tool_failed" and "资料范围" in e["payload"]["error"]
++                for e in q["events"]
++            ),
++        )
++        note_id = next(iter(q["state"]["generated_files"]))
++        check(
++            "生成的 Markdown 文件可下载及再次读取",
++            c.get("/api/assets/" + note_id + "/download").text == "紫砂窑温以工单复核。"
++            and "紫砂窑温" in run(c, "读取文件内容", file_ids=[note_id])["result"],
++        )
++
++        async def semantic(*args, **kwargs):
++            return {"content": '{"name":"audit-manual"}'}, {}
++
++        with patch.object(llm, "completion", semantic):
++            chosen = c.post(
++                "/api/harness/resolve", json={"prompt": "看看烧制记录", "mode": "live"}
++            ).json()
++        check(
++            "模型语义选技能（替身）",
++            chosen
++            == {"skill": "audit-manual", "reason": "model", "file_action": False},
++        )
++        feedback = upload(
++            c,
++            "反馈.csv",
++            "dataset",
++            "id,date,product,feedback\nF1,2026-12-01,A,物流慢\n",
++        )
++        feedback_task = run(c, "生成反馈报告", file_ids=[feedback])
++        check(
++            "反馈 CSV 使用原分类统计与报告工具",
++            feedback_task["status"] == "succeeded"
++            and feedback_task["state"]["report_id"]
++            and {
++                "inspect_dataset",
++                "classify_feedback",
++                "aggregate_feedback",
++                "generate_report",
++            }
++            <= set(event_tools(feedback_task)),
++        )
++
++        async def tool_sequence(messages, tools=None, **kwargs):
++            sequence = [
++                ("bos_lookup", {"query": "P"}),
++                ("web_lookup", {"query": "公开术语"}),
++                ("ask_user", {"question": "需要哪一个单位？"}),
++            ]
++            idx = sum(m["role"] == "tool" for m in messages)
++            tool, arguments = sequence[idx]
++            return {
++                "role": "assistant",
++                "content": "",
++                "tool_calls": [
++                    {
++                        "id": str(idx),
++                        "type": "function",
++                        "function": {"name": tool, "arguments": json.dumps(arguments)},
++                    }
++                ],
++            }, {}
++
++        async def web_fixture(query):
++            return {
++                "provider": "fixture",
++                "results": [{"title": query, "url": "https://example.org/"}],
++            }
++
++        with (
++            patch.object(settings, "api_key", "fixture-only"),
++            patch.object(llm, "completion", tool_sequence),
++            patch("app.tools.web_search.search_web", web_fixture),
++        ):
++            gated = run(c, "查指定的公共术语", mode="live")
++            enabled = run(c, "查指定的公共术语", mode="live", web_enabled=True)
++        check(
++            "BOS 字段读取与缺条件暂停",
++            enabled["status"] == "waiting_input"
++            and enabled["result"] == "需要哪一个单位？"
++            and any(
++                e["type"] == "tool_completed"
++                and e["title"] == "bos_lookup"
++                and e["payload"]["output"]["total"] > 0
++                for e in enabled["events"]
++            ),
++        )
++        check(
++            "联网开关约束实际执行器（网页提供方替身）",
++            "web_lookup" in event_tools(enabled)
++            and "web_lookup" not in event_tools(gated)
++            and any(
++                e["type"] == "tool_failed" and e["title"] == "web_lookup"
++                for e in gated["events"]
++            ),
++        )
++        login(c, "reviewer")
++        check(
++            "账号隔离覆盖技能、空间、运行与文件",
++            c.get("/api/harness/skills/audit-manual").status_code == 404
++            and c.get("/api/tasks/" + q["id"]).status_code == 404
++            and c.post(
++                "/api/harness/runs", json={"prompt": "列出文件", "space_id": space}
++            ).status_code
++            == 422
++            and c.post(
++                "/api/harness/spaces", json={"name": "测试", "file_ids": [doc]}
++            ).status_code
++            == 422,
++        )
++        login(c, "demo")
++        job_id = c.post(
++            "/api/harness/schedules",
++            json={"prompt": "列出文件", "space_id": space, "minutes": 1},
++        ).json()["id"]
++        check(
++            "定时任务可暂停",
++            c.patch(
++                "/api/harness/schedules/" + job_id, json={"enabled": False}
++            ).status_code
++            == 200,
++        )
++        store.execute(
++            "UPDATE harness_schedules SET next_due=? WHERE id=?",
++            (time.time() - 365, job_id),
++        )
++    with TestClient(app) as c:
++        login(c, "demo")
++        schedule = c.get("/api/harness/schedules").json()[0]
++        check(
++            "服务重启后暂停状态及导入技能保留",
++            not schedule["enabled"]
++            and schedule["last_task"] is None
++            and c.get("/api/harness/skills/audit-manual").status_code == 200,
++        )
++        c.patch(
++            "/api/harness/schedules/" + job_id, json={"enabled": True}
++        ).raise_for_status()
++        store.execute(
++            "UPDATE harness_schedules SET next_due=? WHERE id=?",
++            (time.time() - 365, job_id),
++        )
++        # Wait for the actual lifespan worker to claim the overdue slot.
++        deadline = time.monotonic() + 12
++        while time.monotonic() < deadline:
++            schedule = c.get("/api/harness/schedules").json()[0]
++            if schedule["last_task"]:
++                break
++            time.sleep(0.15)
++        task = done(c, schedule["last_task"])
++        check(
++            "后台轮询真实触发，错过周期只补一次",
++            task["status"] == "succeeded"
++            and schedule["next_due"] > time.time()
++            and task["state"]["schedule_id"] == job_id,
++        )
++        c.portal.call(service.tick, harness_registry, running)
++        check(
++            "重复轮询不重复执行",
++            len(
++                store.many(
++                    "SELECT id FROM tasks WHERE json_extract(state,'$.schedule_id')=?",
++                    (job_id,),
++                )
++            )
++            == 1,
++        )
++        c.delete("/api/harness/schedules/" + job_id).raise_for_status()
++        check(
++            "计划可移除且历史运行可查",
++            not c.get("/api/harness/schedules").json()
++            and c.get("/api/tasks/" + task["id"]).status_code == 200,
++        )
++    check("注册的全部工具都有成功执行事件", observed_tools == set(results["tools"]))
++    results["observed_tools"] = sorted(observed_tools)
++    return {
++        "checks": passed,
++        "count": len(passed),
++        "data": "合成数据；真实 FastAPI ASGI、SQLite 和工具；在线分支使用可控模型替身。",
++        **results,
++    }
++
++
++if __name__ == "__main__":
++    parser = argparse.ArgumentParser()
++    parser.add_argument("--json", type=Path)
++    args = parser.parse_args()
++    with tempfile.TemporaryDirectory() as tmp:
++        os.environ.update(
++            AGENT_RUNTIME_DIR=tmp,
++            AGENT_API_KEY="",
++            AGENT_VECTOR_BACKEND="memory",
++            AGENT_OBJECT_BACKEND="local",
++            AGENT_EMBEDDING_BACKEND="character",
++        )
++        result = verify()
++    text = json.dumps(result, ensure_ascii=False, indent=2)
++    if args.json:
++        args.json.parent.mkdir(exist_ok=True, parents=True)
++        args.json.write_text(text + "\n", encoding="utf-8")
++    print(text)
