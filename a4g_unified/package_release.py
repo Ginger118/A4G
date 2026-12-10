@@ -26,6 +26,8 @@ PUBLIC_FILES = {
         "verify_identity.py",
         "verify_document_delivery.py",
         "verify_harness.py",
+        "verify_chat_web.py",
+        "verify_search_providers.py",
         "verify_workbench_assets.py",
         "verify_runtime_profile.py",
         "verify_unified_release.py",
@@ -53,6 +55,7 @@ PUBLIC_FILES = {
         "regression-verification.json",
         "runtime-verification.json",
     ),
+    "docs/search-retry": ("操作手册.md", "系统架构图.html", "验证报告.pdf", "核验记录.json"),
     "config": ("harness-mcp.json",),
     "mcp_servers": ("power_units.py",),
     "data": (

@@ -1,7 +1,7 @@
 """Owner-scoped conversation index over persisted chat, document and workflow records."""
 import json
 import re
-from collections import Counter
+from collections import Counter, defaultdict
 from datetime import datetime, timedelta
 from uuid import uuid4
 
@@ -153,6 +153,16 @@ def _turns(db, owner, sid):
     turns = []
     duplicates = Counter()
     args = (owner,sid)
+    web_steps = defaultdict(list)
+    for row in db.execute("""
+        SELECT e.task_id, e.payload FROM tasks t JOIN events e ON e.task_id=t.id
+        WHERE t.owner=? AND t.session_id=? AND e.type IN ('web_search','web_synthesis')
+        ORDER BY e.seq
+    """, args):
+        step = json.loads(row['payload'])
+        if 'query' not in step and step.get('title', '').startswith('正在搜索 · '):
+            step['query'] = step['title'].removeprefix('正在搜索 · ')
+        web_steps[row['task_id']].append(step)
 
     def add(uid, role, content, kind, created, **info):
         if content:
@@ -168,6 +178,10 @@ def _turns(db, owner, sid):
             for saved in db.execute(f'SELECT file_id,receipt FROM harness_export_receipts WHERE owner=? AND file_id IN ({marks})',(owner,*outputs)):
                 receipts[saved['file_id']]=json.loads(saved['receipt'])
         answer_info={**info,'artifacts':outputs,'drive_receipts':receipts}
+        if state.get('task_type') == 'chat':
+            answer_info['web_enabled'] = bool(state.get('web_enabled'))
+        if r['id'] in web_steps:
+            answer_info.update(steps=web_steps[r['id']], sources=state.get('web_sources', []))
         if (state.get('delivery') or {}).get('mode')=='retrieval':r=dict(r,kind='retrieval')
         add('user:'+r['id'],'user',r['prompt'],r['kind'],r['created'],**info)
         duplicates[('user',r['prompt'])] += 1
@@ -175,7 +189,7 @@ def _turns(db, owner, sid):
             add('answer:'+r['id'],'assistant',r['result'],r['kind'],r['updated'],**answer_info)
             duplicates[('assistant',r['result'])] += 1
         elif r['error']:
-            add('status:'+r['id'],'assistant',r['error'],r['kind'],r['updated'],**info)
+            add('status:'+r['id'],'assistant',r['error'],r['kind'],r['updated'],**answer_info)
     for r in db.execute("SELECT * FROM messages WHERE owner=? AND session_id=? ORDER BY created,rowid",args):
         key = (r['role'],r['content'])
         if duplicates[key]:

@@ -39,7 +39,12 @@ export function inferMode(text:string, hasDocument=false, hasDataset=false, prev
  const topic=q.replace(patterns.neg,'').replace(/^(?:继续|接着)[，,。:\s]*/,'');
  if(/^(?:什么是(?:知识库|资料检索|原文引用)|(?:知识库|资料检索|原文引用)(?:是什么|是什么意思))[?？。!！\s]*$/.test(topic))return 'chat';
  const action=actionMode(topic);if(action)return action;
- if(sourceRequest.test(topic))return 'upstream';
+ // Explicitly searching public material belongs to web chat. Keep document-scoped questions with their files.
+ if(sourceRequest.test(topic)){
+  const publicLookup = /^(?:请|帮我|麻烦|再|先|在|去|到|用)*(?:联网|上网|网上|公开网[页站]|互联网上?).{0,10}(?:搜|查|核实|核查|检索|找)|(?:查|搜|找).{0,4}公开(?:网页|资料|新闻)/.test(topic);
+  if(!publicLookup || /附件|知识库|本地文档|所选文件|这份(?:资料|文档|论文)/.test(topic))return 'upstream';
+  return 'chat';
+ }
  if(/^(?:它|其中|该(?:条|项|段)|这个(?:结果|数值)|这(?:个|一)?(?:规定|条款)).{0,20}(?:是什么意思|是什么|是多少|怎么算|为什么)[?？。!！\s]*$/.test(q))return previous;
  if(publicSearch.test(topic)||explanation.test(topic)||social.test(topic))return 'chat';
  if(workflow.test(topic))return 'unified';

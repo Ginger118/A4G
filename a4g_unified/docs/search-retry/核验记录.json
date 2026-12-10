@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-10",
+  "field_observation": {
+    "evidence": "原会话对应的两轮任务设置、web_search 和 web_synthesis 事件，以及保存的回答结尾。仅记录用户提出的案例与诊断所需字段。",
+    "first_turn_web_enabled": false,
+    "second_turn_web_enabled": true,
+    "second_turn_actual_query": "联网模式",
+    "second_turn_search_provider": "Google 新闻",
+    "second_turn_returned_count": 5,
+    "synthesis_entered": true,
+    "interpretation": "旧代码中只有 NO_EVIDENCE 分支会将该结尾拼接到此前生成的草稿。该轮没有用正确的人物主题检索。"
+  },
+  "regression": {
+    "search_providers": "verify_search_providers.py 在本机完成 8 个固定 HTTP 场景，覆盖首源受阻、格式错误、坏候选、无关候选、Brave 退路、双源去重、结果为空和全源故障。",
+    "history_replay": "修复前的临时库回放使用模型和搜索替身，观察到提供方收到“联网模式”，1 条无关摘要触发 NO_EVIDENCE，旧草稿被拼回。现场与回放的结果条数分别为 5 条和 1 条。",
+    "chat_sse": "verify_chat_web.py 通过。临时 SQLite，调用已登录的真实 POST /api/chat/stream 路由，模型和搜索用替身。双轮追问实际调用含“巴菲特”并排除“联网模式”。无证据时搜索记录、候选来源和不足状态可回读，最终消息不拼入旧草稿。换题、显式禁止联网、关闭联网、另一会话、敏感历史、取消和保存均有独立断言。",
+    "browser": "前端构建通过，前端测试 80 通过、1 跳过。React 静态渲染用例检查实际关键词、步骤状态和候选来源。独立 Chrome 在当前执行器返回 EPERM / SIGABRT，未将此轮记录为真人宿主浏览器验收。"
+  },
+  "report_rows": [
+    [
+      "追问的主题",
+      "追问实际搜索词包含“巴菲特”。摘要不足时，最终答案与历史记录一致。"
+    ],
+    [
+      "搜索提供方",
+      "8 个固定 HTTP 场景通过，覆盖首源失败、双源去重、空结果和全源故障。"
+    ],
+    [
+      "用户可看到的记录",
+      "前端组件检查覆盖查询词、检索状态和候选页。前端测试 80 项通过、1 项跳过。"
+    ]
+  ],
+  "limits": [
+    "历史现场记录证实当时发生的查询。提供方故障与答复分支使用固定响应复验。",
+    "程序回归检验的是查询和来源的传递，不能据此判断现实中的人物状况。",
+    "本轮未在正式浏览器中完成新版本端到端搜索。现场可按手册复查同一对话。"
+  ]
+}

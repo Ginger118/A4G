@@ -3,13 +3,13 @@ import asyncio,json
 from contextlib import aclosing
 from typing import Literal
 from pydantic import BaseModel,Field,ConfigDict
-from .sessions import ensure_writable
+from .sessions import ensure_writable, unified_turns
 from fastapi import APIRouter,Depends,HTTPException,Request
 from fastapi.responses import StreamingResponse
 from . import storage as store,llm,scoped_memory
 from .config import settings
 from .memory import select_context,chat_system
-from .web_chat import web_chat_events
+from .web_chat import NO_WEB, previous_search_question, search_retry, web_chat_events
 
 class ChatInput(BaseModel):
     model_config=ConfigDict(extra='forbid')
@@ -23,6 +23,9 @@ def encode(event,data):return 'event: '+event+'\ndata: '+store.dumps(data)+'\n\n
 async def chat_events(body,owner):
     session=body.session_id or store.uid('session');task_id=store.uid('task');answer='';finished=False
     history,context_info=select_context(owner,session,body.question,use_scoped=body.mode=='live')
+    retry_topic = ''
+    if body.mode=='live' and body.web_enabled and search_retry(body.question):
+        retry_topic = previous_search_question(unified_turns(owner,session))
     state={'task_type':'chat','step':0,'transport':'model_stream','context':context_info,'web_enabled':body.web_enabled}
     store.execute('INSERT INTO tasks VALUES(?,?,?,?,?,?,?,?,?,?,?)',(task_id,owner,session,body.question,body.mode,'running',store.dumps(state),'','',store.now(),store.now()))
     store.execute('INSERT INTO messages VALUES(?,?,?,?,?,?)',(store.uid('msg'),owner,session,'user',body.question,store.now()))
@@ -39,8 +42,8 @@ async def chat_events(body,owner):
             yield {'event':'answer_delta','data':{'text':answer}}
         else:
             messages=[{'role':'system','content':chat_system()},*history,{'role':'user','content':body.question}]
-            if body.web_enabled:
-                async with aclosing(web_chat_events(messages,body.question)) as events:
+            if body.web_enabled and not NO_WEB.search(body.question):
+                async with aclosing(web_chat_events(messages,body.question,retry_topic=retry_topic)) as events:
                     async for item in events:
                         data=item['data']
                         if item['event'] in ('step','answer_final') and store.one('SELECT status FROM tasks WHERE id=?',(task_id,))['status']=='cancelled':
@@ -49,6 +52,8 @@ async def chat_events(body,owner):
                             answer+=data['text']
                         elif item['event']=='answer_final':
                             answer=data['text']
+                        elif item['event']=='source_final':
+                            state['web_sources']=data['sources']
                         elif item['event']=='step':
                             store.event(task_id,data['stage'],data['title'],data)
                         yield item

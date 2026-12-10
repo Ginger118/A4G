@@ -16,6 +16,8 @@ const cases=[
  ['检查当前线路的越限','unified'],['根据这个 CSV 生成 PDF','unified'],['用 KES 让空间聚合达到 60%','unified'],['开始时间演示','unified'],['帮我画图','unified',false,true],
  ['什么是线路越限','chat'],['根据规范解释如何生成报告','upstream'],['这份报告是什么意思','chat'],
  ['换个话题，给我讲个笑话','chat',true,true,'upstream'],['继续，帮我联网查最近的公开消息','chat',true,false,'upstream'],
+ ['好耶，巴菲特最近死了吗？','chat'],['我现在打开了联网模式，你再试试？','chat',false,false,'chat'],
+ ['请联网搜索巴菲特最近的公开资料','chat'],['搜索公开资料核实这条新闻','chat'],['根据附件里的公开资料核查此事','upstream',true],
  ['请查一下这周的公开新闻','chat',true,true,'unified'],['资料里介绍的联网搜索是什么？','upstream',true,false,'chat'],
  ['继续，检查当前线路越限','unified',true,false,'upstream'],['继续根据附件说明原因','upstream',true,false,'unified'],
  ['继续聊聊为什么要检查单位','chat',true,true,'unified'],['接着呢？','unified',false,false,'unified'],
