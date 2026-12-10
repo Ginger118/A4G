@@ -1,0 +1,7 @@
+{
+  "power-units": {
+    "command": ["{python}", "mcp_servers/power_units.py"],
+    "users": ["*"],
+    "tools": ["convert_power"]
+  }
+}

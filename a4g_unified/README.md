@@ -118,3 +118,7 @@ npm --prefix src/frontend run build
 | 想试在线对话 | 停止当前服务，在启动命令末尾加 `--live`；按提示输入自己的 DeepSeek API 密钥。在线对话会向模型服务发送请求，本地演示验收可以独立完成。 |
 
 公开版随附产品代码、合成算例和小型字段与接口字典。真实 BOS 的项目数据、完整字典、生产 RPC 载荷及电网安全判据需在获准的本地环境分别核验。
+
+## 智能体工作台（2026-12-10）
+
+在本目录运行 `python3 start.py --port 53524`，访问 http://127.0.0.1:53524/?view=harness 。首页也支持显式或自动选择 Skill。技能导入、资料空间、定时执行、MCP 接入及桌面版升级见 [操作手册](docs/harness/操作手册.md)。[交互源码架构与实测样例](docs/harness/系统架构图.html) · [一页验证报告](docs/harness/验证报告.pdf) · [逐项结果](docs/harness/verification.json)。

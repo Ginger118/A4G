@@ -120,6 +120,7 @@ export default function ChatWorkspace(p:Props){
   const q=question.trim();
   if(!q||busyRef.current||files.uploading||loading)return;
   if(files.pending.length){setError('请重试或移除上传失败的文件。');return;}
+  const consultSkills=!manualMode.current || /\$[a-z0-9]/.test(q);
   const route=manualMode.current?workMode:inferMode(q,docs.length>0,tables.length>0,priorMode.current);
 
   if(route==='upstream'&&docs.length>8){setError('资料问答每轮最多选择 8 份知识文档。');return;}
@@ -127,7 +128,7 @@ export default function ChatWorkspace(p:Props){
   const sid=session||crypto.randomUUID();
   setSession(sid);p.onSessionChange(sid);
   manualMode.current=false;priorMode.current=route;setWorkMode(route);
-  if(route==='unified'&&p.onBosGoal(q,sid)){priorMode.current='unified';returningFromWork.current=true;workOffscreen.current=false;return;}
+
   busyRef.current=true;setBusy(true);p.onBusy(true);setError('');setQuestion('');stick.current=true;setAtBottom(true);
   const id=crypto.randomUUID(),controller=new AbortController();abort.current=controller;liveTask.current='';
   setTurns(v=>[...v,{id:id+'u',role:'user',kind:modeKind[route],content:q,files:files.selected},{id,role:'assistant',kind:modeKind[route],content:'',status:'streaming',sources:[],steps:[]}]);setInspected(id);
@@ -142,7 +143,17 @@ export default function ChatWorkspace(p:Props){
    if(event==='done')update(id,t=>({...t,status:'complete',taskId:data.task_id||liveTask.current||undefined}));
   };
   try{
-   if(route==='unified'){
+   const matched=consultSkills?await api('/harness/resolve',{prompt:q,mode:p.mode,file_ids:files.selected.map(f=>f.id)},controller.signal):null;
+   if(matched?.skill || matched?.file_action){
+    setWorkMode('unified');priorMode.current='unified';
+    setTurns(v=>v.map(t=>t.id===id||t.id===id+'u'?{...t,kind:'work'}:t));
+    const job=await api('/harness/runs',{prompt:q,mode:p.mode,session_id:sid,skill_hint:matched.skill||null,file_ids:files.selected.map(f=>f.id),web_enabled:webEnabled},controller.signal);
+    liveTask.current=job.id;
+    await readEventStream('/tasks/'+job.id+'/events',undefined,controller.signal,receive);
+   }else if(route==='unified'&&p.onBosGoal(q,sid)){
+    setTurns(v=>v.filter(t=>t.id!==id&&t.id!==id+'u'));
+    setQuestion(q);priorMode.current='unified';returningFromWork.current=true;workOffscreen.current=false;
+   }else if(route==='unified'){
     returningFromWork.current=true;workOffscreen.current=false;
     const resolved=await api('/intake/resolve',{text:q,scope:{scene,snapshot},document_selected:false,session_id:sid},controller.signal);
     if(resolved.contract){

@@ -29,6 +29,7 @@ dependencies = [
     { name = "pymupdf" },
     { name = "pytest" },
     { name = "python-dotenv" },
+    { name = "pyyaml" },
     { name = "uvicorn" },
 ]
 
@@ -59,6 +60,7 @@ requires-dist = [
     { name = "pymupdf", specifier = "==1.26.7" },
     { name = "pytest", specifier = "==9.1.1" },
     { name = "python-dotenv", specifier = "==1.2.2" },
+    { name = "pyyaml", specifier = ">=6.0,<7" },
     { name = "uvicorn", specifier = "==0.51.0" },
 ]
 provides-extras = ["enterprise"]

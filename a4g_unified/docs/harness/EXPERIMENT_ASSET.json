@@ -1,0 +1,15 @@
+{
+  "title": "A4G 智能体工作台与 MCP 工具执行",
+  "group": "编排与模型对照",
+  "kind": "系统迭代",
+  "date": "2026-12-10",
+  "purpose": "导入 Skills，在限定资料空间内按工具观测规划，定时复用同一执行器。",
+  "research_direction": "可复用技能、受限动作选择与观测反馈",
+  "entry": "系统架构图.html",
+  "evidence": "验证报告.pdf",
+  "work": "@release_work/a4g/a4g_unified",
+  "command": "python3 start.py --port 53524",
+  "url": "http://127.0.0.1:53524/?view=harness",
+  "reproduce_command": ".venv/bin/python verify_harness.py",
+  "scope": "真实 ASGI、SQLite、MCP 子进程；模型及网页提供方替身；桌面原版补丁适配只读核对。"
+}

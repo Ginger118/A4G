@@ -142,7 +142,7 @@ async def aggregate_feedback(args, context):
     return {'statistics_id':out['id'], **result}
 
 async def search_knowledge(args, context):
-    hits = rag.search(context.owner,args.query,args.top_k)
+    hits = rag.search(context.owner,args.query,args.top_k,document_ids=context.state.get('file_ids'))
     out = store.asset(context.owner,'规范检索证据','evidence',store.dumps(hits),{'query':args.query})
     context.state['evidence_id'] = out['id']
     context.state['citations'] = hits

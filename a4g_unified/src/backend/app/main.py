@@ -26,6 +26,11 @@ from .bos import repository as bos_store
 from .bos.routes import build_router as build_bos_router
 from . import local_demo, optimization, reference, unified, sessions, scoped_memory
 
+from .harness import service as harness_service
+from .harness.routes import build_router as harness_router
+from .harness.tools import registry as build_harness_registry
+
+harness_registry=build_harness_registry()
 registry=build_power_registry()
 running: dict[str,asyncio.Task]={}
 
@@ -38,7 +43,11 @@ async def lifespan(app):
     optimization.init()
     local_demo.init()
     sessions.init()
+    harness_service.init()
+    clock=asyncio.create_task(harness_service.scheduler(harness_registry,running))
     yield
+    clock.cancel()
+    await asyncio.gather(clock,return_exceptions=True)
     pending=list(running.values())
     for task in pending: task.cancel()
     if pending: await asyncio.gather(*pending,return_exceptions=True)
@@ -486,6 +495,7 @@ app.include_router(review_router(actor))
 from .evaluation import build_evaluation_router
 app.include_router(build_evaluation_router(actor))
 app.include_router(build_bos_router(actor))
+app.include_router(harness_router(actor,harness_registry,running))
 app.include_router(sessions.build_router(actor))
 app.include_router(scoped_memory.build_router(actor))
 app.include_router(unified.build_router(actor))

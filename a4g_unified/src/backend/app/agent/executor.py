@@ -19,6 +19,11 @@ class Executor:
             if not actor or (tool.permission != 'user' and actor['role'] != 'admin'):
                 raise ValueError('当前用户无权调用此工具')
             args = tool.input_model.model_validate(call.arguments)
+            if context.state.get('task_type') == 'harness':
+                from ..harness.tools import validate_scope
+                if tool.tool_id not in {t.tool_id for t in context.tools}:
+                    raise ValueError('此工具未在本轮启用')
+                validate_scope(call, context.state)
             output = await asyncio.wait_for(tool.execute(args, context), timeout=tool.timeout)
             import jsonschema
             jsonschema.validate(output, tool.output_schema)
