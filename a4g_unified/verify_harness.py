@@ -482,6 +482,8 @@ def verify():
             not c.get("/api/harness/schedules").json()
             and c.get("/api/tasks/" + task["id"]).status_code == 200,
         )
+        from verify_document_delivery import verify as verify_delivery
+        verify_delivery(c,run,check,login)
     check("注册的全部工具都有成功执行事件", observed_tools == set(results["tools"]))
     results["observed_tools"] = sorted(observed_tools)
     return {

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { uploadWorkspaceFile, type WorkspaceFile } from "./workspace-files";
 import "./harness.css";
+import DocumentCards from './DocumentCards';
+import {predictDraft} from './rag-intent';
 
 type Skill = { name: string; description: string; source: string };
 type Space = { id: string; name: string; file_ids: string[] };
@@ -26,6 +28,7 @@ type Task = {
     generated_files?: Record<string, string>;
     skill?: string;
     skill_reason?: string;
+    drive_receipts?: Record<string,{label:string;status:string;name:string}>;
   };
   events: {
     seq: number;
@@ -86,6 +89,10 @@ export default function HarnessPanel({ mode, assets, refresh }: Props) {
     [message, setMessage] = useState(""),
     [busy, setBusy] = useState(false);
   const [detail, setDetail] = useState("");
+  const [composing,setComposing]=useState(false);
+  const [conversation]=useState(()=>crypto.randomUUID());
+  const draft=predictDraft(prompt,Boolean(space));
+  const kinds={chat:'聊天',upstream:'资料检索',unified:'工作'};
   const importRef = useRef<HTMLInputElement>(null),
     fileRef = useRef<HTMLInputElement>(null);
   async function reload() {
@@ -157,7 +164,7 @@ export default function HarnessPanel({ mode, assets, refresh }: Props) {
       await reload();
       setMessage("定时任务已保存");
     } else {
-      const job = await request<{ id: string }>("/harness/runs", "POST", input);
+      const job = await request<{ id: string }>("/harness/runs", "POST", {...input,session_id:conversation});
       setTask(null);
       setTaskId(job.id);
     }
@@ -180,11 +187,14 @@ export default function HarnessPanel({ mode, assets, refresh }: Props) {
               <textarea
                 rows={3}
                 value={prompt}
+                maxLength={6000}
+                onCompositionStart={()=>setComposing(true)} onCompositionEnd={()=>setComposing(false)}
                 onChange={(e) => setPrompt(e.target.value)}
                 placeholder="例如：检索资料空间，摘录线路巡检依据"
               />
             </label>
             <label>
+              {prompt.trim()&&<small role="status">{composing||draft.confidence==='pending'?'正在判断意图…':'预计'+kinds[draft.mode]+' · '+draft.reason}</small>}
               资料空间
               <select value={space} onChange={(e) => setSpace(e.target.value)}>
                 <option value="">本轮无文件</option>
@@ -262,13 +272,7 @@ export default function HarnessPanel({ mode, assets, refresh }: Props) {
                     下载报告
                   </a>
                 )}
-                {Object.entries(task.state.generated_files || {}).map(
-                  ([id, name]) => (
-                    <a key={id} href={"/api/assets/" + id + "/download"}>
-                      {name}
-                    </a>
-                  ),
-                )}
+                {task.state.generated_files&&<DocumentCards files={task.state.generated_files} receipts={task.state.drive_receipts}/>}
                 <a href={"/api/tasks/" + task.id + "/trace"}>下载执行轨迹</a>
                 {pending && (
                   <button

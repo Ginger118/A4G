@@ -16,6 +16,7 @@ import {uploadWorkspaceFile} from './components/workspace-files';
 import {useTheme,ThemeToggle} from './theme';
 import './theme.css';
 import AccountPanel from './components/AccountPanel';
+import {useIdentity,HumanCheck,Providers,authApi,AccountLinks} from './components/IdentityControls';
 import RetrievalDemo from './components/RetrievalDemo';
 import {ConversationArtifacts} from './components/ConversationArtifacts';
 import BosWorkspace from './components/BosWorkspace';
@@ -93,9 +94,16 @@ function AuthScreen({theme,toggleTheme,onLogin,onBack}:{theme:Theme;toggleTheme:
  const [identifier,setIdentifier]=useState('');
  const [password,setPassword]=useState('');
  const [busy,setBusy]=useState(false);
- const [error,setError]=useState('');
+ const [error,setError]=useState(new URLSearchParams(location.search).get('auth')==='failed'?'第三方授权未完成，请重新登录。':'');
  const [notice,setNotice]=useState('');
  const registering=mode==='register', teaching=mode==='teaching';
+ const identity=useIdentity(!teaching);
+ async function socialLogin(provider:string){
+  if(identity.answer.trim().length!==6){setError('请先填写图形验证码');return;}
+  setBusy(true);setError('');
+  try{const result=await authApi<{url:string}>('oauth/'+provider+'/start',identity.proof);location.assign(result.url);}
+  catch(e){setError((e as Error).message);void identity.refresh();setBusy(false);}
+ }
 
  function choose(next:AuthMode) {
   setMode(next);
@@ -114,15 +122,17 @@ function AuthScreen({theme,toggleTheme,onLogin,onBack}:{theme:Theme;toggleTheme:
   try {
    const value=identifier.trim();
    if (registering) {
-    await api('/auth/register',{phone:value,password});
+    await api('/auth/register',{identifier:value,password,...identity.proof});
+    void identity.refresh();
     choose('phone');
-    setNotice('注册成功，请用手机号和密码登录。');
+    setNotice('注册成功，请用刚才的账号与密码登录。');
    } else {
-    const identity=teaching?{username:value}:{phone:value};
-    onLogin(await api<User>('/auth/login',{...identity,password}));
+    const credentials=teaching?{username:value}:{identifier:value,...identity.proof};
+    onLogin(await api<User>('/auth/login',{...credentials,password}));
    }
   } catch (e) {
    setError(e instanceof Error?e.message:'操作未完成，请重试');
+   if(!teaching)void identity.refresh();
   } finally {
    setBusy(false);
   }
@@ -133,23 +143,25 @@ function AuthScreen({theme,toggleTheme,onLogin,onBack}:{theme:Theme;toggleTheme:
   <main className="access-spread">
    <section className="access-art"><header><span>序流 / A4G</span><h1>电力指令<br/>规划工作台</h1></header><AccessMap/></section>
    <section className="access-card"><form className="access-form" onSubmit={submit}>
-    <h2 key={mode}>{registering?'注册账号':teaching?'演示账号登录':'手机号登录'}</h2>
-    <label>{teaching?'用户名':'手机号'}
-     <input type={teaching?'text':'tel'} name="username" value={identifier} onChange={e=>setIdentifier(e.target.value)}
-      required maxLength={teaching?60:20} autoComplete="username" placeholder={teaching?'请输入演示账号':'请输入中国大陆手机号'} disabled={busy}/>
+    <h2 key={mode}>{registering?'注册账号':teaching?'演示账号登录':'登录序流'}</h2>
+    <label>{teaching?'用户名':'邮箱或手机号'}
+     <input type="text" name="username" value={identifier} onChange={e=>setIdentifier(e.target.value)}
+      required maxLength={teaching?60:254} autoComplete="username" placeholder={teaching?'请输入演示账号':'邮箱或手机号（境外请加区号）'} disabled={busy}/>
     </label>
     <label>密码<input type="password" name="password" value={password} onChange={e=>setPassword(e.target.value)}
-     required minLength={registering?8:1} maxLength={200} autoComplete={registering?'new-password':'current-password'}
-     placeholder={registering?'至少 8 个字符':'请输入密码'} disabled={busy}/></label>
+     required minLength={registering?15:1} maxLength={200} autoComplete={registering?'new-password':'current-password'}
+     placeholder={registering?'至少 15 个字符，可使用多个词':'请输入密码'} disabled={busy}/></label>
+    {!teaching&&<HumanCheck identity={identity} busy={busy}/>}
     {error&&<p className="access-error" role="alert">{error}</p>}
     {notice&&<p className="access-notice" role="status">{notice}</p>}
     {teaching&&<small className="access-notice">已填入本地演示账号，可直接登录。</small>}
     <button className="access-submit" disabled={busy}>{busy?'请稍候…':registering?'注册':'登录'}<Icon name="arrow"/></button>
     <div className="access-links">
-     {mode!=='phone'&&<button type="button" disabled={busy} onClick={()=>choose('phone')}>手机号登录</button>}
+     {mode!=='phone'&&<button type="button" disabled={busy} onClick={()=>choose('phone')}>账号登录</button>}
      {!registering&&<button type="button" disabled={busy} onClick={()=>choose('register')}>注册账号</button>}
-     {!teaching&&<button type="button" disabled={busy} onClick={()=>choose('teaching')}>演示账号登录</button>}
+     {!teaching&&identity.options.teaching&&<button type="button" disabled={busy} onClick={()=>choose('teaching')}>演示账号登录</button>}
     </div>
+    {!teaching&&!registering&&<Providers identity={identity} choose={socialLogin} busy={busy}/>}
    </form></section>
   </main>
  </div>;
@@ -159,7 +171,9 @@ function AuthRoot(){
  const [theme,toggleTheme]=useTheme();
  const [user,setUser]=useState<User|null>(null);
  const [checking,setChecking]=useState(true);
- const [showLogin,setShowLogin]=useState(false);
+ const result=new URLSearchParams(location.search).get('auth');
+ const [showLogin,setShowLogin]=useState(result==='failed');
+ const [feedback,setFeedback]=useState(result==='linked'?'第三方账号绑定成功':result==='failed'?'第三方授权未完成，请重新尝试。':'');
  const [productPreview,setProductPreview]=useState(()=>new URLSearchParams(location.search).get('view')==='product');
  function enterProduct(){
   if(!user){setShowLogin(true);return;}
@@ -183,7 +197,7 @@ function AuthRoot(){
  if(checking)return <div className="loading-screen"><Brand/><span className="spinner"/></div>;
  if(!user && showLogin)return <AuthScreen theme={theme} toggleTheme={toggleTheme} onLogin={updateUser} onBack={()=>setShowLogin(false)}/>;
  if(!user || productPreview)return <ProductLanding onStart={enterProduct} theme={theme} toggleTheme={toggleTheme}/>;
- return <App key={user.id} user={user} theme={theme} toggleTheme={toggleTheme} onLogout={()=>updateUser(null)}/>;
+ return <><App key={user.id} user={user} theme={theme} toggleTheme={toggleTheme} onLogout={()=>updateUser(null)}/>{feedback&&<button className="auth-feedback" role="status" onClick={()=>{setFeedback('');history.replaceState(null,'','/?view=harness');}}>{feedback} · 关闭</button>}</>;
 }
 
 function App({user,theme,toggleTheme,onLogout}:{user:User;theme:Theme;toggleTheme:()=>void;onLogout:()=>void}){
@@ -477,7 +491,7 @@ function App({user,theme,toggleTheme,onLogout}:{user:User;theme:Theme;toggleThem
    {page==='files'&&<><div className="page-heading"><div><div className="eyebrow">FILES & ARTIFACTS</div><h1>文件与报告</h1><p>上传业务数据，查看知识文档与任务生成的报告。</p></div><button className="primary" disabled={busy} onClick={()=>filesInput.current?.click()}><Icon name="upload" size={16}/>上传文件</button></div>{uploadFeedback('files')}<section className="card files-card"><div className="files-toolbar"><span className="section-title">全部文件 <span className="count">{assets.length}</span></span><div className="search-input"><Icon name="search" size={15}/><input placeholder="搜索文件名称" value={fileSearch} onChange={e=>setFileSearch(e.target.value)}/></div></div>{!assets.length?<div className="empty-state"><span className="large-icon"><Icon name="file" size={28}/></span><h3>工作空间还没有文件</h3><p>上传线路运行 CSV，或载入示例材料开始体验。</p><button className="secondary" onClick={seed} disabled={busy}>载入示例材料<Icon name="arrow" size={14}/></button></div>:<div className="table-scroll"><table className="file-table"><thead><tr><th>文件名称</th><th>类型</th><th>内容</th><th>创建时间</th><th>操作</th></tr></thead><tbody>{assets.filter(a=>a.name.toLowerCase().includes(fileSearch.toLowerCase())).map(a=><tr key={a.id}><td><button className="file-name" onClick={()=>api<Asset>('/assets/'+a.id).then(setPreview).catch(fail)}><span className={'file-icon '+(a.kind==='knowledge'?'green':a.kind==='report'?'purple':'blue')}><Icon name={a.kind==='knowledge'?'book':a.kind==='report'?'report':'file'} size={17}/></span><strong>{a.name}</strong></button></td><td><span className={'file-type '+a.kind}>{a.kind==='dataset'?'业务数据':a.kind==='knowledge'?'知识文档':a.kind==='attachment'?'原件附件':'分析报告'}</span></td><td>{a.metadata.row_count?`${a.metadata.row_count} 条记录`:a.metadata.chunk_count?`${a.metadata.chunk_count} 个片段`:a.kind==='attachment'?a.metadata.size_bytes+' B · 已归档':'Markdown'}</td><td className="muted">{dateText(a.created)}</td><td><button className="icon-button" aria-label={'下载 '+a.name} onClick={()=>download('/assets/'+a.id+'/download')}><Icon name="download" size={16}/></button></td></tr>)}</tbody></table></div>}</section><ConversationArtifacts tasks={tasks}/><div className="schema-guide"><Icon name="file" size={18}/><div><strong>线路数据格式</strong><p>CSV 包含 line_id、active_power_mw、limit_mw 三列。计算功率绝对值与限值的比值，单次最多 500 条；不涉及实际调度。</p></div></div></>}
    {page==='history'&&<><div className="page-heading"><h1>对话记录</h1><button className="primary" onClick={newTask}><Icon name="plus" size={16}/>新建任务</button></div><section className="card"><div className="card-top"><span className="section-title">全部对话 <span className="count">{sessions.length}</span></span></div>
     {recordsNotice&&<p role="status">{recordsNotice}</p>}{!recordsNotice&&sessions.length===0?<div className="empty-state"><h3>暂无对话</h3><button className="secondary" onClick={newTask}>前往工作台</button></div>:sessions.map(item=><button className="history-row" key={item.id} onClick={()=>openSession(item)}><span className="file-icon"><Icon name={item.latest_kind==='retrieval'?'book':item.latest_kind==='work'?'spark':'history'}/></span><div><strong>{item.title}</strong><span>{dateText(item.updated)}{item.latest_kind?' · '+sessionKindLabel[item.latest_kind]:''}</span></div><Icon name="chevron" size={15}/></button>)}</section></>}
-   {page==='settings'&&<><div className="page-heading"><div><div className="eyebrow">SYSTEM // CONTRACT</div><h1>模型与工具</h1><p>查看模型配置、工具契约与执行约束。</p></div><div className="retrieval-demo-actions"><button className="secondary" onClick={()=>chooseGuide(!guided)}>{guided?"结束引导":"开启使用引导"}</button><span className="version-tag">v{settings?.version}</span></div></div><div className="settings-grid"><section className="card"><div className="card-top"><span className="section-title"><Icon name="spark"/>模型服务</span><span className={'status-badge '+(settings?.live_available?'succeeded':'waiting_input')}>{settings?.live_available?'已配置':'待配置'}</span></div><dl className="settings-list"><div><dt>应用框架</dt><dd>{settings?.framework} {settings?.framework_version} + LangGraph</dd></div><div><dt>模型适配</dt><dd>ChatDeepSeek</dd></div><div><dt>文档切分</dt><dd>{settings?.splitter}<br/>{settings?.chunk_size} 字符 / 重叠 {settings?.chunk_overlap}</dd></div><div><dt>向量检索</dt><dd>{settings?.vector_store}</dd></div><div><dt>原件存储</dt><dd>{settings?.object_store}</dd></div><div><dt>文本模型</dt><dd>{settings?.model}</dd></div><div><dt>视觉模型</dt><dd>{settings?.vision_model}</dd></div><div><dt>服务地址</dt><dd>{settings?.provider_host}</dd></div><div><dt>知识检索</dt><dd>{settings?.embedding}</dd></div></dl><div className="settings-note">密钥仅从后端环境配置读取，浏览器不接收密钥。修改配置后需重启后端。</div></section><section className="card"><div className="card-top"><span className="section-title"><Icon name="shield"/>执行边界</span></div><dl className="settings-list"><div><dt>最大工具调用</dt><dd>{settings?.max_steps} 次 / 任务</dd></div><div><dt>单次工具超时</dt><dd>{settings?.tool_timeout} 秒</dd></div><div><dt>执行权限</dt><dd>用户资源隔离</dd></div><div><dt>任务恢复</dt><dd>重启后标记中断，手动重试</dd></div></dl><div className="settings-note">当前工具只读取数据、产生派生文件，不提供删除文件、发送消息或执行任意代码的能力。</div></section></div><section className="card tools-card"><details className="tool-detail"><summary><div><strong>高级选项 · BOS 接口与数据</strong><p>按业务或协议领域查看 RPC、请求响应和 Domain 字段。</p></div><Icon name="chevron" size={15}/></summary><DictionaryLinks/></details></section><section className="card tools-card"><div className="card-top"><span className="section-title">已注册工具 <span className="count">{settings?.tools.length}</span></span><span className="small-label">统一注册 · 参数校验 · 执行留痕</span></div>{settings?.tools.map((t,i)=><details className="tool-detail" key={t.id}><summary><span className="tool-number">0{i+1}</span><div><strong>{t.name}<code>{t.id}</code></strong><p>{t.description}</p></div><Icon name="chevron" size={15}/></summary><pre>{JSON.stringify({input_schema:t.input_schema,output_schema:t.output_schema,timeout:t.timeout,version:t.version,preconditions:t.preconditions,effects:t.effects},null,2)}</pre></details>)}</section></>}
+   {page==='settings'&&<><div className="page-heading"><div><div className="eyebrow">SYSTEM // CONTRACT</div><h1>模型与工具</h1><p>查看模型配置、工具契约与执行约束。</p></div><div className="retrieval-demo-actions"><button className="secondary" onClick={()=>chooseGuide(!guided)}>{guided?"结束引导":"开启使用引导"}</button><span className="version-tag">v{settings?.version}</span></div></div><AccountLinks/><div className="settings-grid"><section className="card"><div className="card-top"><span className="section-title"><Icon name="spark"/>模型服务</span><span className={'status-badge '+(settings?.live_available?'succeeded':'waiting_input')}>{settings?.live_available?'已配置':'待配置'}</span></div><dl className="settings-list"><div><dt>应用框架</dt><dd>{settings?.framework} {settings?.framework_version} + LangGraph</dd></div><div><dt>模型适配</dt><dd>ChatDeepSeek</dd></div><div><dt>文档切分</dt><dd>{settings?.splitter}<br/>{settings?.chunk_size} 字符 / 重叠 {settings?.chunk_overlap}</dd></div><div><dt>向量检索</dt><dd>{settings?.vector_store}</dd></div><div><dt>原件存储</dt><dd>{settings?.object_store}</dd></div><div><dt>文本模型</dt><dd>{settings?.model}</dd></div><div><dt>视觉模型</dt><dd>{settings?.vision_model}</dd></div><div><dt>服务地址</dt><dd>{settings?.provider_host}</dd></div><div><dt>知识检索</dt><dd>{settings?.embedding}</dd></div></dl><div className="settings-note">密钥仅从后端环境配置读取，浏览器不接收密钥。修改配置后需重启后端。</div></section><section className="card"><div className="card-top"><span className="section-title"><Icon name="shield"/>执行边界</span></div><dl className="settings-list"><div><dt>最大工具调用</dt><dd>{settings?.max_steps} 次 / 任务</dd></div><div><dt>单次工具超时</dt><dd>{settings?.tool_timeout} 秒</dd></div><div><dt>执行权限</dt><dd>用户资源隔离</dd></div><div><dt>任务恢复</dt><dd>重启后标记中断，手动重试</dd></div></dl><div className="settings-note">当前工具只读取数据、产生派生文件，不提供删除文件、发送消息或执行任意代码的能力。</div></section></div><section className="card tools-card"><details className="tool-detail"><summary><div><strong>高级选项 · BOS 接口与数据</strong><p>按业务或协议领域查看 RPC、请求响应和 Domain 字段。</p></div><Icon name="chevron" size={15}/></summary><DictionaryLinks/></details></section><section className="card tools-card"><div className="card-top"><span className="section-title">已注册工具 <span className="count">{settings?.tools.length}</span></span><span className="small-label">统一注册 · 参数校验 · 执行留痕</span></div>{settings?.tools.map((t,i)=><details className="tool-detail" key={t.id}><summary><span className="tool-number">0{i+1}</span><div><strong>{t.name}<code>{t.id}</code></strong><p>{t.description}</p></div><Icon name="chevron" size={15}/></summary><pre>{JSON.stringify({input_schema:t.input_schema,output_schema:t.output_schema,timeout:t.timeout,version:t.version,preconditions:t.preconditions,effects:t.effects},null,2)}</pre></details>)}</section></>}
   </main></div>
   <input ref={filesInput} className="hidden-input" type="file" multiple onChange={e=>{void uploadFiles(Array.from(e.target.files||[]),'files');e.target.value='';}}/>
   <input ref={datasetInput} className="hidden-input" type="file" accept=".csv" onChange={e=>{upload(e.target.files?.[0],'dataset');e.target.value='';}}/>

@@ -1,5 +1,6 @@
 import {MotionPresence} from './MotionPresence';
-import {inferMode} from './rag-intent';
+import {inferMode,predictDraft,actionMode} from './rag-intent';
+import DocumentCards from './DocumentCards';
 import EvidenceText from './EvidenceText';
 import {ComposerMenu,Dictation} from './ComposerControls';
 import {ComposerFileList,ExistingFiles,useComposerFiles,useFileDrop} from './ComposerFiles';
@@ -16,7 +17,7 @@ const modeNames:Record<ComposerMode,string>={chat:'聊天',upstream:'资料检�
 type BusinessKind='chat'|'retrieval'|'work';
 const kindMode:Record<BusinessKind,ComposerMode>={chat:'chat',retrieval:'upstream',work:'unified'};
 const modeKind:Record<ComposerMode,BusinessKind>={chat:'chat',upstream:'retrieval',unified:'work'};
-type Turn={kind?:BusinessKind;expected_kind?:BusinessKind;example?:boolean;run_id?:string;run_type?:'kes'|'unified';id:string;role:'user'|'assistant';content:string;status?:'streaming'|'complete'|'error'|'stopped';sources?:any[];contract?:any;steps?:any[];error?:string;taskId?:string;files?:WorkspaceFile[]};
+type Turn={artifacts?:Record<string,string>;drive_receipts?:Record<string,{label:string;status:string;name:string}>;kind?:BusinessKind;expected_kind?:BusinessKind;example?:boolean;run_id?:string;run_type?:'kes'|'unified';id:string;role:'user'|'assistant';content:string;status?:'streaming'|'complete'|'error'|'stopped';sources?:any[];contract?:any;steps?:any[];error?:string;taskId?:string;files?:WorkspaceFile[]};
 type Props={welcomeVisible:boolean;guideExample?:number;guideListening?:boolean;onGuideEvent?:(event:GuideEvent)=>void;picker:ReactNode;active:boolean;guided:boolean;assets:WorkspaceFile[];intentMode:ComposerMode;onIntentMode:(mode:ComposerMode)=>void;sessionTitle?:string;onSessionChange:(sid:string)=>void;onOpenRun:(id:string)=>void;onBosGoal:(q:string,sid:string)=>boolean;mode:'live'|'demo';resetKey:number;selection:any;seed:string;onBusy:(busy:boolean)=>void;onRefresh:()=>Promise<any>;onTask:(task:any)=>void;onUpload:(kind:'dataset'|'knowledge')=>void;onImage:()=>void;onSeed:()=>Promise<void>;onPlan:(q:string,answer?:string,session?:string,field?:string)=>void;renderMarkdown:(text:string)=>ReactNode};
 const glyphs:Record<string,string>={globe:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM3.5 12h17M12 3c4.7 5.1 4.7 12.9 0 18-4.7-5.1-4.7-12.9 0-18Z',panel:'M3 4h18v16H3zM15 4v16',left:'M3 4h18v16H3zM9 4v16',send:'M12 19V5m-6 6 6-6 6 6',stop:'M7 7h10v10H7z',plus:'M12 5v14M5 12h14',close:'m6 6 12 12M6 18 18 6',down:'M12 4v16m-5-5 5 5 5-5',file:'M5 3h9l5 5v13H5zM14 3v6h5',copy:'M9 9h11v11H9zM5 15H3V3h12v2',link:'m10 13 4-4M8 16l-1 1a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0m0 2 1-1a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0',check:'m5 12 4 4L19 6',image:'M3 3h18v18H3z M3 17l6-6 5 5 3-3 4 4',clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7v5l3 2'};
 function G({name,size=18}:{name:string;size?:number}){return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={glyphs[name]||glyphs.file}/></svg>}
@@ -36,7 +37,7 @@ export default function ChatWorkspace(p:Props){
  const [open,setOpen]=useState(()=>{try{return localStorage.getItem('a4g-inspector')==='open'&&window.innerWidth>1100;}catch{return false;}}),[tab,setTab]=useState<'task'|'sources'|'plan'|'materials'>('task'),[inspected,setInspected]=useState('');
  const [error,setError]=useState(''),[copied,setCopied]=useState(''),[atBottom,setAtBottom]=useState(true);
  const scroll=useRef<HTMLDivElement>(null),input=useRef<HTMLTextAreaElement>(null),abort=useRef<AbortController|null>(null),liveTask=useRef(''),stick=useRef(true),busyRef=useRef(false),loadVersion=useRef(0);
- const manualMode=useRef(false);
+ const [manualMode,setManualMode]=useState(false),[composing,setComposing]=useState(false);
  const returningFromWork=useRef(false),workOffscreen=useRef(false);
  const [tested,setTested]=useState(false),[loading,setLoading]=useState(false);
  const [webEnabled,setWebEnabled]=useState(false);
@@ -51,7 +52,8 @@ export default function ChatWorkspace(p:Props){
  function showExisting(){existingFiles.current?.showModal();void p.onRefresh().catch(()=>{});}
 
  const priorMode=useRef<ComposerMode>('chat');
- useEffect(()=>{if(question.trim()&&!manualMode.current)setWorkMode(inferMode(question,docs.length>0,tables.length>0,priorMode.current))},[question,docs.length,tables.length,setWorkMode]);
+ const prediction=predictDraft(question,docs.length>0,tables.length>0,priorMode.current);
+ useEffect(()=>{if(!composing&&!manualMode&&question.trim()&&prediction.confidence!=='pending')setWorkMode(prediction.mode)},[question,prediction.mode,prediction.confidence,manualMode,composing,setWorkMode]);
  const latest=turns.filter(t=>t.role==='assistant').at(-1),detail=turns.find(t=>t.id===inspected)||latest;
  const update=(id:string,fn:(t:Turn)=>Turn)=>setTurns(v=>v.map(t=>t.id===id?fn(t):t));
  const panel=(value:boolean)=>{setOpen(value);try{localStorage.setItem('a4g-inspector',value?'open':'closed');}catch{}};
@@ -73,7 +75,7 @@ export default function ChatWorkspace(p:Props){
   returningFromWork.current=false;
   const version=++loadVersion.current;abort.current?.abort();setWebEnabled(false);setError('');setQuestion(p.seed||'');setTurns([]);setInspected('');setPickedDataset('');setScene('');setSnapshot('');stick.current=true;setAtBottom(true);
   const selected=p.selection;
-  manualMode.current=Boolean(p.seed);
+  setManualMode(Boolean(p.seed));
   priorMode.current='chat';setWorkMode(p.seed?'upstream':'chat');setTested(false);setLoading(false);
   const selectedSession=selected?.upstreamRecord?.session_id||selected?.session_id||'';
   setSession(selectedSession);
@@ -120,14 +122,14 @@ export default function ChatWorkspace(p:Props){
   const q=question.trim();
   if(!q||busyRef.current||files.uploading||loading)return;
   if(files.pending.length){setError('请重试或移除上传失败的文件。');return;}
-  const consultSkills=!manualMode.current || /\$[a-z0-9]/.test(q);
-  const route=manualMode.current?workMode:inferMode(q,docs.length>0,tables.length>0,priorMode.current);
+  const consultSkills=!manualMode || actionMode(q)===workMode;
+  const route=manualMode?workMode:inferMode(q,docs.length>0,tables.length>0,priorMode.current);
 
   if(route==='upstream'&&docs.length>8){setError('资料问答每轮最多选择 8 份知识文档。');return;}
   if(route!=='chat'&&tables.length>1&&!dataset){setError('请选择本轮使用的 CSV。');return;}
   const sid=session||crypto.randomUUID();
   setSession(sid);p.onSessionChange(sid);
-  manualMode.current=false;priorMode.current=route;setWorkMode(route);
+  setManualMode(false);priorMode.current=route;setWorkMode(route);
 
   busyRef.current=true;setBusy(true);p.onBusy(true);setError('');setQuestion('');stick.current=true;setAtBottom(true);
   const id=crypto.randomUUID(),controller=new AbortController();abort.current=controller;liveTask.current='';
@@ -140,13 +142,13 @@ export default function ChatWorkspace(p:Props){
    if(event==='source')update(id,t=>({...t,sources:[...(t.sources||[]),data]}));
    if(event==='plan')update(id,t=>({...t,contract:data}));
    if(event==='step')update(id,t=>({...t,steps:[...(t.steps||[]),data],sources:data.stage==='tool_completed'&&Array.isArray(data.payload?.output?.hits)?data.payload.output.hits:t.sources}));
-   if(event==='done')update(id,t=>({...t,status:'complete',taskId:data.task_id||liveTask.current||undefined}));
+   if(event==='done'){const st=data.state||{};const artifacts={...(st.generated_files||{})};if(st.report_id&&!Object.keys(artifacts).length)artifacts[st.report_id]='分析报告.md';update(id,t=>({...t,status:'complete',artifacts,drive_receipts:st.drive_receipts,taskId:data.task_id||liveTask.current||undefined}));}
   };
   try{
-   const matched=consultSkills?await api('/harness/resolve',{prompt:q,mode:p.mode,file_ids:files.selected.map(f=>f.id)},controller.signal):null;
-   if(matched?.skill || matched?.file_action){
-    setWorkMode('unified');priorMode.current='unified';
-    setTurns(v=>v.map(t=>t.id===id||t.id===id+'u'?{...t,kind:'work'}:t));
+   const matched=consultSkills?await api('/harness/resolve',{prompt:q,mode:p.mode,session_id:sid,file_ids:files.selected.map(f=>f.id)},controller.signal):null;
+   if((matched?.skill || matched?.file_action) && (!manualMode || (matched.mode==='retrieval'?'upstream':'unified')===route)){
+    const resolvedMode=matched.mode==='retrieval'?'upstream':'unified';setWorkMode(resolvedMode);priorMode.current=resolvedMode;
+    setTurns(v=>v.map(t=>t.id===id||t.id===id+'u'?{...t,kind:modeKind[resolvedMode]}:t));
     const job=await api('/harness/runs',{prompt:q,mode:p.mode,session_id:sid,skill_hint:matched.skill||null,file_ids:files.selected.map(f=>f.id),web_enabled:webEnabled},controller.signal);
     liveTask.current=job.id;
     await readEventStream('/tasks/'+job.id+'/events',undefined,controller.signal,receive);
@@ -185,19 +187,20 @@ export default function ChatWorkspace(p:Props){
    <div className="chat-scroll" ref={scroll} onScroll={()=>{const s=scroll.current;if(s){stick.current=s.scrollHeight-s.scrollTop-s.clientHeight<100;setAtBottom(stick.current);}}}>
     {p.selection?.sessionRecord?.example&&turns.some(t=>t.example)&&<div className="route-example-check"><button type="button" onClick={()=>setTested(v=>!v)} aria-expanded={tested}>{tested?'收起验证结果':'验证这段对话的路由'}</button>{tested&&<RouteResults rows={routeExamples()}/>}</div>}
     {loading?<p role="status" className="route-example-check">正在读取对话…</p>:!turns.length?<div className="chat-welcome" key={String(p.resetKey)+p.welcomeVisible} data-typing={p.welcomeVisible}>
-     <h1><TypedText text="有什么可以帮你的？"/></h1><div className="prompt-suggestions">{[['解释线路负载比值','chat','用通俗的话解释线路负载比值，并给一个简单例子。'],['根据资料回答','upstream','资料中蓝槐线路的演示复核编号是什么？请给出引用。'],['规划线路分析','unified','分析所选线路 CSV 的有功与限值，并生成报告。']].map(([label,mode,q],index)=><button key={label} onClick={()=>{manualMode.current=true;setWorkMode(mode as ComposerMode);setQuestion(q);input.current?.focus();}}><TypedText text={label} delay={780+index*420}/><G name="plus" size={14}/></button>)}</div></div>:<div className="chat-transcript" role="log" aria-label="聊天记录" aria-live="off">{turns.map(t=><article key={t.id} className={'chat-message '+t.role}>
-     {t.role==='user'?<div className="user-bubble">{t.content}{!!t.files?.length&&<ul className="sent-file-list">{t.files.map(file=><li key={file.id}><a href={'/api/assets/'+encodeURIComponent(file.id)+'/download'} download={file.name}>{file.name}</a><small>{assetCaption(file)}</small></li>)}</ul>}</div>:<><div className="assistant-label"><span>序</span>序流{t.kind&&<small className="turn-kind">{modeNames[kindMode[t.kind]]}</small>}{t.status==='streaming'&&<small role="status">{t.steps?.at(-1)?.title||stageNames[t.steps?.at(-1)?.stage]||'正在生成'}</small>}</div><div className="chat-answer" aria-busy={t.status==='streaming'}>{t.content?p.renderMarkdown(t.content):t.status==='streaming'?<div className="thinking-indicator"><i/><i/><i/><span>{t.steps?.length?stageNames[t.steps.at(-1).stage]||'正在处理':'正在连接'}</span></div>:null}{t.status==='streaming'&&t.content&&<span className="stream-cursor"/>}</div>{t.error&&<div className={'message-note '+(t.status==='error'?'error':'')}><G name="clock" size={14}/>{t.error}</div>}<div className="message-actions">{t.content&&<button aria-label="复制回答" title="复制回答" onClick={()=>copy(t)}><G name={copied===t.id?'check':'copy'} size={15}/></button>}{!!t.sources?.length&&<button onClick={()=>show(t,'sources')}><G name="link" size={14}/>{t.sources.length} 个来源</button>}{t.run_id&&<button onClick={()=>p.onOpenRun(t.run_id!)}>查看执行记录 ↗</button>}{t.contract&&<button onClick={()=>show(t,'plan')}>{contractStatus[t.contract.status]||'任务草案'}</button>}{t.contract?.status==='ready_for_planner'&&t.contract.goal?.description&&<button onClick={()=>p.onPlan(t.contract.goal.description,undefined,session)}>送入统合编排 ↗</button>}{(t.taskId||!!t.steps?.length)&&<button title="查看任务详情" aria-label="查看任务详情" onClick={()=>show(t,'task')}><G name="panel" size={15}/></button>}</div></>}
+     <h1><TypedText text="有什么可以帮你的？"/></h1><div className="prompt-suggestions">{[['解释线路负载比值','chat','用通俗的话解释线路负载比值，并给一个简单例子。'],['根据资料回答','upstream','资料中蓝槐线路的演示复核编号是什么？请给出引用。'],['规划线路分析','unified','分析所选线路 CSV 的有功与限值，并生成报告。']].map(([label,mode,q],index)=><button key={label} onClick={()=>{setManualMode(true);setWorkMode(mode as ComposerMode);setQuestion(q);input.current?.focus();}}><TypedText text={label} delay={780+index*420}/><G name="plus" size={14}/></button>)}</div></div>:<div className="chat-transcript" role="log" aria-label="聊天记录" aria-live="off">{turns.map(t=><article key={t.id} className={'chat-message '+t.role}>
+     {t.role==='user'?<div className="user-bubble">{t.content}{!!t.files?.length&&<ul className="sent-file-list">{t.files.map(file=><li key={file.id}><a href={'/api/assets/'+encodeURIComponent(file.id)+'/download'} download={file.name}>{file.name}</a><small>{assetCaption(file)}</small></li>)}</ul>}</div>:<><div className="assistant-label"><span>序</span>序流{t.kind&&<small className="turn-kind">{modeNames[kindMode[t.kind]]}</small>}{t.status==='streaming'&&<small role="status">{t.steps?.at(-1)?.title||stageNames[t.steps?.at(-1)?.stage]||'正在生成'}</small>}</div><div className="chat-answer" aria-busy={t.status==='streaming'}>{t.content?p.renderMarkdown(t.content):t.status==='streaming'?<div className="thinking-indicator"><i/><i/><i/><span>{t.steps?.length?stageNames[t.steps.at(-1).stage]||'正在处理':'正在连接'}</span></div>:null}{t.status==='streaming'&&t.content&&<span className="stream-cursor"/>}</div>{t.artifacts&&Object.keys(t.artifacts).length>0&&<DocumentCards files={t.artifacts} receipts={t.drive_receipts}/>} {t.error&&<div className={'message-note '+(t.status==='error'?'error':'')}><G name="clock" size={14}/>{t.error}</div>}<div className="message-actions">{t.content&&<button aria-label="复制回答" title="复制回答" onClick={()=>copy(t)}><G name={copied===t.id?'check':'copy'} size={15}/></button>}{!!t.sources?.length&&<button onClick={()=>show(t,'sources')}><G name="link" size={14}/>{t.sources.length} 个来源</button>}{t.run_id&&<button onClick={()=>p.onOpenRun(t.run_id!)}>查看执行记录 ↗</button>}{t.contract&&<button onClick={()=>show(t,'plan')}>{contractStatus[t.contract.status]||'任务草案'}</button>}{t.contract?.status==='ready_for_planner'&&t.contract.goal?.description&&<button onClick={()=>p.onPlan(t.contract.goal.description,undefined,session)}>送入统合编排 ↗</button>}{(t.taskId||!!t.steps?.length)&&<button title="查看任务详情" aria-label="查看任务详情" onClick={()=>show(t,'task')}><G name="panel" size={15}/></button>}</div></>}
     </article>)}</div>}
    </div>
    {!atBottom&&<button className="jump-latest" aria-label="跳到最新消息" onClick={()=>{stick.current=true;setAtBottom(true);if(scroll.current)scroll.current.scrollTop=scroll.current.scrollHeight;}}><G name="down"/></button>}
    <footer className="chat-input-dock">
-    <div className="composer-modes" data-mode={workMode} role="group" aria-label="对话模式">{(Object.entries(modeNames) as [ComposerMode,string][]).map(([value,label])=><button type="button" key={value} aria-pressed={workMode===value} disabled={busy} onClick={()=>{manualMode.current=true;setWorkMode(value);setError('');}}>{label}</button>)}</div>
+    <div className="composer-modes" data-mode={workMode} role="group" aria-label="对话模式">{(Object.entries(modeNames) as [ComposerMode,string][]).map(([value,label])=><button type="button" key={value} aria-pressed={workMode===value} disabled={busy} onClick={()=>{setManualMode(true);setWorkMode(value);setError('');}}>{label}</button>)}</div>
+    {(question.trim()||manualMode)&&<div className="intent-preview" role="status" aria-live="polite">{manualMode?<><span>手动选择 · {modeNames[workMode]}</span><button type="button" onClick={()=>setManualMode(false)}>恢复自动识别</button></>:composing||prediction.confidence==='pending'?<span>正在判断意图…</span>:<span>{prediction.confidence==='likely'?'预计':'暂定'}{modeNames[prediction.mode]} · {prediction.reason}</span>}</div>}
     <div className={'input-shell'+(drop.dragging?' dragging-files':'')} {...drop.props}>
     {drop.dragging&&<div className="file-drop-hint">松开即可添加文件</div>}
     <ComposerFileList files={files} locked={busy}/>
     {tables.length>1&&workMode!=='chat'&&<label className="composer-table-choice">本轮 CSV <select value={dataset} onChange={e=>setPickedDataset(e.target.value)}><option value="">请选择</option>{tables.map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select></label>}
     {files.selected.length>0&&workMode==='chat'&&<small className="composer-file-hint">用「资料检索」引用知识文档，用「工作」分析 CSV。</small>}
-    <textarea ref={input} data-guide="composer" onFocus={()=>{if(p.guideListening)p.onGuideEvent?.({type:'composer-focused'})}} aria-label="发送消息" placeholder="给序流发送消息…" value={question} maxLength={6000} onChange={e=>setQuestion(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();send();}}}/><div className="input-toolbar"><div className="input-tools"><ComposerMenu align="left" label="添加附件与工具" disabled={busy} trigger={<G name="plus" size={21}/>}>
+    <textarea ref={input} onCompositionStart={()=>setComposing(true)} onCompositionEnd={()=>setComposing(false)} data-guide="composer" onFocus={()=>{if(p.guideListening)p.onGuideEvent?.({type:'composer-focused'})}} aria-label="发送消息" placeholder="给序流发送消息…" value={question} maxLength={6000} onChange={e=>setQuestion(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!composing&&!e.nativeEvent.isComposing&&e.nativeEvent.keyCode!==229){e.preventDefault();send();}}}/><div className="input-toolbar"><div className="input-tools"><ComposerMenu align="left" label="添加附件与工具" disabled={busy} trigger={<G name="plus" size={21}/>}>
     {close=><><button type="button" className="composer-action" onClick={()=>{close();localFiles.current?.click()}}>上传本地文件</button><button type="button" className="composer-action" onClick={()=>{close();showExisting()}}>添加已存在的文件</button></>}
     </ComposerMenu>{workMode==='chat'&&<button type="button" className="web-search-toggle" aria-label="联网搜索" aria-pressed={webEnabled} disabled={busy} title="允许本轮对话按需检索公开网页" onClick={()=>setWebEnabled(v=>!v)}><G name="globe" size={15}/><span>联网搜索</span></button>}<input type="file" ref={localFiles} hidden multiple onChange={e=>{const list=Array.from(e.target.files||[]);e.target.value='';list.forEach(file=>files.enqueue(file));}}/></div><div className="composer-right">{p.picker}
     {p.active&&!busy&&<Dictation key={p.resetKey} input={input} insert={text=>{

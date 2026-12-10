@@ -13,7 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from .. import llm, sessions, storage as store
 from ..agent.runtime import run_task
 from ..config import settings
-from . import skills
+from . import skills, delivery
 
 LOG = logging.getLogger(__name__)
 
@@ -40,6 +40,7 @@ def init():
             PRIMARY KEY(owner,name));
         CREATE TABLE IF NOT EXISTS harness_skill_sources(owner TEXT,name TEXT,filename TEXT,source BLOB,implicit INTEGER,
             PRIMARY KEY(owner,name));
+        CREATE TABLE IF NOT EXISTS harness_export_receipts(owner TEXT,file_id TEXT,receipt TEXT NOT NULL,PRIMARY KEY(owner,file_id));
         CREATE TABLE IF NOT EXISTS harness_spaces(id TEXT PRIMARY KEY,owner TEXT,name TEXT,file_ids TEXT);
         CREATE TABLE IF NOT EXISTS harness_schedules(id TEXT PRIMARY KEY,owner TEXT,payload TEXT,minutes INTEGER,
             next_due REAL,enabled INTEGER,last_task TEXT,last_error TEXT,model TEXT,effort TEXT);
@@ -109,6 +110,7 @@ def prepare(owner, body):
         else []
     )
     return {
+        **delivery.setup(owner,body,ids),
         "task_type": "harness",
         "business": "feedback"
         if selected and selected["metadata"].get("domain") != "power"

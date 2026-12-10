@@ -2,10 +2,13 @@ import hashlib
 import json
 import secrets
 import sqlite3
+from threading import BoundedSemaphore
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from .config import settings
+
+_password_slots = BoundedSemaphore(3)
 
 def now():
     return datetime.now(timezone.utc).isoformat()
@@ -16,13 +19,30 @@ def uid(prefix):
 def dumps(value):
     return json.dumps(value, ensure_ascii=False, default=str)
 
-def password_hash(password, salt=None):
-    salt = salt or secrets.token_hex(16)
-    digest = hashlib.scrypt(password.encode(), salt=bytes.fromhex(salt), n=16384, r=8, p=1).hex()
-    return salt + ':' + digest
+def password_hash(password):
+    salt = secrets.token_hex(16)
+    with _password_slots:
+        digest = hashlib.scrypt(password.encode(), salt=bytes.fromhex(salt), n=32768, r=8, p=3, maxmem=64*1024**2)
+    return 'scrypt-v2:' + salt + ':' + digest.hex()
 
 def password_verify(password, stored):
-    return secrets.compare_digest(password_hash(password, stored.split(':')[0]), stored)
+    if not stored:
+        return False
+    parts = stored.split(':')
+    if len(parts) == 3 and parts[0] == 'scrypt-v2':
+        _, salt, expected = parts
+        n, p = 32768, 3
+    elif len(parts) == 2:
+        salt, expected = parts
+        n, p = 16384, 1
+    else:
+        return False
+    try:
+        with _password_slots:
+            digest = hashlib.scrypt(password.encode(), salt=bytes.fromhex(salt), n=n, r=8, p=p, maxmem=64*1024**2)
+    except ValueError:
+        return False
+    return secrets.compare_digest(digest.hex(), expected)
 
 @contextmanager
 def db():
@@ -63,21 +83,12 @@ def init():
         ''')
         con.execute("UPDATE tasks SET status='interrupted', error='服务重启，任务已中断。可重新提交。' WHERE status IN ('running','pending')")
     # Local-only teaching accounts; do not reuse these credentials on a network deployment.
+    import os
+    if os.environ.get('A4G_PUBLIC_ORIGIN') or os.environ.get('A4G_DISABLE_DEMO') == '1':
+        return
     for username, role in [('demo', 'user'), ('admin', 'admin'), ('reviewer', 'user')]:
         if not one('SELECT id FROM users WHERE username=?', (username,)):
             execute('INSERT INTO users VALUES(?,?,?,?)', (uid('usr'), username, password_hash('Agent2026!'), role))
-
-def register_phone(phone, password):
-    # A normalized phone shares the existing unique login identifier.
-    digest = password_hash(password)
-    with db() as con:
-        result = con.execute(
-            "INSERT INTO users(id,username,password,role) VALUES(?,?,?,'user') "
-            "ON CONFLICT(username) DO NOTHING",
-            (uid('usr'), phone, digest),
-        )
-        return result.rowcount == 1
-
 
 def asset(owner, name, kind, content, metadata=None):
     asset_id = uid('ast')

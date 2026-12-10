@@ -120,7 +120,7 @@ def build_stream_router(actor):
                         yield encode('answer_delta' if row['type']=='answer_delta' else 'step',payload if row['type']=='answer_delta' else {'stage':row['type'],'title':row['title'],'payload':payload,'seq':cursor})
                     if t['status'] in ('failed','cancelled','interrupted'):yield encode('error',{'message':t['error'] or '任务已停止','status':t['status']});return
                     state=json.loads(t['state']);content=t['result']
-                    if state.get('report_id'):content=store.get_asset(state['report_id'],user['id'])['content']
+                    if state.get('report_id') and not state.get('delivery'):content=store.get_asset(state['report_id'],user['id'])['content']
                     yield encode('answer_final',{'text':content})
                     yield encode('done',{'status':t['status'],'task_id':task_id,'state':state});return
                 await asyncio.sleep(.15)

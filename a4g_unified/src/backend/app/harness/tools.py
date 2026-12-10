@@ -10,7 +10,7 @@ from ..agent.contracts import ToolArguments, ToolSpec
 from ..documents import read_original
 from ..tools.business import build_registry
 from ..tools.power import build_power_registry
-from . import skills, mcp
+from . import skills, mcp, records, documents, drives
 
 
 class SkillName(ToolArguments):
@@ -24,6 +24,10 @@ class Resource(SkillName):
 class FilePage(ToolArguments):
     file_id: str
     offset: int = Field(default=0, ge=0)
+
+
+class RecordQuery(ToolArguments):
+    query: str = Field(min_length=1,max_length=6000)
 
 
 class Lookup(ToolArguments):
@@ -146,7 +150,7 @@ async def list_files(args, context):
 async def read_file(args, context):
     a = store.get_asset(args.file_id, context.owner)
     content = a["content"]
-    if a["kind"] == "attachment" and a["metadata"].get("original_key"):
+    if a["kind"] == "attachment" and a["metadata"].get("original_key") and not a["metadata"].get("generated_format"):
         if Path(a["name"]).suffix.lower() not in (
             ".md",
             ".txt",
@@ -177,7 +181,7 @@ async def ask_user(args, context):
 
 
 def validate_scope(call, state):
-    allowed = set(state["file_ids"]) | set(state.get("generated_files", {}))
+    allowed = set(state["file_ids"]) | set(state.get("generated_files", {})) | set(state.get("prior_files",[]))
     allowed.update(
         state[k]
         for k in ("classified_id", "statistics_id", "evidence_id", "report_id")
@@ -194,6 +198,9 @@ def registry():
         if t.tool_id not in result.tools:
             result.register(t)
     for name, label, description, schema, fn in [
+        ("query_records","查询当前数据库","按本账号和查询词读取 BOS 观测、字段、接口、任务或业务目录，返回来源和读取时间。",RecordQuery,records.query_records),
+        ("create_document","生成可下载文档","将正文保存为 DOCX、PDF、Markdown 或 TXT。",documents.DocumentRequest,documents.create_document),
+        ("export_document","保存到网盘","把本轮授权文件保存到用户明确指定的网盘。",drives.ExportRequest,drives.export_tool),
         (
             "mcp_discover",
             "发现 MCP 工具",

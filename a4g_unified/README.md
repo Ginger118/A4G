@@ -122,3 +122,7 @@ npm --prefix src/frontend run build
 ## 智能体工作台（2026-12-10）
 
 在本目录运行 `python3 start.py --port 53524`，访问 http://127.0.0.1:53524/?view=harness 。首页也支持显式或自动选择 Skill。技能导入、资料空间、定时执行、MCP 接入及桌面版升级见 [操作手册](docs/harness/操作手册.md)。[交互源码架构与实测样例](docs/harness/系统架构图.html) · [一页验证报告](docs/harness/验证报告.pdf) · [逐项结果](docs/harness/verification.json)。
+
+### 账号、文档与实时检索
+
+发行实例可通过邮箱或手机号注册和登录。第三方账号绑定、密码与图形验证码、草稿意图预判、查库后生成 Word / PDF、保存至网盘的配置和复现步骤见[操作手册](docs/document-delivery/操作手册.md)。[离线意图试用与架构](docs/document-delivery/系统架构图.html) · [图文验证报告](docs/document-delivery/验证报告.pdf)。

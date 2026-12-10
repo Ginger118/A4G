@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 
 from .. import llm, storage as store
-from . import service, skills
+from . import service, skills, delivery, drives
 
 
 class Space(BaseModel):
@@ -20,6 +20,16 @@ class Switch(BaseModel):
 
 def build_router(actor, registry, running):
     router = APIRouter(prefix="/api/harness")
+
+    @router.get('/drives')
+    def drive_list(user=Depends(actor)):
+        try:return drives.choices(user['id'])
+        except ValueError as e:raise HTTPException(422,str(e))
+
+    @router.post('/exports')
+    async def export_asset(body:drives.ExportRequest,user=Depends(actor)):
+        try:return await drives.export(user['id'],body.file_id,body.destination)
+        except ValueError as e:raise HTTPException(422,str(e))
 
     @router.get("/catalog")
     def catalog(user=Depends(actor)):
@@ -40,6 +50,8 @@ def build_router(actor, registry, running):
 
     @router.post("/resolve")
     async def resolve(body: service.RunInput, user=Depends(actor)):
+        spec=delivery.request(user['id'],body.prompt,body.session_id)
+        if spec:return {'skill':None,'reason':'delivery','file_action':True,'mode':spec['mode']}
         items = skills.catalog(user["id"])
         try:
             name, reason = skills.match(body.prompt, items)

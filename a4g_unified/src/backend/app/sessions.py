@@ -160,10 +160,19 @@ def _turns(db, owner, sid):
 
     for r in db.execute(f"SELECT *, {TASK_KIND} AS kind FROM tasks WHERE owner=? AND session_id=? ORDER BY created,rowid",args):
         info = {'task_id':r['id'],'status':r['status']}
+        state=json.loads(r['state']); outputs=dict(state.get('generated_files') or {})
+        if state.get('report_id') and not outputs:outputs[state['report_id']]='分析报告.md'
+        receipts=dict(state.get('drive_receipts') or {})
+        if outputs:
+            marks=','.join('?' for _ in outputs)
+            for saved in db.execute(f'SELECT file_id,receipt FROM harness_export_receipts WHERE owner=? AND file_id IN ({marks})',(owner,*outputs)):
+                receipts[saved['file_id']]=json.loads(saved['receipt'])
+        answer_info={**info,'artifacts':outputs,'drive_receipts':receipts}
+        if (state.get('delivery') or {}).get('mode')=='retrieval':r=dict(r,kind='retrieval')
         add('user:'+r['id'],'user',r['prompt'],r['kind'],r['created'],**info)
         duplicates[('user',r['prompt'])] += 1
         if r['status'] in ('succeeded','waiting_input') and r['result']:
-            add('answer:'+r['id'],'assistant',r['result'],r['kind'],r['updated'],**info)
+            add('answer:'+r['id'],'assistant',r['result'],r['kind'],r['updated'],**answer_info)
             duplicates[('assistant',r['result'])] += 1
         elif r['error']:
             add('status:'+r['id'],'assistant',r['error'],r['kind'],r['updated'],**info)

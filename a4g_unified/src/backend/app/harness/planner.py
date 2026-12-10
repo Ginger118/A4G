@@ -24,6 +24,9 @@ def call(name, args):
 class HarnessPlanner:
     async def decide(self, ctx):
         s = ctx.state
+        if s.get("delivery"):
+            from . import delivery
+            return await delivery.next_step(ctx,call)
         if s.get("clarification"):
             return PlannerDecision(kind="ask_user", message=s["clarification"])
         if not ctx.history:

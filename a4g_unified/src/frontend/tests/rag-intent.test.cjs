@@ -6,7 +6,7 @@ function load(name){
  const filename=path.join(__dirname,'../src/components',name+'.ts');
  const output=ts.transpileModule(fs.readFileSync(filename,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
  const exports={};
- new Function('exports','require',output)(exports,id=>load(id.slice(2)));
+ new Function('exports','require',output)(exports,id=>id.endsWith('.json')?{__esModule:true,default:require(path.resolve(path.dirname(filename),id))}:load(id.slice(2)));
  return exports;
 }
 const {inferMode}=load('rag-intent');
@@ -38,4 +38,26 @@ test('the conversation shown in the workbench routes every turn independently',(
    assert.equal(actual,publicKinds[turn.kind],turn.question);previous=actual;
   }
  }
+});
+
+const {predictDraft}=load('rag-intent');
+for(const [draft,mode,confidence] of [
+ ['请','chat','pending'],['你好','chat','likely'],['聊聊电网','chat','likely'],
+ ['查询数据源 设备台账，关键词=逆变器','upstream','likely'],
+ ['查询数据库最新观测','upstream','likely'],['数据库有哪些表','upstream','likely'],
+ ['把刚才的文档保存到 Nextcloud','unified','likely'],
+ ['查询最新观测，导出 Word，但不要上传','unified','likely'],
+ ['怎么把 PDF 保存到网盘？','chat','likely'],
+ ['生成 Word，正文：不要保存到网盘','unified','likely']
+])test('发送前 · '+draft,()=>{const result=predictDraft(draft);assert.equal(result.mode,mode);assert.equal(result.confidence,confidence)});
+test('草稿追问继承资料检索上下文',()=>assert.equal(predictDraft('再查一次',false,false,'upstream').mode,'upstream'));
+
+if(process.env.A4G_BENCHMARK==='1')test('输入意图耗时抽样',()=>{
+ const samples=cases.map(([text])=>text).concat(['查询最新观测，导出 Word 但不要上传','查'.repeat(6000)]);
+ const times=[];
+ for(let i=0;i<2400;i++){
+  const t=performance.now();predictDraft(samples[i%samples.length]);times.push(performance.now()-t);
+ }
+ times.sort((a,b)=>a-b);
+ console.log(JSON.stringify({samples:times.length,p50_ms:+times[1200].toFixed(4),p95_ms:+times[2280].toFixed(4),p99_ms:+times[2376].toFixed(4)}));
 });
