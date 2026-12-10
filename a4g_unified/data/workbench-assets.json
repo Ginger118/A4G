@@ -1,0 +1,257 @@
+[
+  {
+    "id": "workspace",
+    "title": "对话与文档",
+    "group": "工作台",
+    "kind": "应用",
+    "description": "对话中查询资料、生成 Word 或 PDF，再保存到已连接的网盘。",
+    "source": "发行应用",
+    "url": "/?view=workspace"
+  },
+  {
+    "id": "harness",
+    "title": "智能体工作台",
+    "group": "工作台",
+    "kind": "应用",
+    "description": "导入技能、选择资料空间，运行定时任务并查看工具调用记录。",
+    "source": "发行应用",
+    "url": "/?view=harness"
+  },
+  {
+    "id": "bos",
+    "title": "BOS 数据库",
+    "group": "电力与模型",
+    "kind": "应用",
+    "description": "浏览数据模型和接口模型，管理当前账号的字段与观测。",
+    "source": "发行应用",
+    "url": "/?view=bos"
+  },
+  {
+    "id": "unified",
+    "title": "统合编排",
+    "group": "电力与模型",
+    "kind": "应用",
+    "description": "从目标进入步骤规划，查看输入、输出及执行状态。",
+    "source": "发行应用",
+    "url": "/?view=unified"
+  },
+  {
+    "id": "wave",
+    "title": "断面与三维工作台",
+    "group": "电力与模型",
+    "kind": "交互视图",
+    "description": "查看断面、网架与三维模型；已导入工程数据的实例可运行相应业务策略。",
+    "source": "发行应用",
+    "url": "/wave/",
+    "required": [
+      "wave/index.html"
+    ]
+  },
+  {
+    "id": "domain",
+    "title": "工程字段字典",
+    "group": "电力与模型",
+    "kind": "工程字典",
+    "description": "按设备和字段搜索本机工程字典，查阅参数分类及原定义位置。",
+    "source": "本机工程视图",
+    "files": [
+      "index.html"
+    ],
+    "entry": "index.html",
+    "project": true,
+    "private": true
+  },
+  {
+    "id": "actions",
+    "title": "工程动作与字段映射",
+    "group": "电力与模型",
+    "kind": "工程字典",
+    "description": "按业务定位动作，把接口输入和输出追溯到 Domain 字段。",
+    "source": "本机工程视图",
+    "files": [
+      "index.html"
+    ],
+    "entry": "index.html",
+    "project": true,
+    "private": true
+  },
+  {
+    "id": "sample-fields",
+    "title": "示例字段字典",
+    "group": "电力与模型",
+    "kind": "教学字典",
+    "description": "使用随软件分发的样例查看实体、参数与指标之间的关系。",
+    "source": "发行教学样例",
+    "url": "/api/reference/bos_domain_dictionary/index.html",
+    "required": [
+      "reference/dictionaries/bos_domain_dictionary/index.html"
+    ]
+  },
+  {
+    "id": "sample-actions",
+    "title": "示例动作与字段映射",
+    "group": "电力与模型",
+    "kind": "教学字典",
+    "description": "查看教学动作的读取字段、写入字段及映射示例。",
+    "source": "发行教学样例",
+    "url": "/api/reference/bos_action_dictionary/index.html",
+    "required": [
+      "reference/dictionaries/bos_action_dictionary/index.html"
+    ]
+  },
+  {
+    "id": "sample-protocol",
+    "title": "示例协议图谱",
+    "group": "电力与模型",
+    "kind": "教学字典",
+    "description": "查看教学协议的消息、方法和依赖关系。",
+    "source": "发行教学样例",
+    "url": "/api/reference/bos_protocol_atlas/index.html",
+    "required": [
+      "reference/dictionaries/bos_dual_lens/reference/原协议图谱.html"
+    ]
+  },
+  {
+    "id": "radar",
+    "title": "BOS 递归雷达",
+    "group": "电力与模型",
+    "kind": "交互视图",
+    "description": "从指标推回业务入口和设备字段，在雷达图上探索候选动作。",
+    "source": "本机工程视图",
+    "files": [
+      "index.html"
+    ],
+    "entry": "index.html",
+    "project": true,
+    "private": true
+  },
+  {
+    "id": "dual",
+    "title": "BOS 双视角学习",
+    "group": "电力与模型",
+    "kind": "交互视图",
+    "description": "切换电力与软件解释，沿设备、协议与计算过程学习，并操作三母线教学算例。",
+    "source": "本机工程视图",
+    "files": [
+      "index.html",
+      "style.css",
+      "data.js",
+      "model.js",
+      "content.js",
+      "app.js"
+    ],
+    "entry": "index.html",
+    "project": true,
+    "private": true
+  },
+  {
+    "id": "feedback",
+    "title": "反馈规划与七层动画",
+    "group": "规划实验",
+    "kind": "交互实验",
+    "description": "逐步改变目标、可见字段与动作，观察反馈如何修正下一步。内含七层字段读写动画。",
+    "source": "历史合成实验",
+    "files": [
+      "advanced.html",
+      "advanced_report.html",
+      "architecture.html",
+      "continuous.html",
+      "continuous_report.html",
+      "demo.html",
+      "index.html",
+      "seven.html"
+    ],
+    "entry": "index.html"
+  },
+  {
+    "id": "feasibility",
+    "title": "五母线依赖规划",
+    "group": "规划实验",
+    "kind": "实验报告",
+    "description": "复查五母线模拟下的前置条件、数据版本与路径可行性，附原始合成运行记录。",
+    "source": "历史合成实验",
+    "files": [
+      "contracts.json",
+      "http-demo.txt",
+      "index.html",
+      "notes.txt",
+      "runs.csv",
+      "tests.txt",
+      "traces.json"
+    ],
+    "entry": "index.html"
+  },
+  {
+    "id": "mcts",
+    "title": "MCTS 策略对照",
+    "group": "规划实验",
+    "kind": "实验报告",
+    "description": "比较不同搜索预算、动作成本和漂移条件下的编排策略，查看原始结果图。",
+    "source": "历史合成实验",
+    "files": [
+      "index.html",
+      "overview.png"
+    ],
+    "entry": "index.html"
+  },
+  {
+    "id": "orchestration",
+    "title": "逐步选工具与计划修补",
+    "group": "规划实验",
+    "kind": "实验报告",
+    "description": "比较逐步选择、一次规划和反馈修补，查看实验协议与轨迹。",
+    "source": "历史研究输出",
+    "files": [
+      "experiment.html",
+      "index.html",
+      "protocol.html",
+      "readme.html",
+      "sources.html"
+    ],
+    "entry": "index.html"
+  },
+  {
+    "id": "hierarchy",
+    "title": "分层规划历史数值实验",
+    "group": "规划实验",
+    "kind": "实验报告",
+    "description": "对照稀疏字段、跨组约束、分阶段调用、全域分组与七层读写的合成实验记录。",
+    "source": "历史合成实验",
+    "entry": "index.html",
+    "files": [
+      "index.html"
+    ]
+  },
+  {
+    "id": "pilot",
+    "title": "20 项任务的试点复核",
+    "group": "开发与验证",
+    "kind": "评审资料",
+    "description": "按任务核对历史试点评审的判定、评分修正与接入审核材料。",
+    "source": "本机工程视图",
+    "entry": "index.html",
+    "project": true,
+    "private": true,
+    "files": [
+      "index.html",
+      "report.txt",
+      "tasks.txt",
+      "review.txt",
+      "benchmark_review.json"
+    ]
+  },
+  {
+    "id": "atlas",
+    "title": "A4G 开发者导览",
+    "group": "开发与验证",
+    "kind": "源码导览",
+    "description": "从前端会话、后端路由到模型和工具注册，按模块查看调用关系。",
+    "source": "项目开发资料",
+    "files": [
+      "index.html"
+    ],
+    "entry": "index.html",
+    "project": true,
+    "private": true
+  }
+]

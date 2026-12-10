@@ -5,7 +5,7 @@ import json
 import re
 from .. import storage as store
 from ..bos import repository as bos
-from ..config import settings
+from ..bos.installation import business_path, private_directory
 from . import record_sources
 
 
@@ -77,9 +77,10 @@ def lookup(owner, q, task_id=None):
     with store.db() as db:
         db.execute("BEGIN")
         if re.search("业务目录|业务分类|业务子项", query):
-            path = settings.root / "data/section_business.json"
-            source = "data/section_business.json"
-            if path.is_file():
+            path = business_path()
+            has_business_catalog = path.is_file()
+            if has_business_catalog:
+                source = "本机 BOS 目录/section_business.json" if private_directory() else "data/section_business.json"
                 raw = path.read_bytes()
                 rows = json.loads(raw)["categories"]
             else:
@@ -97,7 +98,7 @@ def lookup(owner, q, task_id=None):
             count = len(chosen)
             revision = hashlib.sha256(raw).hexdigest()[:12]
             lines = [f"{r['code']} {r['label']}：{'、'.join(r['sub'])}" for r in chosen]
-            if chosen and source.startswith("data/"):
+            if chosen and has_business_catalog:
                 lines.insert(
                     0, f"共 {count} 类、{sum(len(r['sub']) for r in chosen)} 个子项。"
                 )

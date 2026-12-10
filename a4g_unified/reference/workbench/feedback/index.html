@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>反馈执行实验室 · 按难度逐步探索</title><style>:root{--paper:#f6f3eb;--surface:#fffefa;--ink:#292e2b;--muted:#6b736d;--line:#dedfd4;--teal:#297568;--teal-soft:#e7efea;--orange:#c66a34;--gold:#c69b39;--danger:#ad4938;--gray:#8b9690;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB",sans-serif;color:var(--ink);background:var(--paper);font-size:14px;color-scheme:light}
+*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit;color:inherit}button,a,input,select,summary{touch-action:manipulation}a{color:var(--teal);text-decoration:none}a:hover{text-decoration:underline}button{border:1px solid var(--line);border-radius:6px;padding:9px 13px;background:var(--surface);cursor:pointer;white-space:nowrap}button:hover{border-color:var(--teal)}button:disabled{opacity:.38;cursor:default}button.primary{background:var(--teal);border-color:var(--teal);color:white}button.dark{background:var(--ink);border-color:var(--ink);color:white}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px}input,select{border:1px solid var(--line);background:var(--surface);padding:8px;border-radius:5px;min-width:0;max-width:100%}input[type=range]{padding:0;accent-color:var(--teal);width:100%}input[type=checkbox]{accent-color:var(--teal)}[hidden]{display:none!important}h1,h2,p{margin:0}h1{font-size:29px;letter-spacing:-.035em;line-height:1.4;margin:8px 0 12px}h2{font-size:16px;font-weight:600;line-height:1.4}p{line-height:1.8}.app-shell{display:grid;grid-template-columns:258px minmax(0,1fr);max-width:1680px;margin:auto}.sidebar{border-right:1px solid var(--line);padding:29px 20px;position:sticky;top:0;height:100dvh;overflow:auto}.brand{display:flex;align-items:center;gap:12px;color:var(--ink);font-weight:600;font-size:16px}.brand small{display:block;letter-spacing:.1em;font-size:8px;font-weight:400;margin-top:7px}.brand-mark{background:var(--ink);color:var(--paper);height:40px;width:39px;display:inline-flex;align-items:center;justify-content:center;font:28px Georgia,serif;position:relative;flex-shrink:0}.brand-mark>span{position:absolute;font:16px sans-serif;right:1px;top:0;color:#b7c9ab}.nav-intro{margin:37px 0 20px}.eyebrow{font-size:11px;letter-spacing:.1em;color:var(--muted)}.nav-intro p{font-size:12px;color:var(--muted);margin-top:9px}.group{border-top:1px solid var(--line);padding:16px 0 10px}.group>summary{list-style:none;font-weight:600;cursor:pointer;display:flex;justify-content:space-between;gap:7px;line-height:1.7}.group>summary::-webkit-details-marker{display:none}.group>summary::after{content:'+';color:var(--muted)}.group[open]>summary::after{content:'−'}.group summary small{font:10px monospace;color:var(--muted);margin-right:8px}.group-question{font-size:11px;color:var(--muted);margin:5px 0 9px}.lesson-button{display:flex;width:100%;white-space:normal;border:0;border-radius:5px;gap:9px;text-align:left;background:transparent;line-height:1.55;font-size:12px;padding:9px 8px;margin:3px 0}.lesson-button>span:first-child{font-size:10px;color:var(--muted);padding-top:2px;font-variant-numeric:tabular-nums}.lesson-button[aria-current=page]{background:var(--teal-soft);color:#185c4f;font-weight:600}.sidebar-bottom{margin-top:30px;padding-top:18px;border-top:1px solid var(--line);font-size:10px;line-height:2;color:var(--muted)}.sidebar-bottom a{display:block;margin-top:9px}.live-dot{display:inline-block;width:6px;height:6px;border-radius:100%;background:var(--teal);margin-right:5px}main{padding:0 36px 26px;min-width:0}.topbar{min-height:67px;display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);font-size:11px;color:var(--muted)}.topbar a{font-size:11px;color:var(--muted)}.lesson-heading{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:28px 0 22px}.heading-tags{display:flex;gap:8px;flex-wrap:wrap}.heading-tags span{font-size:10px;padding:4px 8px;border:1px solid var(--line);border-radius:3px;color:var(--muted)}.heading-tags span:empty{display:none}.lesson-navigation{display:flex;gap:7px;flex-shrink:0;font-size:11px}.teaching{display:grid;grid-template-columns:1fr 1fr 1fr;border:1px solid var(--line);border-radius:8px;background:var(--surface);overflow:hidden}.teaching>div{padding:17px 18px}.teaching>div+div{border-left:1px solid var(--line)}.small-label{font-size:10px;letter-spacing:.04em;color:var(--muted)}.teaching p{font-size:12px;line-height:1.8;margin-top:7px}.teaching .watch{background:#edf1e9}.controlbar{display:flex;gap:14px;align-items:end;flex-wrap:wrap;padding:23px 0 20px;border-bottom:1px solid var(--line);position:relative}.controlbar>label{display:grid;gap:7px;font-size:11px;color:var(--muted)}#policy{min-width:180px;color:var(--ink)}.seed-control{width:90px}.controlbar>button{font-size:11px;height:35px}.controlbar .check-control{display:flex;align-items:center;gap:6px;height:35px;font-size:11px;margin-left:auto}#parameters{font-size:11px}summary{cursor:pointer}#parameters[open]{width:100%;padding:13px 16px;background:#efeee6;border-radius:5px}#parameters p{color:var(--muted);margin-top:10px}.parameter-fields{display:flex;gap:15px;flex-wrap:wrap;margin:16px 0}.parameter-fields label{display:grid;gap:6px;max-width:250px}.parameter-fields input{width:125px}#error{color:var(--danger);padding:12px;background:#f8e8df;margin-top:16px;border-radius:5px}#loading{padding:12px;color:var(--teal);background:var(--teal-soft);margin-top:16px}.playbar{display:flex;gap:7px;align-items:center;flex-wrap:wrap;padding:19px 0}.playbar button{font-size:11px;padding:8px 11px}.scrub{display:flex;align-items:center;gap:12px;flex:1;min-width:160px;padding:0 8px}.scrub span{font-size:11px;color:var(--muted);min-width:85px}.scrub input{flex:1}.status-pill{font-size:10px;border:1px solid var(--line);border-radius:20px;padding:6px 10px;background:var(--surface)}.status-pill[data-success=true]{background:var(--teal-soft);color:var(--teal);border-color:#b8cfc3}.step-story{font-size:12px;line-height:1.85;padding:12px 15px;border-left:3px solid var(--teal);background:var(--teal-soft);margin:0 0 18px;min-height:48px}.step-story strong{font-weight:600}.visual-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}.visual-grid.multidimensional{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}.chart-panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:19px 18px 13px;min-width:0}.panel-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}.panel-heading>span{font-size:10px;color:var(--muted)}.legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:10px;color:var(--muted);min-height:34px;margin-top:6px}.legend span{display:flex;align-items:center;gap:5px}.legend-line{display:inline-block;width:18px;border-top:2px solid}.legend-line.current{border-color:var(--teal)}.legend-line.previous{border-color:var(--gray);border-top-style:dashed}.legend-line.target{border-color:var(--gold);border-top-width:5px}.chart-panel svg{width:100%;display:block;height:auto}#space{aspect-ratio:600/365;min-height:240px;max-height:420px}#radar{aspect-ratio:440/370;min-height:240px;max-height:360px}svg text{font-family:inherit;fill:var(--muted);font-size:11px}.chart-note{font-size:10px;color:var(--muted);line-height:1.8;margin-top:8px}.guided-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.guided-actions button{font-size:10px;padding:6px 9px}.section-title{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.section-title>span{font-size:10px;color:var(--muted)}.state-panel{margin-top:22px}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:7px;background:var(--surface)}table{border-collapse:collapse;width:100%;font-size:11px;line-height:1.7}th,td{text-align:left;padding:10px 12px;vertical-align:middle;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}th{font-weight:500;color:var(--muted);background:#f1f2e9}tr:last-child td{border-bottom:0}td.changed{color:var(--teal);font-weight:600;background:#eef4e9}.met{color:var(--teal)}.unmet{color:var(--orange)}.goal-panel{display:flex;align-items:center;justify-content:space-between;gap:20px;border:1px solid var(--line);border-radius:7px;background:var(--surface);padding:16px 18px;margin-top:18px}.goal-panel p{font-size:12px;margin-top:5px}.goal-panel>div:last-child{flex-shrink:0;font-size:11px;text-align:right;line-height:1.9}.lower-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:23px;margin:25px 0}.action-chips{display:flex;gap:6px;flex-wrap:wrap}.action-chips button{font-size:10px;padding:6px 9px}.action-chips button[data-unavailable=true]{color:var(--muted);border-style:dashed}.action-chips button[aria-pressed=true]{border-color:var(--teal);background:var(--teal-soft)}#actionInfo{font-size:11px;line-height:1.9;color:var(--muted);margin-top:12px;min-height:60px}.event-panel ol{margin:0;padding-left:19px;max-height:170px;overflow:auto;font-size:11px;line-height:1.9;color:var(--muted)}.results-panel{margin-top:25px}.results-panel .section-title button{font-size:10px}.results-panel .chart-note{margin-bottom:10px}#results tr[data-active=true] td{background:#edf3e9}#results button{font-size:10px;padding:4px 7px}footer{border-top:1px solid var(--line);padding-top:19px;margin-top:25px;font-size:10px;color:var(--muted);line-height:1.9}footer a{display:inline-block;margin-top:8px}
+@media(min-width:1450px){main{padding-left:46px;padding-right:46px}h1{font-size:32px}}
+@media(max-width:1120px){.app-shell{grid-template-columns:218px minmax(0,1fr)}.sidebar{padding-left:14px;padding-right:14px}main{padding-left:22px;padding-right:22px}.lesson-heading{align-items:start;flex-direction:column;gap:12px}.teaching{grid-template-columns:1fr 1fr}.teaching .watch{grid-column:1/-1;border-left:0;border-top:1px solid var(--line)}.visual-grid.multidimensional{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.panel-heading{align-items:start;flex-direction:column;gap:5px}.controlbar .check-control{margin-left:0}#space{min-height:220px}#radar{min-height:220px}.legend{gap:7px}}
+@media(max-width:850px){.visual-grid.multidimensional{grid-template-columns:1fr}.panel-heading{flex-direction:row}.lower-grid{grid-template-columns:1fr}.chart-panel{padding:16px}#radar{max-height:390px}.goal-panel{align-items:start;flex-direction:column;gap:8px}.goal-panel>div:last-child{text-align:left}.teaching{grid-template-columns:1fr}.teaching>div+div{border-left:0;border-top:1px solid var(--line)}}
+@media(max-width:650px){.app-shell{display:block}.sidebar{height:auto;position:static;border-right:0;border-bottom:1px solid var(--line);padding:18px}.brand{font-size:14px}.nav-intro{margin:20px 0 10px}.nav-intro p,.sidebar-bottom{display:none}#curriculum{display:grid;grid-template-columns:1fr;gap:0}.group{padding:9px 0}.group:not([open]) .group-question{display:none}.group-question{margin-top:2px}.lesson-button{font-size:12px;padding:8px}.group>summary{font-size:12px}.group-question{font-size:10px}main{padding:0 16px 22px}.topbar{font-size:10px;min-height:49px;align-items:start;padding:13px 0}.topbar>a{font-size:9px;text-align:right;max-width:95px}h1{font-size:24px}.lesson-heading{padding:23px 0 18px}.teaching>div{padding:13px 15px}.controlbar{gap:11px}#policy{min-width:0;width:180px}.seed-control{width:78px}.playbar{gap:6px}.scrub{flex-basis:100%;order:5;padding:5px 0}.status-pill{margin-left:auto}.section-title{align-items:start;flex-direction:column;gap:6px}.section-title>span{font-size:9px}.chart-panel{padding:14px 11px}.panel-heading h2{font-size:14px}.legend{font-size:9px;gap:9px}#space{min-height:220px}#radar{min-height:240px;max-height:350px}.goal-panel{padding:14px}.lower-grid{margin-top:22px}.parameter-fields label{max-width:100%}th,td{padding:9px}.results-panel .section-title{flex-direction:row}.results-panel h2{font-size:14px;max-width:180px}}
+.mobile-directory{display:none}
+@media(max-width:650px){.sidebar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:16px}.sidebar .nav-intro{display:none}.mobile-directory{display:block;font-size:11px;padding:8px}.sidebar #curriculum{display:none;width:100%;margin-top:15px}.sidebar[data-mobile-open=true] #curriculum{display:grid}.brand{font-size:13px}.brand small{font-size:7px}.brand-mark{width:33px;height:35px;font-size:24px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style></head>
+<body><div class="app-shell">
+<aside class="sidebar"><a class="brand" href="index.html"><span class="brand-mark">F<span>↗</span></span><span>反馈执行实验室<small>FEEDBACK / RESEARCH LAB</small></span></a><button id="toggleDirectory" class="mobile-directory" aria-expanded="false" aria-controls="curriculum">实验目录 ▾</button>
+<div class="nav-intro"><span class="eyebrow">实验目录</span><p>从二维纠偏，到多维约束。</p></div><nav id="curriculum" aria-label="按难度排列的实验"></nav>
+<div class="sidebar-bottom"><span class="live-dot"></span>本地模拟 · 执行环不调用 LLM<br><a href="seven.html">七层字段读写演示 ↗</a><a href="architecture.html">架构与接入说明 ↗</a><a href="continuous_report.html">历史实验报告 ↗</a></div></aside>
+<main><header class="topbar"><div id="breadcrumb"></div><a href="advanced.html">旧版实验入口 ↗</a></header>
+<div class="lesson-heading"><div><div class="eyebrow" id="lessonNumber"></div><h1 id="lessonTitle"></h1><div class="heading-tags"><span id="pointTag"></span><span id="dimensionTag"></span></div></div><div class="lesson-navigation"><button id="previousLesson" aria-label="上一个实验">← 上一实验</button><button id="nextLesson" class="dark">下一实验 →</button></div></div>
+<section class="teaching" aria-label="本关在解决什么"><div><span class="small-label">这次增加的难度</span><p id="lessonChange"></p></div><div><span class="small-label">程序怎样处理</span><p id="lessonSolution"></p></div><div class="watch"><span class="small-label">观察重点</span><p id="lessonWatch"></p></div></section>
+<section class="controlbar"><label>观察策略<select id="policy"></select></label><label class="seed-control">随机种子<input id="seed" type="number" value="42" min="0" max="4294967295" step="1"></label><button id="recompute">重新运行</button><label class="check-control"><input id="showComparison" type="checkbox">叠加其他策略路线</label><details id="parameters"><summary>调整实验条件</summary><div id="parameterFields" class="parameter-fields"></div><button id="applyParameters" class="dark">应用条件并重新运行</button><p>重新运行会从第 0 步开始；切换策略只切换同一配置下的回放。</p></details></section>
+<p id="error" role="alert" hidden></p><div id="loading" role="status" hidden>正在计算各策略的完整轨迹…</div>
+<section class="playbar" aria-label="逐步回放"><button id="play" class="primary">播放</button><button id="next">下一步</button><button id="reset">从头查看</button><button id="end">查看终态</button><label class="scrub"><span id="stepLabel">第 0 步</span><input id="scrubber" aria-label="回放到第几步" type="range" min="0" max="1" value="0"></label><span id="runStatus" class="status-pill"></span></section>
+<section id="stepStory" class="step-story" aria-live="polite"></section>
+<div class="visual-grid" id="visualGrid"><section class="chart-panel"><div class="panel-heading"><h2>路径：当前走到哪里</h2><span id="positionLabel"></span></div><div id="pathLegend" class="legend"></div><svg id="space" role="img" aria-label="路径、障碍、目标区域与当前落点"></svg><p class="chart-note" id="pathNote"></p></section>
+<section class="chart-panel radar-panel" id="radarPanel" hidden><div class="panel-heading"><h2>完整状态：雷达图</h2><span id="radarDimensions"></span></div><div class="legend"><span><i class="legend-line current"></i>当前状态</span><span><i class="legend-line previous"></i>前一步</span><span><i class="legend-line target"></i>各轴参考范围</span></div><svg id="radar" role="img" aria-label="多维状态雷达图，展示当前位置、电量、温度和可选认证状态"></svg><p class="chart-note">各轴使用固定量程，温度越低越好；不能用面积判断完成。金色段是各维参考范围，完整验收仍检查几何和动作约束。</p><div id="guidedActions" class="guided-actions"></div></section>
+</div>
+<section id="statePanel" class="state-panel" hidden><div class="section-title"><h2>每个维度，究竟改变了什么</h2><span>与上一步对照 · 保留真实数值</span></div><div class="table-wrap"><table><thead><tr><th>状态维度</th><th>前一步</th><th>当前</th><th>变化</th><th>参考要求</th><th>当前判断</th></tr></thead><tbody id="stateRows"></tbody></table></div></section>
+<section class="goal-panel"><div><span class="small-label">本关完整完成条件</span><p id="goalDescription"></p></div><div id="goalVerdict"></div></section>
+<div class="lower-grid"><section class="action-panel" id="actionPanel"><div class="section-title"><h2>动作工具箱</h2><span>点击查看前提与效果</span></div><div class="action-chips" id="actionChips"></div><div id="actionInfo"></div></section><section class="event-panel"><div class="section-title"><h2>为什么改计划</h2><span>只显示当前回放步之前的记录</span></div><ol id="events"></ol></section></div>
+<section class="results-panel"><div class="section-title"><h2>同一配置下，各策略的完整结果</h2><button id="export">导出本次轨迹 ↓</button></div><p class="chart-note">下表是完整运行的结果；上方图表随回放更新。单次算例不代表统计成功率。</p><div class="table-wrap"><table><thead><tr><th>策略</th><th>程序终态</th><th>实际验收</th><th>执行步数</th><th id="costHeading">实际费用</th><th>碰撞拒绝</th></tr></thead><tbody id="results"></tbody></table></div></section>
+<footer><p id="scope"></p><p>模拟机制与真实 API 接入分开；风险评分未提供严格随机或鲁棒安全保证。</p><a id="legacyLink" href="demo.html">打开本关对应的旧版页面 ↗</a></footer>
+</main></div><script>/* One engine shared by the offline browser demo, benchmark and tests. */
+(function(root){
+ 'use strict';
+ const defaults={start:[8,12],goal:[92,78],step:10,noise:4,tolerance:2,seed:42,mode:'bounded',maxSteps:150,stallWindow:30};
+ const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+ const add=(a,b)=>a.map((v,i)=>v+b[i]);
+ const move=(a,b,h)=>{const d=distance(a,b);return d===0?[0,0]:a.map((v,i)=>(b[i]-v)*Math.min(h,d)/d);};
+ function config(options={}){
+   const c={...defaults,...options};
+   for(const k of ['step','tolerance','maxSteps','stallWindow'])if(!Number.isFinite(c[k])||c[k]<=0)throw Error(k+' 必须为正数');
+   if(!Number.isInteger(c.maxSteps)||!Number.isInteger(c.stallWindow)||!Number.isInteger(c.seed)||c.seed<0||c.seed>4294967295||!Number.isFinite(c.noise)||c.noise<0)throw Error('非法噪声、种子或迭代预算');
+   for(const k of ['start','goal'])if(!Array.isArray(c[k])||c[k].length!==2||!c[k].every(Number.isFinite))throw Error('非法坐标');
+   if(!['bounded','bias','gust','gaussian'].includes(c.mode))throw Error('未知噪声模式');
+   return c;
+ }
+ function random(seed){let a=seed>>>0;return ()=>{a=(a+0x6D2B79F5)>>>0;let t=Math.imul(a^(a>>>15),1|a);t^=t+Math.imul(t^(t>>>7),61|t);return ((t^(t>>>14))>>>0)/4294967296;};}
+ function disturbances(c){
+   const r=random(c.seed),d=[];
+   for(let i=0;i<c.maxSteps;i++){
+     const theta=2*Math.PI*r(), radius=c.noise*Math.sqrt(r());
+     let v=[radius*Math.cos(theta),radius*Math.sin(theta)];
+     if(c.mode==='bias')v=add(v,[c.noise*.65,c.noise*.65]);
+     if(c.mode==='gust' && i%9===4)v=v.map(x=>x*4);
+     if(c.mode==='gaussian'){const scale=c.noise*Math.sqrt(-2*Math.log(Math.max(1e-12,r())));v=[scale*Math.cos(theta),scale*Math.sin(theta)];}
+     d.push(v);
+   }return d;
+ }
+ function simulate(options={},policy='feedback',sharedNoise){
+   const c=config(options);if(!['ideal','open','feedback'].includes(policy))throw Error('未知策略');
+   const deltas=sharedNoise||disturbances(c);let x=[...c.start],nominal=[...c.start],length=0,best=distance(x,c.goal),lastImproved=0;
+   const points=[{k:0,actual:x,distance:best}],maxOpen=Math.ceil(best/c.step);let status=best<=c.tolerance?'reached':null;
+   for(let k=0;!status&&k<c.maxSteps;k++){
+     if(policy==='open'&&k>=maxOpen){status='plan_exhausted';break;}
+     const source=policy==='open'?nominal:x,u=move(source,c.goal,c.step),predicted=add(x,u);
+     const delta=policy==='ideal'?[0,0]:deltas[k];const actual=add(predicted,delta),d=distance(actual,c.goal);
+     length+=distance(x,actual);nominal=add(nominal,u);
+     points.push({k:k+1,from:x,command:u,predicted,delta,actual,distance:d,commandLength:Math.hypot(...u)});x=actual;
+     if(d<=c.tolerance)status='reached';
+     if(d<best-1e-6){best=d;lastImproved=k+1;}
+     if(!status&&policy==='feedback'&&k+1-lastImproved>=c.stallWindow)status='stalled';
+   }
+   return {policy,status:status||'budget_exhausted',steps:points.length-1,finalDistance:distance(x,c.goal),pathLength:length,points};
+ }
+ function compare(options={}){const c=config(options),d=disturbances(c);return {config:c,noise:d,runs:['ideal','open','feedback'].map(p=>simulate(c,p,d))};}
+ const api={defaults,config,distance,move,disturbances,simulate,compare};
+ if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Feedback=api;
+})(typeof globalThis!=='undefined'?globalThis:this);
+</script><script>/* Discrete state/action experiment. Browser and batch runner share this engine. */
+(function(root){'use strict';
+const clone=v=>JSON.parse(JSON.stringify(v)),norm=v=>Math.hypot(...v);
+const actions=[
+ {id:'a',name:'向东',v:[1,0],cost:1},{id:'b',name:'东北',v:[1,1],cost:1.4},
+ {id:'c',name:'向北',v:[0,1],cost:1},{id:'d',name:'西北',v:[-1,1],cost:1.4},
+ {id:'e',name:'向西',v:[-1,0],cost:1},{id:'f',name:'西南',v:[-1,-1],cost:1.4},
+ {id:'g',name:'向南',v:[0,-1],cost:1},{id:'h',name:'东南',v:[1,-1],cost:1.4},
+ {id:'i',name:'冷却',v:[0,0],cost:.8},{id:'j',name:'补能',v:[0,0],cost:5},
+ {id:'k',name:'解锁',v:[0,0],cost:2},{id:'l',name:'快速向东',v:[2,0],cost:1.2}
+];
+const scenarios=[
+ {id:'discrete',name:'01 · 离散动作与障碍',desc:'只能从动作目录中选取方向。比较只看下一步距离与搜索整段路径；障碍可能要求先远离目标。',wall:true},
+ {id:'gate',name:'02 · 状态依赖与解锁',desc:'经过开关位置执行 k，门才可通过。动作可用性取决于位置和权限状态。',wall:true,gate:true},
+ {id:'resources',name:'03 · 四维状态：位置 / 电量 / 温度',desc:'移动消耗电量并升温；冷却只改变温度；补能只在站点可用。终态同时要求位置、电量和温度。',wall:true,resources:true},
+ {id:'region',name:'04 · 目标是一片区域',desc:'离 A 最近的目标点被八邻域障碍包围。搜索整个目标集合可进入其他合法点。',wall:true,region:true},
+ {id:'learning',name:'05 · 未知方向偏差与在线学习',desc:'a、b 的实际方向与专家初值不同。执行后估计均值和协方差，并根据残差重规划。',wall:true,bias:true},
+ {id:'risk',name:'06 · 快捷动作的方差与风险',desc:'l 费用低但有横向扰动；窄门附近更危险。比较只优化均值与加入方差惩罚的路线。',wall:true,gate:true,key:true,risky:true},
+ {id:'drift',name:'07 · 执行中动作效果改变',desc:'第 12 次执行后 a、b 的效果改变，变化本身不会通知控制器。只能从已发生的残差检测并重新学习。',wall:true,drift:true},
+ {id:'goal_change',name:'08 · 目标在运行中改变',desc:'第 6 次执行后发布新目标和版本，剩余旧计划立即作废。变更事件按调用步号触发。',wall:true,goalChange:true},
+ {id:'unreachable',name:'09 · 不可达与预算停止',desc:'整列墙隔开起点与目标。搜索无路与搜索预算耗尽分别报告，不能混为一谈。',sealed:true}
+];
+const policies=[{id:'greedy',name:'局部贪心'},{id:'fixed',name:'搜索 · 固定模型'},{id:'learned',name:'搜索 · 学习均值'},{id:'risk',name:'搜索 · 均值 + 风险'}];
+const defaults={scenario:'gate',seed:42,maxSteps:100,searchBudget:12000,riskWeight:2,replanThreshold:.6,noiseScale:1};
+function config(o={}){const c={...defaults,...o};if(!scenarios.some(s=>s.id===c.scenario))throw Error('未知场景');for(const k of ['seed','maxSteps','searchBudget'])if(!Number.isInteger(c[k])||c[k]<0||(k!=='seed'&&c[k]===0))throw Error('非法 '+k);for(const k of ['riskWeight','replanThreshold','noiseScale'])if(!Number.isFinite(c[k])||c[k]<0)throw Error('非法 '+k);return c;}
+function spec(o={}){
+ const c=config(o),f=scenarios.find(s=>s.id===c.scenario),w={...clone(f),width:22,height:15,goal:[18,18,9,9],start:[2,3],obstacles:[],stations:[[2,3],[8,10],[15,11]],switch:[5,5],energyMax:14,heatMax:6,goalEnergy:2,goalHeat:2};
+ if(w.wall||w.sealed)for(let y=0;y<w.height;y++)if(w.sealed||y<10)w.obstacles.push([10,y]);
+ if(w.gate)w.obstacles=w.obstacles.filter(([x,y])=>!(x===10&&y===5));
+ if(w.region){w.goal=[16,19,6,11];for(let x=15;x<=17;x++)for(let y=5;y<=7;y++)if(x!==16||y!==6)w.obstacles.push([x,y]);}
+ if(w.risky){w.start=[2,5];w.goal=[18,19,4,6];}
+ if(w.gate&&!w.risky){w.start=[2,3];w.goal=[18,18,3,3];}
+ if(w.drift){w.width=33;w.goal=[29,29,9,9];}
+ return w;
+}
+function initial(w){return {x:w.start[0],y:w.start[1],energy:w.resources?9:w.energyMax,heat:0,key:!!w.key,goal:clone(w.goal),goalVersion:1,stateVersion:0};}
+function inside(p,g){return p[0]>=g[0]&&p[0]<=g[1]&&p[1]>=g[2]&&p[1]<=g[3];}
+function projection(p,g){return [Math.max(g[0],Math.min(g[1],p[0])),Math.max(g[2],Math.min(g[3],p[1]))];}
+function distance(p,g){const q=projection(p,g);return Math.hypot(p[0]-q[0],p[1]-q[1]);}
+function blocked(w,s,x,y){return x<0||x>=w.width||y<0||y>=w.height||w.obstacles.some(p=>p[0]===x&&p[1]===y)||(w.gate&&!s.key&&x===10&&y===5);}
+function segmentFree(w,s,dx,dy){
+ const steps=Math.max(Math.abs(dx),Math.abs(dy))*4;
+ for(let i=1;i<=steps;i++)if(blocked(w,s,Math.round(s.x+dx*i/steps),Math.round(s.y+dy*i/steps)))return false;
+ // Prevent diagonal corner cutting in the discrete geometry.
+ if(Math.abs(dx)===1&&Math.abs(dy)===1&&(blocked(w,s,s.x+dx,s.y)||blocked(w,s,s.x,s.y+dy)))return false;
+ return true;
+}
+function availability(w,s,a){
+ if(a.id==='i')return w.resources&&s.heat>0?'':'没有待冷却温度';
+ if(a.id==='j')return w.resources&&s.energy<w.energyMax&&w.stations.some(p=>Math.abs(s.x-p[0])+Math.abs(s.y-p[1])<=1)?'':'需在补能站且电量未满';
+ if(a.id==='k')return w.gate&&!s.key&&Math.abs(s.x-w.switch[0])+Math.abs(s.y-w.switch[1])<=1?'':'需到开关附近且尚未解锁';
+ if(a.id==='l'&&!w.risky)return '此场景未提供快捷服务';
+ if(w.resources&&s.energy<(a.id==='l'?2:1))return '电量不足';
+ if(w.resources&&s.heat>=w.heatMax)return '温度达到上限';
+ return '';
+}
+function goalReached(w,s,g=s.goal){return inside([s.x,s.y],g)&&!blocked(w,s,s.x,s.y)&&(!w.resources||(s.energy>=w.goalEnergy&&s.heat<=w.goalHeat));}
+function prior(){return Object.fromEntries(actions.map(a=>[a.id,{n:2,observed:0,mean:[...a.v],m2:[a.id==='l'?2:norm(a.v)>0?.04:0,0,a.id==='l'?2:norm(a.v)>0?.04:0],residualStreak:0,resets:0}]));}
+function covariance(m){return m.m2.map(v=>v/Math.max(1,m.n-1));}
+function updateModel(m,v,detect=true){
+ const cov=covariance(m),baseline=m.alarmBaseline||{mean:[...m.mean],trace:cov[0]+cov[2]},res=norm(v.map((x,i)=>x-baseline.mean[i]));let reset=false;
+ if(detect&&m.observed>=3&&res>Math.max(.9,2.5*Math.sqrt(baseline.trace))){m.residualStreak++;m.alarmBaseline=baseline;}else {m.residualStreak=0;delete m.alarmBaseline;}
+ if(m.residualStreak>=2){m.n=0;m.mean=[0,0];m.m2=[.04,0,.04];m.residualStreak=0;delete m.alarmBaseline;m.resets++;reset=true;}
+ m.n++;m.observed++;const d=v.map((x,i)=>x-m.mean[i]);m.mean=m.mean.map((x,i)=>x+d[i]/m.n);const d2=v.map((x,i)=>x-m.mean[i]);m.m2[0]+=d[0]*d2[0];m.m2[1]+=d[0]*d2[1];m.m2[2]+=d[1]*d2[1];return reset;
+}
+function predicted(a,models,learn){return (learn?models[a.id].mean:a.v).map(Math.round);}
+function transition(w,s,a,v){
+ const n={...s};
+ if(a.id==='i'){n.heat=Math.max(0,n.heat-3);return n;}
+ if(a.id==='j'){n.energy=w.energyMax;return n;}
+ if(a.id==='k'){n.key=true;return n;}
+ n.x+=v[0];n.y+=v[1];if(w.resources){n.energy-=a.id==='l'?2:1;n.heat++;}return n;
+}
+class Heap{
+ constructor(){this.a=[];this.serial=0;}
+ push(item){item.serial=this.serial++;let a=this.a;a.push(item);let i=a.length-1;while(i){const p=(i-1)>>1;if(this.less(a[p],a[i]))break;[a[p],a[i]]=[a[i],a[p]];i=p;}}
+ less(a,b){return a.f<b.f||(a.f===b.f&&a.serial<b.serial);}
+ pop(){const a=this.a,r=a[0],last=a.pop();if(a.length){a[0]=last;let i=0;while(true){let j=i*2+1;if(j>=a.length)break;if(j+1<a.length&&this.less(a[j+1],a[j]))j++;if(this.less(a[i],a[j]))break;[a[i],a[j]]=[a[j],a[i]];i=j;}}return r;}
+ get length(){return this.a.length;}
+}
+function stateKey(w,s){return `${s.x},${s.y},${w.resources?s.energy:0},${w.resources?s.heat:0},${+s.key}`;}
+function clearance(w,s){let d=4;for(let x=s.x-3;x<=s.x+3;x++)for(let y=s.y-3;y<=s.y+3;y++)if(blocked(w,s,x,y))d=Math.min(d,Math.hypot(x-s.x,y-s.y));return d;}
+function plan(w,start,models,policy,c,target=start.goal){
+ const learn=['learned','risk'].includes(policy),risk=policy==='risk',h=new Heap(),best=new Map(),parent=new Map(),states=new Map();
+ const vectors=Object.fromEntries(actions.map(a=>[a.id,predicted(a,models,learn)]));
+ const ratio=Math.min(...actions.filter(a=>norm(vectors[a.id])>0&&(a.id!=='l'||w.risky)).map(a=>a.cost/norm(vectors[a.id])));
+ const heuristic=s=>distance([s.x,s.y],target)*ratio;
+ const key=stateKey(w,start);best.set(key,0);states.set(key,start);h.push({key,g:0,f:heuristic(start)});let expanded=0;
+ const clearCache=new Map();
+ while(h.length){
+  const node=h.pop();if(node.g>best.get(node.key)+1e-9)continue;const s=states.get(node.key);
+  if(goalReached(w,s,target)){
+   const result=[];let k=node.key;while(parent.has(k)){const p=parent.get(k);result.push({action:p.action,state:clone(states.get(k))});k=p.from;}result.reverse();return {status:'ready',path:result,cost:node.g,expanded};
+  }
+  if(expanded>=c.searchBudget)return {status:'search_budget',path:[],expanded};expanded++;
+  for(const a of actions){
+   if(availability(w,s,a))continue;const v=vectors[a.id];if(norm(a.v)>0&&(norm(v)===0||!segmentFree(w,s,...v)))continue;
+   const n=transition(w,s,a,v),nk=stateKey(w,n);if(nk===node.key)continue;
+   let penalty=0;
+   if(risk&&norm(a.v)>0){const cv=covariance(models[a.id]),trace=Math.max(0,cv[0]+cv[2]);const ck=`${n.x},${n.y},${+n.key}`;if(!clearCache.has(ck))clearCache.set(ck,clearance(w,n));penalty=c.riskWeight*trace*(1+2/(.5+clearCache.get(ck)));}
+   const ng=node.g+a.cost+penalty;
+   if(ng+1e-9<(best.get(nk)??Infinity)){best.set(nk,ng);parent.set(nk,{from:node.key,action:a.id});states.set(nk,n);h.push({key:nk,g:ng,f:ng+heuristic(n)});}
+  }
+ }
+ return {status:'no_path',path:[],expanded};
+}
+// Counter-based common random outcomes: seed/action/attempt/context, not mutable shared RNG.
+function uniform(...parts){let x=2166136261;for(const ch of parts.join('|')){x^=ch.charCodeAt(0);x=Math.imul(x,16777619);}x^=x>>>16;x=Math.imul(x,0x7feb352d);x^=x>>>15;x=Math.imul(x,0x846ca68b);return ((x^(x>>>16))>>>0)/4294967296;}
+function actualEffect(w,a,c,attempt,k){
+ let v=[...a.v];if(w.bias&&a.id==='a')v=[1,-1];
+ if(w.drift&&k>=12&&a.id==='a')v=[0,1];
+ if((w.bias||(w.drift&&k>=12))&&a.id==='b')v=[1,0];
+ if(w.risky&&a.id==='l'){
+  const u=uniform(c.seed,a.id,attempt,'lateral');if(u<.35*c.noiseScale)v=[2,2];else if(u<.7*c.noiseScale)v=[2,-2];
+ }
+ return v;
+}
+function greedy(w,s,models){
+ const allowed=actions.filter(a=>!availability(w,s,a)&&(norm(a.v)===0||segmentFree(w,s,...a.v)));
+ if(w.resources){if(s.heat>=w.heatMax||inside([s.x,s.y],s.goal)&&s.heat>w.goalHeat)return allowed.find(a=>a.id==='i');if(s.energy<=2){const charge=allowed.find(a=>a.id==='j');if(charge)return charge;}}
+ let candidate=null,best=-Infinity;
+ for(const a of allowed){if(norm(a.v)===0){if(a.id==='k')return a;continue;}const d=distance([s.x+a.v[0],s.y+a.v[1]],s.goal),score=(distance([s.x,s.y],s.goal)-d)/a.cost;if(score>best){best=score;candidate=a;}}
+ return candidate;
+}
+function episode(options={},policy='risk'){
+ const c=config(options);if(!policies.some(p=>p.id===policy))throw Error('未知策略');
+ const w=spec(c),models=prior(),counts={},records=[],initialModel=clone(models);let s=initial(w),queue=[],status=null,replans=0,expanded=0,collisions=0,cost=0,modelResets=0,planMs=0,nominalPath=[],initialPlanStatus=null;
+ const visits=new Map();let force='initial';
+ for(let k=0;k<c.maxSteps;k++){
+  if(goalReached(w,s)){status='reached';break;}
+  const event=[];if(w.goalChange&&k===6){s={...s,goal:[18,19,12,13],goalVersion:2};queue=[];force='goal_changed';event.push('目标更新 v2，作废旧计划');}
+  let a,planned=null,trigger=force;force=null;
+  if(policy==='greedy')a=greedy(w,s,models);
+  else {
+   if(queue.length){const next=actions.find(a=>a.id===queue[0].action),v=predicted(next,models,['learned','risk'].includes(policy));if(availability(w,s,next)||norm(next.v)>0&&!segmentFree(w,s,...v)){queue=[];trigger='precondition_changed';}}
+   if(!queue.length){
+    const t=typeof performance!=='undefined'?performance.now():Date.now(),p=plan(w,s,models,policy,c);planMs+=(typeof performance!=='undefined'?performance.now():Date.now())-t;expanded+=p.expanded;replans++;trigger=trigger||'plan_exhausted';
+    if(initialPlanStatus===null){initialPlanStatus=p.status;nominalPath=[[s.x,s.y],...p.path.map(n=>[n.state.x,n.state.y])];}
+    if(p.status!=='ready'){status=p.status;break;}queue=p.path;
+   }
+   planned=queue.shift();a=actions.find(a=>a.id===planned.action);
+  }
+  if(!a){status='no_available_action';break;}
+  const before=clone(s),why=availability(w,s,a);if(why){status='guard_reject';break;}
+  const predictedV=predicted(a,models,['learned','risk'].includes(policy)),pred=transition(w,s,a,predictedV);
+  const attempt=counts[a.id]=(counts[a.id]||0)+1,v=actualEffect(w,a,c,attempt,k);
+  let accepted=true;
+  if(norm(a.v)>0&&!segmentFree(w,s,...v)){collisions++;accepted=false;s=transition(w,s,a,[0,0]);event.push('实际位移撞入障碍：模拟执行拒绝');}
+  else s=transition(w,s,a,v);
+  s.stateVersion++;cost+=a.cost;
+  // Learn only uncensored observed effects. Rejected collisions are not zero displacement samples.
+  const meanBefore=[...models[a.id].mean];let reset=false;
+  if(accepted&&norm(a.v)>0&&['learned','risk'].includes(policy)){reset=updateModel(models[a.id],v,true);if(reset){modelResets++;event.push('残差检测触发该动作模型重置');}}
+  const residual=norm([s.x-pred.x,s.y-pred.y]),pathError=planned?norm([s.x-planned.state.x,s.y-planned.state.y]):residual;
+  if(pathError>c.replanThreshold||!accepted||reset){queue=[];force=reset?'model_reset':'prediction_error';}
+  if(accepted&&['learned','risk'].includes(policy)&&norm(models[a.id].mean.map((x,i)=>x-meanBefore[i]))>.22){queue=[];force=force||'model_updated';}
+  const rec={k:k+1,before,action:a.id,actionName:a.name,cost:a.cost,totalCost:cost,expected:[pred.x,pred.y],proposed:[before.x+v[0],before.y+v[1]],actual:clone(s),accepted,residual,pathError,replanReason:trigger||null,events:event,models:clone(models),available:actions.map(a=>({id:a.id,reason:availability(w,s,a)}))};records.push(rec);
+  const vk=stateKey(w,s)+'|'+s.goalVersion;visits.set(vk,(visits.get(vk)||0)+1);if(visits.get(vk)>=7){status='stalled';break;}
+ }
+ if(!status)status=goalReached(w,s)?'reached':'step_budget';
+ return {policy,status,steps:records.length,totalCost:cost,collisions,replans,expanded,planningMs:planMs,modelResets,config:c,world:w,initial:initial(w),initialModels:initialModel,initialPlanStatus,nominalPath,final:clone(s),models,records};
+}
+function compare(options={}){const c=config(options);return {config:c,runs:policies.map(p=>episode(c,p.id))};}
+const api={actions,scenarios,policies,defaults,config,spec,initial,projection,distance,inside,blocked,segmentFree,availability,goalReached,prior,covariance,updateModel,predicted,transition,plan,uniform,actualEffect,episode,compare};
+if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Advanced=api;
+})(typeof globalThis!=='undefined'?globalThis:this);
+</script><script>/* Continuous coordinates, finite irregular actions, bounded beam search.
+ * Buckets prune search representatives only. No action/position rounding or final-step scaling.
+ */
+(function(root){'use strict';
+const clone=v=>JSON.parse(JSON.stringify(v)),len=v=>Math.hypot(...v),add=(a,b)=>a.map((x,i)=>x+b[i]),sub=(a,b)=>a.map((x,i)=>x-b[i]),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
+const actions=[
+ {id:'a',name:'偏东步进',v:[1.37,.23],cost:1},{id:'b',name:'偏东北',v:[.82,1.11],cost:1.15},
+ {id:'c',name:'偏北步进',v:[-.34,1.29],cost:1.05},{id:'d',name:'偏西北',v:[-1.21,.51],cost:1.1},
+ {id:'e',name:'偏西步进',v:[-1.08,-.42],cost:1},{id:'f',name:'偏南步进',v:[-.38,-1.23],cost:1.05},
+ {id:'g',name:'偏东南',v:[.64,-1.07],cost:1.05},{id:'h',name:'低角东南',v:[1.13,-.61],cost:1},
+ {id:'l',name:'长步服务',v:[2.17,.41],cost:1.1},
+ {id:'i',name:'冷却',v:[0,0],cost:.65},{id:'j',name:'补能',v:[0,0],cost:3.5},{id:'k',name:'认证解锁',v:[0,0],cost:1.5}
+];
+const stages=[
+ {id:'decimal',name:'01 · 不规则小数动作',desc:'有限动作不再互相对称；不取整、不自动缩短最后一步。比较精确对齐和邻域验收。'},
+ {id:'overshoot',name:'02 · 只能前进与受控超调',desc:'每次向前 2.4，目标在 7.1；第 3 步停在 7.2。严格对齐会失败，许可超调可完成。',oneway:true},
+ {id:'stateful',name:'03 · 连续状态与动作前提',desc:'认证才能穿门；移动使温度升高，冷却不改变位置。终态还要满足温度与电量。',resources:true,gate:true},
+ {id:'noise',name:'04 · 动作效果有随机误差',desc:'每次移动叠加有界连续扰动。计划结果不能替代实际终点验收。',noise:.28},
+ {id:'bias',name:'05 · 专家初值不准确',desc:'实际动作整体旋转并缩短；根据已发生的返回修正均值和协方差。',noise:.13,bias:true},
+ {id:'obstacles',name:'06 · 连续障碍与高方差长步',desc:'整段动作不能穿墙；长步更便宜但散布更大。风险费用与真实调用费用分别记录。',noise:.18,wall:true,risky:true},
+ {id:'context',name:'07 · 同一动作依赖当前工况',desc:'进入右侧区域后动作效果改变。比较全局统计与按可观测工况分组的统计。',noise:.13,contextual:true},
+ {id:'observation',name:'08 · 观测也存在误差',desc:'规划和学习只读取带误差观测；按已声明误差上界收紧验收，真实位置只供事后评估。',noise:.18,observationBound:.16}
+];
+const policies=[{id:'open',name:'初始计划执行'},{id:'fixed',name:'反馈 · 固定模型'},{id:'learned',name:'反馈 · 学习效果'},{id:'risk',name:'反馈 · 学习 + 风险'}];
+const defaults={stage:'decimal',mode:'near',epsilon:.55,corridor:.7,maxOvershoot:1.8,seed:42,maxSteps:65,horizon:6,beamWidth:36,searchBudget:7000,bucket:.16,replanThreshold:.35,riskWeight:1.5,noiseScale:1,contextModel:true};
+function config(o={}){
+ const c={...defaults,...o};if(!stages.some(s=>s.id===c.stage)||!['exact','near','beyond','either'].includes(c.mode))throw Error('未知关卡或验收方式');
+ for(const k of ['seed','maxSteps','horizon','beamWidth','searchBudget'])if(!Number.isSafeInteger(c[k])||c[k]<(k==='seed'?0:1))throw Error('非法 '+k);
+ for(const k of ['epsilon','corridor','maxOvershoot','bucket','replanThreshold','riskWeight','noiseScale'])if(!Number.isFinite(c[k])||c[k]<(k==='bucket'?1e-6:0))throw Error('非法 '+k);
+ if(c.horizon>16||c.beamWidth>300||c.maxSteps>500||c.searchBudget>100000||typeof c.contextModel!=='boolean')throw Error('超出本地实验预算');return c;
+}
+function world(c){const f=stages.find(s=>s.id===c.stage),w={...clone(f),start:[1.3,1.1],goal:[18.37,8.23],bounds:[-1,23,-1,16],obstacles:[],catalogue:clone(actions),energyMax:12,heatMax:2.2,goalEnergy:.7,goalHeat:1.1};
+ if(w.oneway){w.start=[0,0];w.goal=[7.1,0];w.bounds=[-1,14,-3,3];w.catalogue=[{id:'a',name:'固定前进 2.4',v:[2.4,0],cost:1}];}
+ if(w.wall)w.obstacles=[[8.2,9.4,-1,8.2]];
+ if(w.gate)w.obstacles=[[8.2,9.4,-1,4.4],[8.2,9.4,6.1,8.2]];
+ const n=sub(w.goal,w.start),d=len(n);w.normal=n.map(x=>x/d);w.lateral=[-w.normal[1],w.normal[0]];return w;
+}
+function initial(w){return {p:[...w.start],energy:w.resources?12:9,heat:0,key:false,version:0};}
+function rectangles(w,s){return w.gate&&!s.key?[...w.obstacles,[8.2,9.4,4.4,6.1]]:w.obstacles;}
+function segmentRect(p,q,r){let lo=0,hi=1;for(let i=0;i<2;i++){const d=q[i]-p[i],mn=r[i*2],mx=r[i*2+1];if(Math.abs(d)<1e-14){if(p[i]<mn||p[i]>mx)return false;}else {let a=(mn-p[i])/d,b=(mx-p[i])/d;if(a>b)[a,b]=[b,a];lo=Math.max(lo,a);hi=Math.min(hi,b);if(lo>hi)return false;}}return true;}
+function segmentFree(w,s,p,q){const b=w.bounds;if(q[0]<b[0]||q[0]>b[1]||q[1]<b[2]||q[1]>b[3])return false;return !rectangles(w,s).some(r=>segmentRect(p,q,r));}
+function frame(w,p){const z=sub(p,w.goal);return {along:dot(z,w.normal),lateral:dot(z,w.lateral),distance:len(z)};}
+function margins(w,c,p){const f=frame(w,p);return {near:c.epsilon-f.distance,beyond:Math.min(f.along,c.maxOvershoot-f.along,c.corridor-Math.abs(f.lateral)),exact:1e-9-f.distance};}
+function margin(w,c,p){const m=margins(w,c,p);return c.mode==='either'?Math.max(m.near,m.beyond):m[c.mode==='beyond'?'beyond':c.mode==='near'?'near':'exact'];}
+function quality(w,s){return !w.resources||(s.energy>=w.goalEnergy-1e-12&&s.heat<=w.goalHeat+1e-12);}
+function acceptance(w,c,s,observationBound=0){return margin(w,c,s.p)>=observationBound-1e-12&&quality(w,s)&&segmentFree(w,s,s.p,s.p);}
+function geometricDistance(w,c,p,bound=0){const f=frame(w,p),near=Math.max(0,f.distance-Math.max(0,c.epsilon-bound)),overshoot=Math.hypot(Math.max(bound-f.along,0,f.along-(c.maxOvershoot-bound)),Math.max(0,Math.abs(f.lateral)-(c.corridor-bound)));
+ if(c.mode==='exact')return f.distance;if(c.mode==='near')return near;if(c.mode==='beyond')return overshoot;return Math.min(near,overshoot);
+}
+function availability(w,s,a){if(a.id==='i')return w.resources&&s.heat>=.8?'':'温度尚未达到冷却启动值 0.8';if(a.id==='j')return w.resources&&s.energy<w.energyMax-.1&&len(sub(s.p,w.start))<=1.5?'':'仅起点补能区可用';if(a.id==='k')return w.gate&&!s.key&&len(sub(s.p,w.start))<=2?'':'认证需在起点附近且未解锁';if(w.resources&&(s.energy<(a.id==='l'?.9:.42)-1e-10||s.heat+(a.id==='l'?.5:.37)>w.heatMax+1e-10))return '电量或温度前提不满足';return '';}
+function transition(w,s,a,v){const n={...s,p:add(s.p,v)};if(a.id==='i'){n.heat=Math.max(0,s.heat-.95);return n;}if(a.id==='j'){n.energy=w.energyMax;return n;}if(a.id==='k'){n.key=true;return n;}if(w.resources){n.energy-=a.id==='l'?.9:.42;n.heat+=a.id==='l'?.5:.37;}return n;}
+function context(w,s,c){return w.contextual&&c.contextModel?(s.p[0]>=10?'right':'left'):'global';}
+function modelKey(w,s,a,c){return a.id+'|'+context(w,s,c);}
+function createModels(w){const m={};for(const a of w.catalogue)for(const ctx of ['global','left','right']){const variance=len(a.v)===0?0:a.id==='l'&&w.risky?.35:.018;m[a.id+'|'+ctx]={n:2,observed:0,mean:[...a.v],m2:[variance,0,variance]};}return m;}
+function cov(m){return m.m2.map(x=>x/Math.max(1,m.n-1));}
+function update(m,v){m.n++;m.observed++;const d=sub(v,m.mean);m.mean=add(m.mean,d.map(x=>x/m.n));const d2=sub(v,m.mean);m.m2[0]+=d[0]*d2[0];m.m2[1]+=d[0]*d2[1];m.m2[2]+=d[1]*d2[1];}
+function predict(w,s,a,models,policy,c){return ['learned','risk'].includes(policy)?[...models[modelKey(w,s,a,c)].mean]:[...a.v];}
+function clearance(w,s,p){let best=Math.min(p[0]-w.bounds[0],w.bounds[1]-p[0],p[1]-w.bounds[2],w.bounds[3]-p[1]);for(const r of rectangles(w,s)){best=Math.min(best,Math.hypot(Math.max(r[0]-p[0],0,p[0]-r[1]),Math.max(r[2]-p[1],0,p[1]-r[3])));}return Math.max(0,best);}
+function guide(w,c,s,bound,cache){const ck=+s.key;if(!cache[ck]){
+ const points=[w.goal,...rectangles(w,s).flatMap(r=>[[r[0]-.22,r[2]-.22],[r[0]-.22,r[3]+.22],[r[1]+.22,r[2]-.22],[r[1]+.22,r[3]+.22]])].filter(p=>segmentFree(w,s,p,p));const ds=points.map(p=>segmentFree(w,s,p,w.goal)?geometricDistance(w,c,p,bound):Infinity);
+ for(let k=0;k<points.length;k++)for(let i=0;i<points.length;i++)for(let j=0;j<points.length;j++)if(i!==j&&segmentFree(w,s,points[i],points[j]))ds[i]=Math.min(ds[i],len(sub(points[i],points[j]))+ds[j]);cache[ck]={points,ds};
+ }
+ const direct=geometricDistance(w,c,s.p,bound);if(segmentFree(w,s,s.p,w.goal))return direct;
+ let best=Infinity;cache[ck].points.forEach((p,i)=>{if(segmentFree(w,s,s.p,p))best=Math.min(best,len(sub(p,s.p))+cache[ck].ds[i]);});return Number.isFinite(best)?Math.max(direct,best):direct+5;
+}
+// Coordinates survive unchanged; this key only controls approximate search pruning.
+function bucketKey(s,c){return [Math.floor(s.p[0]/c.bucket),Math.floor(s.p[1]/c.bucket),Math.floor(s.energy/.3),Math.floor(s.heat/.18),+s.key].join(',');}
+function plan(w,c,start,models,policy,bound=0){
+ const cache={},ratio=Math.min(...w.catalogue.filter(a=>len(a.v)>0).map(a=>a.cost/len(a.v))),heuristic=s=>guide(w,c,s,bound,cache)*ratio;
+ let beam=[{s:clone(start),path:[],g:0,rank:heuristic(start)}],expanded=0,terminal=null,leaf=null,budgetHit=false;
+ for(let depth=0;depth<c.horizon;depth++){
+  const candidates=new Map();
+  for(const node of beam)for(const a of w.catalogue){
+   if(expanded>=c.searchBudget){budgetHit=true;break;}expanded++;
+   if(availability(w,node.s,a))continue;const v=predict(w,node.s,a,models,policy,c),q=add(node.s.p,v);if(!segmentFree(w,node.s,node.s.p,q))continue;
+   const s=transition(w,node.s,a,v),model=models[modelKey(w,node.s,a,c)],cv=cov(model),variance=cv[0]+cv[2],penalty=policy==='risk'?c.riskWeight*variance*(1+.7/(.2+clearance(w,s,q))):0;
+   const g=node.g+a.cost+penalty,path=[...node.path,{action:a.id,expected:clone(s),context:context(w,node.s,c)}],rank=g+heuristic(s),child={s,path,g,rank};
+   if(acceptance(w,c,s,bound)&&(!terminal||g<terminal.g))terminal=child;
+   const key=bucketKey(s,c);if(!candidates.has(key)||rank<candidates.get(key).rank)candidates.set(key,child);
+  }
+  const next=[...candidates.values()].sort((a,b)=>a.rank-b.rank||a.g-b.g).slice(0,c.beamWidth);if(next.length){beam=next;leaf=next[0];}else break;
+  if(budgetHit)break;
+ }
+ const selected=terminal||leaf;return {status:selected?'candidate':budgetHit?'search_budget':'no_candidate',path:selected?selected.path:[],expanded,budgetHit,predictedSuccess:!!terminal,predictedCost:selected?.g??null};
+}
+function initialProgram(w,c,start,models,bound){
+ let s=clone(start),path=[],expanded=0,budgetHits=0,calls=0;const seen=new Map();
+ while(path.length<c.maxSteps&&!acceptance(w,c,s,bound)){
+  const p=plan(w,c,s,models,'open',bound);expanded+=p.expanded;budgetHits+=+p.budgetHit;calls++;if(!p.path.length)break;
+  for(const step of p.path){if(path.length>=c.maxSteps)break;path.push(step);s=clone(step.expected);if(acceptance(w,c,s,bound))break;}
+  const key=bucketKey(s,c);seen.set(key,(seen.get(key)||0)+1);if(seen.get(key)>=4)break;
+ }
+ return {path,expanded,budgetHit:budgetHits>0,calls,predictedSuccess:acceptance(w,c,s,bound),status:path.length?'candidate':'no_candidate'};
+}
+function uniform(...parts){let x=2166136261;for(const ch of parts.join('|')){x^=ch.charCodeAt(0);x=Math.imul(x,16777619);}x^=x>>>16;x=Math.imul(x,0x7feb352d);x^=x>>>15;x=Math.imul(x,0x846ca68b);return ((x^(x>>>16))>>>0)/4294967296;}
+function disk(scale,...key){const theta=2*Math.PI*uniform(...key,'angle'),r=scale*Math.sqrt(uniform(...key,'radius'));return [r*Math.cos(theta),r*Math.sin(theta)];}
+function effect(w,c,s,a,attempt){if(len(a.v)===0)return [0,0];let v=[...a.v],rotation=w.bias?.24:w.contextual&&s.p[0]>=10?-.32:0,gain=w.bias?.84:w.contextual&&s.p[0]>=10?.79:1;
+ if(rotation){v=[gain*(v[0]*Math.cos(rotation)-v[1]*Math.sin(rotation)),gain*(v[0]*Math.sin(rotation)+v[1]*Math.cos(rotation))];}
+ const ctx=w.contextual?(s.p[0]>=10?'right':'left'):'stationary',scale=c.noiseScale*(w.noise||0)*(w.risky&&a.id==='l'?4:1);return add(v,disk(scale,c.seed,a.id,attempt,ctx,'execution'));
+}
+function observe(w,c,s,k){return {...s,p:add(s.p,disk(w.observationBound||0,c.seed,k,'observation'))};}
+function segmentGoalDiagnostic(w,c,p,q){const v=sub(q,p),vv=dot(v,v),t=vv?Math.max(0,Math.min(1,dot(sub(w.goal,p),v)/vv)):0;return len(sub(add(p,v.map(x=>x*t)),w.goal))<=c.epsilon+1e-12;}
+function episode(options={},policy='learned'){
+ const c=config(options);if(!policies.some(p=>p.id===policy))throw Error('未知策略');const w=world(c),models=createModels(w),initialModels=clone(models),records=[],attempts={};let truth=initial(w),view=observe(w,c,truth,0),queue=[],status=null,totalCost=0,replans=0,collisions=0,searchExpanded=0,budgetHits=0,planningMs=0,initialPath=[],force='initial',initialPredictedSuccess=false;
+ const bound=w.observationBound||0,visits=new Map();let lastPlan=null;
+ for(let k=0;k<c.maxSteps;k++){
+  if(acceptance(w,c,view,bound)){status='completed';break;}
+  let trigger=force;force=null;
+  if(policy!=='open'&&queue.length){const a=w.catalogue.find(a=>a.id===queue[0].action),v=predict(w,view,a,models,policy,c);if(availability(w,view,a)||!segmentFree(w,view,view.p,add(view.p,v))){queue=[];trigger='precondition';}}
+  if(!queue.length){
+   if(policy==='open'&&records.length){status='plan_exhausted';break;}
+   const start=performance.now();lastPlan=policy==='open'?initialProgram(w,c,view,models,bound):plan(w,c,view,models,policy,bound);planningMs+=performance.now()-start;searchExpanded+=lastPlan.expanded;budgetHits+=+lastPlan.budgetHit;replans++;trigger=trigger||'suffix_exhausted';
+   if(!initialPath.length){initialPath=[clone(view),...lastPlan.path.map(p=>p.expected)];initialPredictedSuccess=lastPlan.predictedSuccess;}
+   if(!lastPlan.path.length){status=lastPlan.status;break;}queue=lastPlan.path;
+  }
+  const step=queue.shift(),a=w.catalogue.find(a=>a.id===step.action);if(availability(w,view,a)){status='guard_reject';break;}
+  const before=clone(view),trueBefore=clone(truth),predicted=transition(w,view,a,predict(w,view,a,models,policy,c)),attempt=attempts[a.id]=(attempts[a.id]||0)+1,actual=effect(w,c,truth,a,attempt),proposed=add(truth.p,actual),accepted=segmentFree(w,truth,truth.p,proposed);
+  if(!accepted)collisions++;truth=transition(w,truth,a,accepted?actual:[0,0]);truth.version++;view=observe(w,c,truth,k+1);totalCost+=a.cost;
+  const key=modelKey(w,before,a,c),meanBefore=[...models[key].mean];if(accepted&&len(a.v)>0&&['learned','risk'].includes(policy))update(models[key],sub(view.p,before.p));
+  const residual=len(sub(view.p,predicted.p)),pathError=len(sub(view.p,step.expected.p)),modelDelta=len(sub(models[key].mean,meanBefore));
+  if(policy!=='open'&&(pathError>c.replanThreshold||!accepted||modelDelta>.08)){queue=[];force=!accepted?'collision':modelDelta>.08?'model_update':'path_error';}
+  records.push({k:k+1,action:a.id,actionName:a.name,before,observed:clone(view),trueBefore,truth:clone(truth),expected:predicted,planned:step.expected,proposed,accepted,residual,pathError,modelKey:key,models:clone(models),cost:a.cost,totalCost,replanReason:trigger||null,terminalMargin:margin(w,c,view.p),requiredMargin:bound,segmentPassedNear:segmentGoalDiagnostic(w,c,trueBefore.p,truth.p),trueGoalMargin:margin(w,c,truth.p)});
+  const vk=bucketKey(view,c);visits.set(vk,(visits.get(vk)||0)+1);if(visits.get(vk)>=6){status='stalled';break;}
+ }
+ if(!status)status=acceptance(w,c,view,bound)?'completed':'step_budget';
+ const audit=acceptance(w,c,truth,0),claimed=status==='completed',frameValue=frame(w,truth.p);return {policy,config:c,world:w,status,claimedSuccess:claimed,trueGoalSatisfied:audit,falseCompletion:claimed&&!audit,steps:records.length,totalCost,collisions,replans,searchExpanded,budgetHits,planningMs,initial:initial(w),initialObserved:observe(w,c,initial(w),0),initialModels,initialPath,initialPredictedSuccess,finalTruth:truth,finalObserved:view,frame:frameValue,models,records};
+}
+function compare(o={}){const c=config(o);return {config:c,runs:policies.map(p=>episode(c,p.id))};}
+const api={actions,stages,policies,defaults,config,world,initial,rectangles,segmentRect,segmentFree,frame,margins,margin,acceptance,geometricDistance,availability,transition,context,modelKey,createModels,cov,update,predict,bucketKey,plan,initialProgram,uniform,disk,effect,observe,segmentGoalDiagnostic,episode,compare};
+if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Continuous=api;
+})(typeof globalThis!=='undefined'?globalThis:this);
+</script><script>/* Difficulty, teaching copy and engine presets live here; no simulation rules. */
+(function(root){'use strict';
+const groups=[
+ {id:'foundation',name:'基础纠偏',question:'先认识一步动作与真实结果'},
+ {id:'constraints',name:'动作前提与目标',question:'能做什么，怎样算到达？'},
+ {id:'dimensions',name:'多维状态',question:'位置之外，还有哪些条件？'},
+ {id:'uncertainty',name:'学习与风险',question:'动作效果不准确怎么办？'},
+ {id:'change',name:'运行变化与停止',question:'环境变了，怎样继续或停止？'}
+];
+const lessons=[
+ {id:'ideal',group:'foundation',engine:'basic',title:'没有干扰，先走到 B',config:{noise:0},policy:'feedback',change:'只有位置和步长；先建立参照。',solution:'每步朝目标移动，步长不超过上限，进入容差范围即停止。',watch:'看每一步的预测位置与实际位置重合。',scope:'二维、完全观测、无障碍。'},
+ {id:'feedback',group:'foundation',engine:'basic',title:'走偏以后，再纠正方向',config:{noise:4},policy:'feedback',change:'在同样的动作上加入不可控干扰。',solution:'读取实际位置，再决定下一步；与起点处排好的计划对照。',watch:'打开路线对照，比较原计划与反馈纠偏。',scope:'反馈组允许追加动作，不能把完成差异当作等成本增益。'},
+ {id:'discrete',group:'foundation',engine:'advanced',title:'方向有限，还要绕过障碍',config:{scenario:'discrete'},policy:'fixed',change:'不能随意选择方向，只能从固定动作中挑选。',solution:'搜索可行路线，允许暂时远离 B；用剩余距离引导搜索。',watch:'比较局部贪心与搜索，观察墙前的选择。',scope:'离散预测模型上的成本搜索，不是任意连续空间的最优解。'},
+ {id:'gate',group:'constraints',engine:'advanced',title:'先解锁，才能通过',point:'原图进阶 ①',config:{scenario:'gate'},policy:'fixed',change:'同一个动作能否使用，取决于当前状态。',solution:'把动作前提与状态变化一起推演，先解锁，再穿门。',watch:'看 k 解锁前后，门和可用动作如何改变。',scope:'前提由程序明确声明，不靠猜测接口权限。'},
+ {id:'region',group:'constraints',engine:'advanced',title:'目标是一片区域',point:'原图进阶 ③',config:{scenario:'region'},policy:'fixed',change:'B 不再是唯一落点，最近点可能被围住。',solution:'搜索整个目标集合，不把最近点锁成唯一终点。',watch:'看路线如何进入目标区域的其他合法位置。',scope:'还要满足障碍与终态条件，不能只看直线距离。'},
+ {id:'decimal',group:'constraints',engine:'continuous',title:'小数动作，不必刚好对齐',config:{stage:'decimal'},policy:'fixed',change:'方向和步长不规则，最后一步不能随意缩短。',solution:'保留真实小数坐标，用明确邻域定义允许完成的区域。',watch:'调整邻域半径，比较不同验收条件。',scope:'搜索分桶只用于裁剪候选，不改变实际坐标。'},
+ {id:'overshoot',group:'constraints',engine:'continuous',title:'越过一点，是否也算完成？',config:{stage:'overshoot',mode:'beyond',epsilon:.05},policy:'fixed',change:'每步 2.4，目标 7.1；第三步落在 7.2。',solution:'显式区分严格对齐、邻域与受控超调。',watch:'切换完成条件，看同一固定动作如何被验收。',scope:'只有业务允许时才能超调，并同时限制横向偏差和最大超出。'},
+ {id:'resources',group:'dimensions',engine:'advanced',title:'四维状态：移动、补能与冷却',point:'原图进阶 ②',config:{scenario:'resources'},policy:'fixed',change:'位置之外，电量和温度也影响能否继续及是否完成。',solution:'搜索完整的四维状态；移动、补能、冷却只更新相关维度。',watch:'点“看一次冷却”或“看一次补能”，对照雷达图的前后变化。',scope:'雷达图按各轴固定量程归一化；面积不表示完成程度。'},
+ {id:'stateful',group:'dimensions',engine:'continuous',title:'小数状态，再加认证前提',point:'原图进阶 ①②',config:{stage:'stateful'},policy:'learned',change:'位置、电量、温度是小数，通过门前还需要认证。',solution:'联合检查五个状态量和动作前提，达到位置后仍要通过资源验收。',watch:'雷达图增加认证轴；观察 k 认证和 i 冷却分别改变哪一轴。',scope:'认证是离散状态，不是连续概率；真实值保留在状态表中。'},
+ {id:'noise',group:'uncertainty',engine:'continuous',title:'每次执行都会有随机误差',point:'原图进阶 ④',config:{stage:'noise'},policy:'fixed',change:'相同命令，每次真实落点可能不同。',solution:'比较实际落点与预测；偏离计划后重新规划。',watch:'打开路线对照，看初始计划与反馈策略的差别。',scope:'随机误差为场景声明的合成分布。'},
+ {id:'learning',group:'uncertainty',engine:'advanced',title:'专家给的方向不准确',point:'原图进阶 ④',config:{scenario:'learning'},policy:'learned',change:'初始动作说明和真实效果存在系统偏差。',solution:'用已发生的位移更新动作均值和协方差，再用新模型规划。',watch:'看动作详情中的专家向量与学习均值逐渐分开。',scope:'学习更新的是效果预测，不是随意改变动作命令。'},
+ {id:'bias',group:'uncertainty',engine:'continuous',title:'小数动作，也能边用边学',point:'原图进阶 ④',config:{stage:'bias'},policy:'learned',change:'真实动作整体旋转、缩短，并叠加随机误差。',solution:'在连续坐标上更新效果统计，保留完整动作。',watch:'对照固定模型与学习效果的调用费用和轨迹。',scope:'有界近似搜索可能错过路线，学习不保证每次更便宜。'},
+ {id:'risk',group:'uncertainty',engine:'advanced',title:'便宜的捷径，可能不稳定',point:'原图进阶 ④',config:{scenario:'risk'},policy:'risk',change:'长步费用低，却可能在窄门附近大幅偏移。',solution:'把波动和靠近障碍的程度加入路线评分。',watch:'调整风险权重，比较实际费用与碰撞拒绝次数。',scope:'当前是经验风险惩罚，未实现严格随机或鲁棒安全保证。'},
+ {id:'obstacles',group:'uncertainty',engine:'continuous',title:'连续障碍与长步风险',point:'原图进阶 ④',config:{stage:'obstacles'},policy:'risk',change:'完整动作经过的线段也不能穿过墙。',solution:'检查整段路径，用风险评分权衡费用与波动。',watch:'比较学习效果和学习加风险，观察绕路的代价。',scope:'模拟碰撞拒绝不能等同真实执行安全。'},
+ {id:'drift',group:'change',engine:'advanced',title:'工具用着用着，效果变了',config:{scenario:'drift'},policy:'learned',change:'第 12 次执行后，部分动作效果改变，但程序不提前知道。',solution:'根据连续异常残差发现变化，重置模型并重新学习。',watch:'看事件记录中的模型重置及后续路线。',scope:'变点按调用步触发；检测器是简单工程规则。'},
+ {id:'goal_change',group:'change',engine:'advanced',title:'途中收到新的目标',config:{scenario:'goal_change'},policy:'fixed',change:'第 6 次执行后，目标区域和目标版本改变。',solution:'作废旧计划后缀，从当前状态为新目标重新规划。',watch:'看目标版本从 v1 到 v2，终态按新目标验收。',scope:'演示的是目标变更协议，不是自然语言理解。'},
+ {id:'context',group:'change',engine:'continuous',title:'同一动作，工况不同效果不同',config:{stage:'context'},policy:'learned',change:'进入右侧区域以后，相同工具的效果改变。',solution:'按可观测工况分别统计动作效果。',watch:'切换工况分组，观察模型键与费用变化。',scope:'上下文由场景明确给出，未自动发现任意隐藏工况。'},
+ {id:'observation',group:'change',engine:'continuous',title:'连看到的位置也有误差',config:{stage:'observation'},policy:'learned',change:'控制器只能读到带误差的位置观测。',solution:'按已声明误差界收紧验收；真值只供事后审计。',watch:'比较观测轨迹和真值审计轨迹，检查程序完成与真实验收。',scope:'误差上界已知；不覆盖未知或无界观测误差。'},
+ {id:'unreachable',group:'change',engine:'advanced',title:'分清无路、超预算与未完成',config:{scenario:'unreachable'},policy:'fixed',change:'封闭墙把起点与目标隔开。',solution:'分别报告当前模型无路、搜索预算耗尽和执行停止。',watch:'改变搜索预算，观察停止原因而不是只看终点距离。',scope:'搜索没找到不自动意味着真实世界不可能。'}
+];
+const api={groups,lessons,get:id=>lessons.find(x=>x.id===id)};
+if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.LabCurriculum=api;
+})(typeof globalThis!=='undefined'?globalThis:this);
+</script><script>/* Presentation adapters. Existing engines and archived benchmark results stay intact. */
+(function(root){'use strict';
+const node=typeof module!=='undefined'&&module.exports;
+const B=node?require('../core.js'):root.Feedback,A=node?require('../advanced_core.js'):root.Advanced,C=node?require('../continuous_core.js'):root.Continuous,K=node?require('./catalogue.js'):root.LabCurriculum;
+const status={reached:'到达并通过验收',completed:'已确认完成',plan_exhausted:'初始计划耗尽',stalled:'重复状态停滞',no_available_action:'无可用动作',no_path:'当前模型无路',search_budget:'搜索预算耗尽',step_budget:'执行步数耗尽',budget_exhausted:'执行步数耗尽',guard_reject:'动作前提拒绝',no_candidate:'当前搜索无候选'};
+const reasons={initial:'初始规划',plan_exhausted:'计划耗尽',suffix_exhausted:'预测后缀耗尽',prediction_error:'偏离预测或计划',model_updated:'动作模型更新',model_update:'动作模型更新',model_reset:'动作模型重置',precondition_changed:'动作前提变化',precondition:'动作前提变化',goal_changed:'目标版本变化',path_error:'偏离原计划',collision:'执行被拒绝'};
+function compare(id,overrides={}){const lesson=K.get(id);if(!lesson)throw Error('未知实验');const config={...lesson.config,...overrides};const data=lesson.engine==='basic'?B.compare(config):lesson.engine==='advanced'?A.compare(config):C.compare(config);return {lesson,config:data.config,runs:data.runs};}
+function policies(data){const e=data.lesson.engine;return e==='basic'?[{id:'ideal',name:'理想路径 · 无噪声'},{id:'open',name:'初始计划 + 噪声'},{id:'feedback',name:'反馈纠偏 + 噪声'}]:e==='advanced'?A.policies:C.policies;}
+function frame(data,policy,k){const r=data.runs.find(x=>x.policy===policy);if(!r)throw Error('未知策略');const i=Math.min(Math.max(0,k),r.steps),e=data.lesson.engine,rec=i?(e==='basic'?r.points[i]:r.records[i-1]):null;
+ const raw=e==='basic'?r.points[i].actual:e==='advanced'?(rec?rec.actual:r.initial):(rec?rec.observed:r.initialObserved);
+ const state=e==='basic'?{x:raw[0],y:raw[1]}:e==='advanced'?{...raw}:{...raw,x:raw.p[0],y:raw.p[1]};
+ const before=e==='basic'?(i?r.points[i-1].actual:raw):rec?rec.before:raw;
+ const previous=e==='basic'?{x:before[0],y:before[1]}:e==='advanced'?{...before}:{...before,x:before.p[0],y:before.p[1]};
+ const target=e==='basic'?data.config.goal:e==='advanced'?state.goal:r.world.goal;
+ const done=e==='basic'?state&&B.distance([state.x,state.y],target)<=data.config.tolerance:e==='advanced'?A.goalReached(r.world,raw):C.acceptance(r.world,r.config,raw,r.world.observationBound||0);
+ const audit=e==='continuous'?(rec?rec.truth:r.initial):raw;
+ return {run:r,index:i,record:rec,state,previous,target,done,audit,eof:i>=r.steps,cost:rec?(e==='basic'?null:rec.totalCost):0,action:rec?(e==='basic'?'移动':rec.actionName):'尚未执行',reason:rec?reasons[rec.replanReason]||'':''};
+}
+function axes(data,f){const e=data.lesson.engine,w=f.run.world;if(!w?.resources)return [];
+ const b=e==='advanced'?[0,w.width-1,0,w.height-1]:w.bounds,g=f.target;
+ const c=data.config;let goalX,goalY;
+ if(e==='advanced'){goalX=[g[0],g[1]];goalY=[g[2],g[3]];}else{
+  const ps=[];if(['near','either'].includes(c.mode))ps.push([g[0]-c.epsilon,g[1]-c.epsilon],[g[0]+c.epsilon,g[1]+c.epsilon]);
+  if(['beyond','either'].includes(c.mode))for(const t of [0,c.maxOvershoot])for(const l of [-c.corridor,c.corridor])ps.push(g.map((v,i)=>v+w.normal[i]*t+w.lateral[i]*l));
+  if(!ps.length)ps.push(g);goalX=[Math.min(...ps.map(p=>p[0])),Math.max(...ps.map(p=>p[0]))];goalY=[Math.min(...ps.map(p=>p[1])),Math.max(...ps.map(p=>p[1]))];
+ }
+ const list=[{key:'x',label:'横向位置 x',min:b[0],max:b[1],goal:goalX},{key:'y',label:'纵向位置 y',min:b[2],max:b[3],goal:goalY},{key:'energy',label:'剩余电量',min:0,max:w.energyMax,goal:[w.goalEnergy,w.energyMax]},{key:'heat',label:'温度',min:0,max:w.heatMax,goal:[0,w.goalHeat],hint:'越低越好'}];
+ if(w.gate)list.push({key:'key',label:'认证状态',min:0,max:1,goal:[1,1],goalLabel:'穿门需认证（动作前提）',discrete:true});
+ return list.map(a=>({...a,value:Number(f.state[a.key]),previous:Number(f.previous[a.key]),met:Number(f.state[a.key])>=a.goal[0]-1e-10&&Number(f.state[a.key])<=a.goal[1]+1e-10}));
+}
+function actions(data,f){const e=data.lesson.engine;if(e==='basic')return [];const w=f.run.world,models=f.record?f.record.models:f.run.initialModels;
+ return (e==='advanced'?A.actions:w.catalogue).map(a=>{const key=e==='advanced'?a.id:C.modelKey(w,{...f.state,p:[f.state.x,f.state.y]},a,data.config),m=models[key];return {...a,reason:e==='advanced'?A.availability(w,f.state,a):C.availability(w,f.state,a),model:m,key};});
+}
+function goalDescription(data,f){const e=data.lesson.engine;if(e==='basic')return `进入 B 周围半径 ${data.config.tolerance} 的区域`;
+ if(e==='advanced'){const g=f.target,w=f.run.world;return `x 在 ${g[0]}～${g[1]}，y 在 ${g[2]}～${g[3]}`+(w.resources?`；电量 ≥ ${w.goalEnergy}，温度 ≤ ${w.goalHeat}`:'');}
+ const c=data.config,mode={near:`距 B ≤ ${c.epsilon}`,exact:'严格对齐 B（数值阈值 1e−9）',beyond:`越过 B，横向偏差 ≤ ${c.corridor}，最大超出 ${c.maxOvershoot}`,either:`进入半径 ${c.epsilon} 邻域，或受控越过 B`}[c.mode];return mode+(f.run.world.resources?`；电量 ≥ ${f.run.world.goalEnergy}，温度 ≤ ${f.run.world.goalHeat}`:'');
+}
+function goalOK(data,r){return data.lesson.engine==='continuous'?r.trueGoalSatisfied:['reached','completed'].includes(r.status);}
+const api={compare,policies,frame,axes,actions,goalDescription,goalOK,status,reasons};if(node)module.exports=api;else root.LabRuntime=api;
+})(typeof globalThis!=='undefined'?globalThis:this);
+</script><script>/* Fixed per-axis scales. Goal marks are intervals, never a fictional goal polygon. */
+(function(root){'use strict';
+function normalize(value,min,max){if(![value,min,max].every(Number.isFinite)||max<=min)throw Error('雷达轴量程无效');return (value-min)/(max-min);}
+function layout(axes,{cx=220,cy=188,radius=112}={}){if(axes.length<3)throw Error('雷达图至少需要三个真实状态维度');return axes.map((a,i)=>{const angle=-Math.PI/2+2*Math.PI*i/axes.length,at=t=>[cx+Math.cos(angle)*radius*t,cy+Math.sin(angle)*radius*t],n=normalize(a.value,a.min,a.max),p=normalize(a.previous,a.min,a.max);return {...a,angle,normalized:n,outside:n<0||n>1,current:at(Math.max(0,Math.min(1,n))),previousPoint:at(Math.max(0,Math.min(1,p))),end:at(1),labelPoint:at(1.29),goalPoints:a.goal.map(v=>at(Math.max(0,Math.min(1,normalize(v,a.min,a.max))))),at};});}
+const api={normalize,layout};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.LabRadar=api;
+})(typeof globalThis!=='undefined'?globalThis:this);
+</script><script>(function(){'use strict';
+const K=LabCurriculum,R=LabRuntime,$=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+const palette=['#9a7754','#477692','#297568','#a55749'];
+let data=null,active='',cursor=0,timer=null,selectedAction='',token=0;
+const fmt=(v,n=2)=>Number.isFinite(Number(v))?Number(v).toFixed(n).replace(/\.?0+$/,'')||'0':'—';
+function node(tag,attrs={},text){const n=document.createElement(tag);for(const [k,v]of Object.entries(attrs))n.setAttribute(k,v);if(text!==undefined)n.textContent=text;return n;}
+function svg(tag,attrs={},text){const n=document.createElementNS(NS,tag);for(const [k,v]of Object.entries(attrs))n.setAttribute(k,v);if(text!==undefined)n.textContent=text;return n;}
+const points=ps=>ps.map(p=>p.join(',')).join(' ');
+function stop(){clearInterval(timer);timer=null;$('play').textContent='播放';}
+function current(){return R.frame(data,active,cursor);}
+function requested(){return K.get(location.hash.slice(1))||K.lessons[0];}
+function go(id){stop();document.querySelector('.sidebar').dataset.mobileOpen='false';$('toggleDirectory').setAttribute('aria-expanded','false');if(location.hash.slice(1)===id)load(K.get(id));else location.hash=id;}
+function navigation(lesson){$('curriculum').replaceChildren();K.groups.forEach((g,i)=>{const d=node('details',{class:'group'});d.open=g.id===lesson.group;const s=node('summary');s.append(node('span',{},`${String(i+1).padStart(2,'0')}  ${g.name}`));d.append(s,node('p',{class:'group-question'},g.question));K.lessons.filter(l=>l.group===g.id).forEach(l=>{const b=node('button',{class:'lesson-button','data-lesson':l.id,'aria-current':l.id===lesson.id?'page':'false'});b.append(node('span',{},String(K.lessons.indexOf(l)+1).padStart(2,'0')),node('span',{},l.title));b.onclick=()=>go(l.id);d.append(b);});$('curriculum').append(d);});}
+function field(id,label,value,type='number',choices){const l=node('label',{},label);let n;if(choices){n=node('select',{id});choices.forEach(([v,t])=>n.append(node('option',{value:v},t)));n.value=String(value);}else {n=node('input',{id,type,value,...(type==='number'?{step:'any'}:{})});if(type==='checkbox')n.checked=!!value;}l.append(n);$('parameterFields').append(l);}
+function controls(){const e=data.lesson.engine,c=data.config;$('parameterFields').replaceChildren();
+ if(e==='basic'){field('paramStep','步长上限',c.step);field('paramNoise','扰动尺度',c.noise);field('paramTolerance','到达容差',c.tolerance);field('paramNoiseMode','扰动模式',c.mode,'text',[['bounded','有界随机圆盘'],['bias','随机 + 持续偏移'],['gust','周期冲击'],['gaussian','高斯噪声（无界）']]);}
+ else {field('paramReplan','偏差重规划阈值',c.replanThreshold);field('paramRisk','风险权重',c.riskWeight);if(e==='advanced')field('paramBudget','单次搜索展开预算',c.searchBudget,'text',[[1000,'1,000'],[5000,'5,000'],[12000,'12,000'],[30000,'30,000']]);
+ else {field('paramMode','完成条件',c.mode,'text',[['exact','严格对齐 B'],['near','B 的邻域'],['beyond','受控越过 B'],['either','邻域 或 受控越过']]);field('paramEpsilon','邻域半径',c.epsilon);field('paramCorridor','超调横向容差',c.corridor);field('paramOvershoot','最大超出距离',c.maxOvershoot);if(data.lesson.id==='context')field('paramContext','按可见工况分别学习',c.contextModel,'checkbox');}}
+}
+function overrides(){const seed=Number($('seed').value);if(!Number.isSafeInteger(seed)||seed<0||seed>4294967295)throw Error('随机种子须为 0～4294967295 的整数。');const o={seed};if(!data)return o;
+ const e=data.lesson.engine,num=id=>{if($(id).value.trim()==='')throw Error('实验参数不能为空。');return Number($(id).value);};
+ if(e==='basic')Object.assign(o,{step:num('paramStep'),noise:num('paramNoise'),tolerance:num('paramTolerance'),mode:$('paramNoiseMode').value});
+ else {Object.assign(o,{replanThreshold:num('paramReplan'),riskWeight:num('paramRisk')});if(e==='advanced')o.searchBudget=num('paramBudget');else Object.assign(o,{mode:$('paramMode').value,epsilon:num('paramEpsilon'),corridor:num('paramCorridor'),maxOvershoot:num('paramOvershoot'),contextModel:$('paramContext')?$('paramContext').checked:true});}return o;
+}
+async function load(lesson,custom=null){stop();const job=++token;$('loading').hidden=false;$('error').hidden=true;await new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));if(job!==token)return;
+ try {const next=R.compare(lesson.id,custom||{seed:42});if(job!==token)return;data=next;active=lesson.policy;cursor=0;selectedAction='';$('seed').value=data.config.seed;navigation(lesson);
+ const group=K.groups.find(g=>g.id===lesson.group),idx=K.lessons.indexOf(lesson);$('breadcrumb').textContent=`实验目录 / ${group.name} / ${String(idx+1).padStart(2,'0')}`;$('lessonNumber').textContent=`EXPERIMENT ${String(idx+1).padStart(2,'0')} / ${K.lessons.length}`;$('lessonTitle').textContent=lesson.title;$('pointTag').textContent=lesson.point||'逐步放宽假设';$('lessonChange').textContent=lesson.change;$('lessonSolution').textContent=lesson.solution;$('lessonWatch').textContent=lesson.watch;$('scope').textContent=lesson.scope;
+ $('legacyLink').href=lesson.engine==='basic'?'demo.html':lesson.engine==='advanced'?'advanced.html':'continuous.html';$('policy').replaceChildren();R.policies(data).forEach(p=>$('policy').append(node('option',{value:p.id},p.name)));$('policy').value=active;controls();$('previousLesson').disabled=idx===0;$('nextLesson').disabled=idx===K.lessons.length-1;render();
+ }catch(e){$('error').hidden=false;$('error').textContent=`无法运行：${e.message} 图表仍为上次有效配置的结果。`;}finally{if(job===token)$('loading').hidden=true;}}
+function positions(r,k,audit=false){const e=data.lesson.engine;if(e==='basic')return r.points.slice(0,k+1).map(p=>p.actual);if(e==='advanced')return [[r.initial.x,r.initial.y],...r.records.slice(0,k).map(p=>[p.actual.x,p.actual.y])];return [(audit?r.initial:r.initialObserved).p,...r.records.slice(0,k).map(p=>(audit?p.truth:p.observed).p)];}
+function pathChart(f){const s=$('space');s.replaceChildren();s.setAttribute('viewBox','0 0 600 365');const e=data.lesson.engine,w=f.run.world;
+ let b=e==='advanced'?[-.8,w.width-.2,-.8,w.height-.2]:e==='continuous'?w.bounds:[0,110,0,100];
+ if(e==='basic'){const all=data.runs.flatMap(r=>r.points.map(p=>p.actual));b=[Math.min(0,...all.map(p=>p[0]))-2,Math.max(110,...all.map(p=>p[0]))+2,Math.min(0,...all.map(p=>p[1]))-2,Math.max(100,...all.map(p=>p[1]))+2];}
+ const scale=Math.min(510/(b[1]-b[0]),286/(b[3]-b[2])),ox=45+(510-scale*(b[1]-b[0]))/2,oy=26+(286-scale*(b[3]-b[2]))/2;
+ const x=v=>ox+(v-b[0])*scale,y=v=>oy+(b[3]-v)*scale,xy=p=>[x(p[0]),y(p[1])];
+ const defs=svg('defs'),clip=svg('clipPath',{id:'spaceClip'});clip.append(svg('rect',{x:ox,y:oy,width:(b[1]-b[0])*scale,height:(b[3]-b[2])*scale}));defs.append(clip);s.append(defs);
+ for(let i=0;i<=4;i++){const xx=b[0]+(b[1]-b[0])*i/4,yy=b[2]+(b[3]-b[2])*i/4;s.append(svg('line',{x1:x(xx),x2:x(xx),y1:y(b[2]),y2:y(b[3]),stroke:'#e8e9df','stroke-width':.7}),svg('line',{x1:x(b[0]),x2:x(b[1]),y1:y(yy),y2:y(yy),stroke:'#e8e9df','stroke-width':.7}),svg('text',{x:x(xx),y:y(b[2])+19,'text-anchor':'middle'},fmt(xx,1)),svg('text',{x:x(b[0])-9,y:y(yy)+4,'text-anchor':'end'},fmt(yy,1)));}
+ s.append(svg('text',{x:553,y:349,'text-anchor':'end'},'横向位置 x'),svg('text',{x:ox,y:13},'纵向位置 y'));
+ const plot=svg('g',{'clip-path':'url(#spaceClip)'});s.append(plot);
+ const rect=(r,attrs)=>plot.append(svg('rect',{x:x(r[0]),y:y(r[3]),width:(r[1]-r[0])*scale,height:(r[3]-r[2])*scale,...attrs}));
+ if(e==='advanced'){w.obstacles.forEach(([a,b])=>rect([a-.45,a+.45,b-.45,b+.45],{fill:'#d9ded4'}));if(w.gate&&!f.state.key)rect([9.55,10.45,4.55,5.45],{fill:'#c66a34'});const g=f.target;rect([g[0]-.35,g[1]+.35,g[2]-.35,g[3]+.35],{fill:'#eddfb2','fill-opacity':.55,stroke:'#c69b39','stroke-dasharray':'4 3'});
+ if(w.resources)w.stations.forEach((p,i)=>{plot.append(svg('circle',{cx:x(p[0]),cy:y(p[1]),r:5,fill:'#297568'}));if(i===0)s.append(svg('text',{x:x(p[0])+8,y:y(p[1])+14},'补能站'));});
+ if(w.gate){const p=w.switch;plot.append(svg('rect',{x:x(p[0])-4,y:y(p[1])-4,width:8,height:8,fill:'#c66a34'}));s.append(svg('text',{x:x(p[0])+8,y:y(p[1])-6},'开关'));}
+ if(w.region)plot.append(svg('circle',{cx:x(16),cy:y(6),r:3,fill:'#a55749'}));
+ }else if(e==='continuous'){Continuous.rectangles(w,f.state).forEach(r=>rect(r,{fill:'#d9ded4'}));const c=data.config,g=w.goal;
+ if(['near','either'].includes(c.mode))plot.append(svg('circle',{cx:x(g[0]),cy:y(g[1]),r:c.epsilon*scale,fill:'#eddfb2','fill-opacity':.6,stroke:'#c69b39'}));
+ if(['beyond','either'].includes(c.mode)){const ps=[];for(const [t,l]of [[0,-c.corridor],[c.maxOvershoot,-c.corridor],[c.maxOvershoot,c.corridor],[0,c.corridor]])ps.push(xy(g.map((v,i)=>v+w.normal[i]*t+w.lateral[i]*l)));plot.append(svg('polygon',{points:points(ps),fill:'#eddfb2','fill-opacity':.6,stroke:'#c69b39'}));}
+ plot.append(svg('circle',{cx:x(g[0]),cy:y(g[1]),r:3,fill:'#c69b39'}));s.append(svg('text',{x:x(g[0])+7,y:y(g[1])-8},'B'));
+ }else {const g=data.config.goal;plot.append(svg('circle',{cx:x(g[0]),cy:y(g[1]),r:data.config.tolerance*scale,fill:'#eddfb2','fill-opacity':.65,stroke:'#c69b39'}));s.append(svg('text',{x:x(g[0])+7,y:y(g[1])-8},'B'));}
+ const nominal=e==='basic'?data.runs[0].points.map(p=>p.actual):e==='advanced'?f.run.nominalPath:f.run.initialPath.map(p=>p.p);
+ if(nominal?.length)plot.append(svg('polyline',{points:points(nominal.map(xy)),fill:'none',stroke:'#9aa69d','stroke-width':1.4,'stroke-dasharray':'4 4'}));
+ const compare=$('showComparison').checked;data.runs.forEach((r,i)=>{if(r.policy!==active&&!compare)return;const ps=positions(r,Math.min(cursor,r.steps)),isActive=r.policy===active;plot.append(svg('polyline',{points:points(ps.map(xy)),fill:'none',stroke:isActive?'#297568':palette[i],'stroke-width':isActive?2.8:1.5,opacity:isActive?1:.6}));});
+ if(e==='continuous'&&w.observationBound){plot.append(svg('polyline',{points:points(positions(f.run,f.index,true).map(xy)),fill:'none',stroke:'#a55749','stroke-width':1.2,'stroke-dasharray':'2 3'}));}
+ if(f.record){const p=e==='basic'?f.record.predicted:e==='advanced'?f.record.expected:f.record.expected.p;plot.append(svg('circle',{cx:x(p[0]),cy:y(p[1]),r:5,fill:'none',stroke:'#c66a34','stroke-width':1.5}));}
+ const start=e==='basic'?data.config.start:w.start;plot.append(svg('circle',{cx:x(start[0]),cy:y(start[1]),r:3,fill:'#7a857d'}));s.append(svg('text',{x:x(start[0])-8,y:y(start[1])-7},'A'));plot.append(svg('circle',{cx:x(f.state.x),cy:y(f.state.y),r:5.5,fill:'#297568',stroke:'#fffefa','stroke-width':2}));
+ $('positionLabel').textContent=`(${fmt(f.state.x)}, ${fmt(f.state.y)})`;$('pathLegend').replaceChildren();[['#297568','当前策略'],['#9aa69d','初始预测 · 虚线'],['#c69b39','目标区域']].forEach(([color,text])=>{const span=node('span'),line=node('i',{class:'legend-line'});line.style.borderColor=color;span.append(line,document.createTextNode(text));$('pathLegend').append(span);});if(compare)R.policies(data).forEach((p,i)=>{if(p.id===active)return;const span=node('span'),line=node('i',{class:'legend-line'});line.style.borderColor=palette[i];span.append(line,document.createTextNode(p.name));$('pathLegend').append(span);});
+ $('pathNote').textContent=e==='continuous'&&w.observationBound?'当前实线使用控制器读到的观测；细红虚线是真值，仅作事后审计。空心圆是本步预测落点。':'虚线是执行前的预测路线，可能因状态或模型变化失效；空心圆是本步预测落点。';
+}
+function radarChart(axes){const s=$('radar');s.replaceChildren();s.setAttribute('viewBox','0 0 440 370');s.append(svg('title',{},'当前与前一步的多维状态'),svg('desc',{},axes.map(a=>`${a.label}：前一步 ${a.previous}，当前 ${a.value}，参考 ${a.goal.join(' 到 ')}`).join('；')));
+ const layout=LabRadar.layout(axes),center=[220,188];for(const t of [.25,.5,.75,1])s.append(svg('polygon',{points:points(layout.map(a=>a.at(t))),fill:'none',stroke:'#dedfd4','stroke-width':.9}));
+ layout.forEach(a=>{s.append(svg('line',{x1:center[0],y1:center[1],x2:a.end[0],y2:a.end[1],stroke:'#d5d9ce'}));const [p,q]=a.goalPoints;s.append(svg('line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:'#c69b39','stroke-width':7,'stroke-linecap':'round','data-goal-axis':a.key}));});
+ s.append(svg('polygon',{points:points(layout.map(a=>a.previousPoint)),fill:'none',stroke:'#8b9690','stroke-width':1.5,'stroke-dasharray':'4 4','data-radar':'previous'}),svg('polygon',{points:points(layout.map(a=>a.current)),fill:'#297568','fill-opacity':.13,stroke:'#297568','stroke-width':2.3,'data-radar':'current'}));
+ layout.forEach(a=>{s.append(svg('circle',{cx:a.current[0],cy:a.current[1],r:4,fill:a.outside?'#ad4938':'#297568','data-axis':a.key,'data-value':a.value}));const [xx,yy]=a.labelPoint,anchor=Math.abs(Math.cos(a.angle))<.15?'middle':Math.cos(a.angle)>0?'start':'end',label=svg('text',{x:xx,y:yy,'text-anchor':anchor});label.append(svg('tspan',{x:xx,dy:'0',fill:'#4f5d54'},a.label),svg('tspan',{x:xx,dy:'17',fill:a.met?'#297568':'#c66a34','font-weight':600},a.discrete?(a.value?'已认证':'未认证'):fmt(a.value)));s.append(label);});
+}
+function dimensionTable(axes){$('stateRows').replaceChildren();axes.forEach(a=>{const tr=node('tr',{'data-dimension':a.key}),change=a.value-a.previous;const ref=a.goalLabel||(a.goal[0]===a.goal[1]?`= ${fmt(a.goal[0])}`:`${fmt(a.goal[0])} ～ ${fmt(a.goal[1])}`);const value=v=>a.discrete?(v?'已认证':'未认证'):fmt(v);[a.label,value(a.previous),value(a.value),Math.abs(change)<1e-10?'不变':a.discrete?'已改变':`${change>0?'+':''}${fmt(change)}`,ref,a.met?'满足参考':'尚未满足'].forEach((t,i)=>{const td=node('td',{},t);if((i===2||i===3)&&Math.abs(change)>1e-10)td.className='changed';if(i===5)td.className=a.met?'met':'unmet';tr.append(td);});$('stateRows').append(tr);});}
+function guided(f){$('guidedActions').replaceChildren();for(const [id,label]of [['i','冷却'],['j','补能'],['k','认证']]){const recs=f.run.records||[],index=recs.findIndex(r=>r.action===id),b=node('button',{'data-seek-action':id},index<0?`本条轨迹未执行${label}`:`看一次${label} · 第 ${index+1} 步`);b.disabled=index<0;b.onclick=()=>{stop();cursor=index+1;selectedAction=id;render();};$('guidedActions').append(b);}}
+function story(f,axes){const box=$('stepStory');box.replaceChildren();if(!f.index){box.textContent=axes.length?'第 0 步：对照雷达图和路径图。每次只执行一个动作，观察哪些轴改变、哪些轴不变。':'第 0 步：尚未执行。点击“下一步”，先看预测，再看实际结果。';return;}
+ box.append(node('strong',{},`第 ${f.index} 步 · ${f.action}`));const changes=axes.filter(a=>Math.abs(a.value-a.previous)>1e-10).map(a=>`${a.label} ${a.discrete?(a.previous?'已认证':'未认证'):fmt(a.previous)} → ${a.discrete?(a.value?'已认证':'未认证'):fmt(a.value)}`);
+ const positionChanged=Math.hypot(f.state.x-f.previous.x,f.state.y-f.previous.y)>1e-9;box.append(document.createTextNode(`：${positionChanged?`位置 (${fmt(f.previous.x)}, ${fmt(f.previous.y)}) → (${fmt(f.state.x)}, ${fmt(f.state.y)})`:'位置不变'}`));const nonPosition=changes.filter(t=>!t.startsWith('横向')&&!t.startsWith('纵向'));if(nonPosition.length)box.append(document.createTextNode('；'+nonPosition.join('；')));if(f.record.accepted===false)box.append(document.createTextNode('。本次位移被模拟规则拒绝，调用费用仍计入。'));if(f.reason)box.append(document.createTextNode(`。本步规划原因：${f.reason}。`));}
+function actionPanel(f){const list=R.actions(data,f);$('actionPanel').hidden=!list.length;$('actionChips').replaceChildren();if(!list.length)return;if(f.record&&f.record.action&&selectedAction==='')selectedAction=f.record.action;if(!list.some(a=>a.id===selectedAction))selectedAction=list.find(a=>!a.reason)?.id||list[0].id;
+ list.forEach(a=>{const b=node('button',{'data-action':a.id,'data-unavailable':!!a.reason,'aria-pressed':a.id===selectedAction?'true':'false'},`${a.id} ${a.name}`);b.onclick=()=>{selectedAction=a.id;actionPanel(current());};$('actionChips').append(b);});const a=list.find(a=>a.id===selectedAction),m=a.model,cv=m?m.m2.map(v=>v/Math.max(1,m.n-1)):[];
+ $('actionInfo').textContent=`${a.name}｜${a.reason||'当前动作前提满足，执行前仍需检查路径'}。调用费用 ${fmt(a.cost)}；专家位移 (${a.v.map(x=>fmt(x)).join(', ')})；学习均值 (${m.mean.map(x=>fmt(x)).join(', ')})；波动统计 (${cv.map(x=>fmt(x,3)).join(', ')})；已观察 ${m.observed} 次。模型：${a.key}。`;
+}
+function events(f){$('events').replaceChildren();if(data.lesson.engine==='basic'){$('events').append(node('li',{},f.index?'反馈策略每步读取实际位置，重新确定方向；初始计划组不使用偏差修改后续命令。':'尚无执行反馈。'));return;}
+ const list=[];f.run.records.slice(0,f.index).forEach(r=>{if(r.replanReason)list.push(`第 ${r.k} 步：${R.reasons[r.replanReason]||r.replanReason}`);for(const event of r.events||[])list.push(`第 ${r.k} 步：${event}`);});if(!list.length)list.push('尚无重规划或状态事件。');list.slice(-7).forEach(t=>$('events').append(node('li',{},t)));
+}
+function resultTable(){const e=data.lesson.engine;$('costHeading').textContent=e==='basic'?'实际路径长度':'实际费用';$('results').replaceChildren();const ps=R.policies(data);data.runs.forEach(r=>{const tr=node('tr',{'data-active':r.policy===active}),td=node('td'),b=node('button',{'data-result-policy':r.policy},ps.find(p=>p.id===r.policy).name);b.onclick=()=>select(r.policy);td.append(b);tr.append(td);[R.status[r.status]||r.status,R.goalOK(data,r)?'满足':'未满足',r.steps,fmt(e==='basic'?r.pathLength:r.totalCost),e==='basic'?'—':r.collisions].forEach(t=>tr.append(node('td',{},t)));$('results').append(tr);});}
+function render(){if(!data)return;const f=current(),axes=R.axes(data,f),multi=axes.length>=3;$('dimensionTag').textContent=multi?`${axes.length} 个状态维度 · 雷达图`:'二维位置 · 路径图';$('visualGrid').classList.toggle('multidimensional',multi);$('radarPanel').hidden=!multi;$('statePanel').hidden=!multi;$('radarDimensions').textContent=multi?`${axes.length} 维`:'匹配实际状态';
+ $('scrubber').max=f.run.steps;$('scrubber').value=f.index;$('stepLabel').textContent=`第 ${f.index} / ${f.run.steps} 步`;$('next').disabled=f.eof;$('play').disabled=f.run.steps===0;$('runStatus').textContent=f.eof?(R.status[f.run.status]||f.run.status):'逐步回放中';$('runStatus').dataset.success=f.eof&&['reached','completed'].includes(f.run.status);story(f,axes);pathChart(f);if(multi){radarChart(axes);dimensionTable(axes);guided(f);}
+ $('goalDescription').textContent=R.goalDescription(data,f);$('goalVerdict').replaceChildren();const good=node('strong',{class:f.done?'met':'unmet'},f.done?'当前状态满足完整验收':'当前状态尚未满足完整验收');$('goalVerdict').append(good);if(data.lesson.engine==='continuous'&&f.eof)$('goalVerdict').append(node('div',{},`事后真实验收：${f.run.trueGoalSatisfied?'满足':'未满足'}`));if(f.run.world?.observationBound)$('goalVerdict').append(node('div',{},`控制器只读观测，误差界 ${f.run.world.observationBound}`));if(f.state.goalVersion)$('goalVerdict').append(node('div',{},`目标版本 v${f.state.goalVersion}`));actionPanel(f);events(f);resultTable();}
+function select(policy){stop();active=policy;cursor=Math.min(cursor,data.runs.find(r=>r.policy===active).steps);selectedAction='';$('policy').value=active;render();}
+function advance(){if(!data)return;const f=current();cursor=Math.min(cursor+1,f.run.steps);selectedAction='';render();if(current().eof)stop();}
+function compute(){try{load(data.lesson,overrides());}catch(e){$('error').hidden=false;$('error').textContent=e.message;}}
+ $('toggleDirectory').onclick=()=>{const sidebar=document.querySelector('.sidebar'),open=sidebar.dataset.mobileOpen!=='true';sidebar.dataset.mobileOpen=String(open);$('toggleDirectory').setAttribute('aria-expanded',String(open));};
+ $('policy').onchange=()=>select($('policy').value);$('showComparison').onchange=()=>render();$('recompute').onclick=compute;$('applyParameters').onclick=compute;$('next').onclick=()=>{stop();advance();};$('reset').onclick=()=>{stop();cursor=0;selectedAction='';render();};$('end').onclick=()=>{stop();cursor=current().run.steps;selectedAction='';render();};$('scrubber').oninput=()=>{stop();cursor=Number($('scrubber').value);selectedAction='';render();};$('play').onclick=()=>{if(timer){stop();return;}if(current().eof){cursor=0;render();}$('play').textContent='暂停';timer=setInterval(advance,500);};
+ $('previousLesson').onclick=()=>go(K.lessons[K.lessons.indexOf(data.lesson)-1].id);$('nextLesson').onclick=()=>go(K.lessons[K.lessons.indexOf(data.lesson)+1].id);
+ $('export').onclick=()=>{const payload={view_schema:1,lesson:data.lesson.id,group:data.lesson.group,engine:data.lesson.engine,config:data.config,scope:data.lesson.scope,runs:data.runs},url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'})),a=node('a',{href:url,download:`feedback-lab-${data.lesson.id}-seed-${data.config.seed}.json`});a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+ addEventListener('hashchange',()=>load(requested()));addEventListener('pagehide',()=>{stop();token++;});load(requested());
+})();
+</script></body></html>

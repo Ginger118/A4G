@@ -1,0 +1,27 @@
+{
+  "checks": [
+    "匿名用户无法读取资产目录和资产内容",
+    "同一入口覆盖工作台、电力与模型、规划实验、开发与验证",
+    "可打开入口使用相对同源地址，缺失项禁用",
+    "本机所有工程视图均已安装",
+    "所有已就绪应用入口及登记依赖返回 HTTP 200",
+    "页内本地导航与资源均可达，外部参考仅允许 HTTPS 用户点击",
+    "未登记文件不可下载",
+    "普通账号可查合成实验，工程视图与工程文件不可见",
+    "明确授权读者后可见工程资产登记",
+    "移除选配资产后保留可用产品入口和缺失状态"
+  ],
+  "groups": [
+    "工作台",
+    "开发与验证",
+    "电力与模型",
+    "规划实验"
+  ],
+  "catalog_entries": 19,
+  "available": 19,
+  "rendered_entrypoints_and_resources": 46,
+  "html_documents": 22,
+  "local_dependencies": 36,
+  "external_reference_links": 23,
+  "scope": "FastAPI TestClient, temporary SQLite, full static HTML link checks. Does not start a TCP listener."
+}

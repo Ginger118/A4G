@@ -1,0 +1,684 @@
+{
+  "assessed_on": "2026-12-10",
+  "scope": "项目级资产地图已有记录、独立工程字典与开发者导览、A4G 发行树；仅列明经核验的同源入口。历史数值与本轮软件检查分别记录。",
+  "entry": "/?view=assets",
+  "source_registry": "asset_registry/registry.json",
+  "registry_reviewed": 38,
+  "disposition_counts": {
+    "同源入口": 18,
+    "部分接入": 8,
+    "保留私有原件": 1,
+    "保留原档": 11
+  },
+  "catalog": {
+    "metadata": "data/workbench-assets.json",
+    "total": 19,
+    "included_in_release": [
+      "workspace",
+      "harness",
+      "bos",
+      "unified",
+      "wave",
+      "sample-fields",
+      "sample-actions",
+      "sample-protocol",
+      "feedback",
+      "feasibility",
+      "mcts",
+      "orchestration",
+      "hierarchy"
+    ],
+    "optional_project_views": [
+      "domain",
+      "actions",
+      "radar",
+      "dual",
+      "pilot",
+      "atlas"
+    ]
+  },
+  "registry_entries": [
+    {
+      "title": "五母线依赖规划",
+      "source": "feasibility_lab",
+      "historical_entry": "results/report.html",
+      "disposition": "同源入口",
+      "asset_ids": [
+        "feasibility"
+      ],
+      "basis": "五母线报告、合成任务记录、约束与轨迹可从同一页面打开。",
+      "historical_evidence": "REPORT.md"
+    },
+    {
+      "title": "MCTS 策略对照",
+      "source": "mcts_lab",
+      "historical_entry": "report.html",
+      "disposition": "同源入口",
+      "asset_ids": [
+        "mcts"
+      ],
+      "basis": "历史结果页携带原结果图。",
+      "historical_evidence": "REPORT.md"
+    },
+    {
+      "title": "模型逐步调用与计划修补",
+      "source": "llm_orchestration_lab",
+      "historical_entry": "index.html",
+      "disposition": "同源入口",
+      "asset_ids": [
+        "orchestration"
+      ],
+      "basis": "接入研究说明、实验结果、协议与引用页。",
+      "historical_evidence": "EXPERIMENT.md"
+    },
+    {
+      "title": "20 项任务的试点复核",
+      "source": "pilot_readiness",
+      "historical_entry": "index.html",
+      "disposition": "同源入口",
+      "asset_ids": [
+        "pilot"
+      ],
+      "basis": "授权用户可以打开旧试点结论、分项复核和专家评审材料。",
+      "historical_evidence": "REPORT.md"
+    },
+    {
+      "title": "二维有界步进与逐步纠偏",
+      "source": "feedback_runtime_lab",
+      "historical_entry": "demo.html",
+      "disposition": "同源入口",
+      "asset_ids": [
+        "feedback"
+      ],
+      "basis": "二维步进页可直接运行。",
+      "historical_evidence": "RESULTS.md"
+    },
+    {
+      "title": "离散动作、资源与风险",
+      "source": "feedback_runtime_lab",
+      "historical_entry": "advanced.html",
+      "disposition": "同源入口",
+      "asset_ids": [
+        "feedback"
+      ],
+      "basis": "离散动作模拟和历史结果可从总览进入。",
+      "historical_evidence": "ADVANCED_RESULTS.md"
+    },
+    {
+      "title": "小数动作与目标邻域",
+      "source": "feedback_runtime_lab",
+      "historical_entry": "continuous.html",
+      "disposition": "同源入口",
+      "asset_ids": [
+        "feedback"
+      ],
+      "basis": "连续动作模拟和历史结果可从总览进入。",
+      "historical_evidence": "CONTINUOUS_RESULTS.md"
+    },
+    {
+      "title": "19 关实验与雷达图",
+      "source": "feedback_runtime_lab",
+      "historical_entry": "index.html",
+      "disposition": "同源入口",
+      "asset_ids": [
+        "feedback"
+      ],
+      "basis": "历史关卡总览和三类演示保留原页面。",
+      "historical_evidence": "README.md"
+    },
+    {
+      "title": "目标契约与 API 执行",
+      "source": "feedback_runtime_lab",
+      "historical_entry": "representation_examples.json",
+      "disposition": "部分接入",
+      "asset_ids": [
+        "feedback",
+        "unified"
+      ],
+      "basis": "相关演示进入工作台；原模拟 API 的独立可写服务及其存储留在实验目录。",
+      "historical_evidence": "results/api_summary.json"
+    },
+    {
+      "title": "稀疏字段与宏动作",
+      "source": "feedback_runtime_lab/hierarchy_lab",
+      "historical_entry": "API说明.md",
+      "disposition": "同源入口",
+      "asset_ids": [
+        "hierarchy"
+      ],
+      "basis": "列出历史基准的字段、节点、模式、动作检查与运行时间。",
+      "historical_evidence": "benchmark_results.json"
+    },
+    {
+      "title": "强组与跨组弱约束",
+      "source": "feedback_runtime_lab/hierarchy_lab",
+      "historical_entry": "API说明.md",
+      "disposition": "同源入口",
+      "asset_ids": [
+        "hierarchy"
+      ],
+      "basis": "列出 18 组历史拓扑、强弱约束统计。",
+      "historical_evidence": "coupling_results.json"
+    },
+    {
+      "title": "异步阶段与 API 粒度",
+      "source": "feedback_runtime_lab/hierarchy_lab",
+      "historical_entry": "staged_actions.py",
+      "disposition": "同源入口",
+      "asset_ids": [
+        "hierarchy"
+      ],
+      "basis": "列出 11 组阶段依赖、图开销与重复次数。",
+      "historical_evidence": "staged_actions_results.json"
+    },
+    {
+      "title": "全域分组与操作图",
+      "source": "feedback_runtime_lab/hierarchy_lab",
+      "historical_entry": "layer-map.html",
+      "disposition": "部分接入",
+      "asset_ids": [
+        "hierarchy"
+      ],
+      "basis": "列出全域分组的原始观测值，历史在线编辑器保留在实验目录。",
+      "historical_evidence": "layer_map_results.json"
+    },
+    {
+      "title": "七层字段读写",
+      "source": "feedback_runtime_lab/hierarchy_lab",
+      "historical_entry": "SEVEN_DATA_CONTRACT.md",
+      "disposition": "同源入口",
+      "asset_ids": [
+        "hierarchy"
+      ],
+      "basis": "列出 6 组历史调用、分组与操作数。",
+      "historical_evidence": "seven_results.json"
+    },
+    {
+      "title": "七层换组动画",
+      "source": "feedback_runtime_lab/hierarchy_lab",
+      "historical_entry": "WALKTHROUGH.md",
+      "disposition": "同源入口",
+      "asset_ids": [
+        "feedback"
+      ],
+      "basis": "本地回放原七层换组动画。",
+      "historical_evidence": "walkthrough.html"
+    },
+    {
+      "title": "分层数值验证工作台",
+      "source": "feedback_runtime_lab/hierarchy_lab",
+      "historical_entry": "validation.html",
+      "disposition": "部分接入",
+      "asset_ids": [
+        "hierarchy",
+        "feedback"
+      ],
+      "basis": "接入可以离线复查的五组数值与动画；保留原独立写入实验和历史验证矩阵。",
+      "historical_evidence": "@validation_output/20261109/matrix.json"
+    },
+    {
+      "title": "BOS 字段与首批操作映射",
+      "source": "bos_integration",
+      "historical_entry": "接入调查与试点方案.md",
+      "disposition": "部分接入",
+      "asset_ids": [
+        "domain",
+        "actions"
+      ],
+      "basis": "本机接入工程字典与字段映射；首轮接入调查、原始输入留在科研工作区。",
+      "historical_evidence": "output/首批字段与操作映射.json"
+    },
+    {
+      "title": "BOS 接口与设备图谱",
+      "source": "bos_integration/atlas",
+      "historical_entry": "@feedback_runtime_lab/bos-atlas.html",
+      "disposition": "部分接入",
+      "asset_ids": [
+        "dual",
+        "radar",
+        "sample-protocol"
+      ],
+      "basis": "接入可交互的工程模型投影视图及独立教学图谱；历史站点和覆盖证据原地保留。",
+      "historical_evidence": "@validation_output/bos_atlas/coverage.json"
+    },
+    {
+      "title": "BOS 原始定义",
+      "source": "reference_inputs",
+      "historical_entry": "bos_lib_proto_20261106",
+      "disposition": "保留私有原件",
+      "asset_ids": [],
+      "basis": "原始定义与解析库包含工程源码。工作台仅显示已登记的工程字典或摘要。",
+      "historical_evidence": "@bos_integration/output/调查摘要.json"
+    },
+    {
+      "title": "全景架构",
+      "source": "architecture_overview",
+      "historical_entry": "电力接口编排_全景架构_v3.svg",
+      "disposition": "保留原档",
+      "asset_ids": [],
+      "basis": "历史全景架构版本及制作源文件保留原档，本次交付有对应版本的源码架构。"
+    },
+    {
+      "title": "研究思维导图与架构图",
+      "source": "diagram_output",
+      "historical_entry": "20261103/打开这里-研究图示.html",
+      "disposition": "保留原档",
+      "asset_ids": [],
+      "basis": "图示包含历史版本与制图源文件，继续由项目地图管理。"
+    },
+    {
+      "title": "阶段汇报与演示文稿",
+      "source": "ppt_output",
+      "historical_entry": "状态反馈与API编排_5页汇报_莱茵生命.pptx",
+      "disposition": "保留原档",
+      "asset_ids": [],
+      "basis": "相同内容的多个汇报版本及工程留在原档。"
+    },
+    {
+      "title": "四项进阶图文报告",
+      "source": "report_output",
+      "historical_entry": "反馈执行研究四项进阶与下一阶段计划（批注补充版）.pdf",
+      "disposition": "保留原档",
+      "asset_ids": [],
+      "basis": "历史批注与阶段报告作为研究档案，不作为软件运行依赖。"
+    },
+    {
+      "title": "研究方向与文献",
+      "source": "research",
+      "historical_entry": "2026-10-29_反馈执行与API编排_文献与选题备忘录.md",
+      "disposition": "部分接入",
+      "asset_ids": [
+        "orchestration"
+      ],
+      "basis": "逐步编排的来源与假设可从研究页查阅，其他文献及备忘录保留原档。"
+    },
+    {
+      "title": "验证报告与操作手册",
+      "source": "output",
+      "historical_entry": "verification/操作手册.md",
+      "disposition": "保留原档",
+      "asset_ids": [],
+      "basis": "历史验证和手册保留原路径，交付手册与验证在 docs/unified-release。"
+    },
+    {
+      "title": "历轮界面与验证证据",
+      "source": "validation_output",
+      "historical_entry": "20261109/ui_checks.json",
+      "disposition": "保留原档",
+      "asset_ids": [],
+      "basis": "保留原始截图、运行日志和历史修订，不开放目录列举。"
+    },
+    {
+      "title": "课程与项目交接证据",
+      "source": "outputs",
+      "historical_entry": "day13/DAY13_验证报告.pdf",
+      "disposition": "保留原档",
+      "asset_ids": [],
+      "basis": "课程与历轮项目交接材料保留原档。"
+    },
+    {
+      "title": "A4G 电力知识助手",
+      "source": "历史桌面工作区",
+      "historical_entry": "@outputs/a4g_restart_20261130/全套重启.md",
+      "disposition": "同源入口",
+      "asset_ids": [
+        "workspace",
+        "bos",
+        "unified",
+        "wave"
+      ],
+      "basis": "保留已有 A4G 应用入口，从本轮发行树启动。",
+      "historical_evidence": "@outputs/a4g_restart_20261130/重启核对.json"
+    },
+    {
+      "title": "LangChain 课程总导航",
+      "source": "历史桌面工作区",
+      "historical_entry": "README.md",
+      "disposition": "保留原档",
+      "asset_ids": [],
+      "basis": "独立课程导航与其他教材保留原档。",
+      "historical_evidence": "project_layout.json"
+    },
+    {
+      "title": "反馈与分层平台源码总目录",
+      "source": "feedback_runtime_lab",
+      "historical_entry": "README.md",
+      "disposition": "部分接入",
+      "asset_ids": [
+        "feedback",
+        "hierarchy"
+      ],
+      "basis": "发行版提供研究成果和可交互演示；旧平台的源码树与开发服务留给维护者。",
+      "historical_evidence": "ARCHITECTURE.md"
+    },
+    {
+      "title": "演示文稿的生成工程",
+      "source": "ppt_work",
+      "historical_entry": "20261029/render_final.mjs",
+      "disposition": "保留原档",
+      "asset_ids": [],
+      "basis": "演示文稿生成工程保留供复现。"
+    },
+    {
+      "title": "研究图示的生成工程",
+      "source": "diagram_work",
+      "historical_entry": "20261103/build_diagrams.py",
+      "disposition": "保留原档",
+      "asset_ids": [],
+      "basis": "图示生成工程保留供复现。"
+    },
+    {
+      "title": "图文报告的生成工程",
+      "source": "report_work",
+      "historical_entry": "20261101/report_data.json",
+      "disposition": "保留原档",
+      "asset_ids": [],
+      "basis": "图文报告生成工程保留供复现。"
+    },
+    {
+      "title": "实验资产地图与维护方法",
+      "source": "asset_registry",
+      "historical_entry": "@启动与目录.md",
+      "disposition": "部分接入",
+      "asset_ids": [],
+      "basis": "全项目地图保留作维护和历史追踪；本次发行中的软件入口另在 /?view=assets。",
+      "historical_evidence": "validation_v2/验收.json"
+    },
+    {
+      "title": "BOS 递归雷达 · 手册与源码",
+      "source": "bos_radar",
+      "historical_entry": "docs/操作手册.md",
+      "disposition": "同源入口",
+      "asset_ids": [
+        "radar"
+      ],
+      "basis": "授权用户可从资产中心打开同源雷达，数据采用工程模型结构摘要。",
+      "historical_evidence": "evidence/ui-v10-browser.json"
+    },
+    {
+      "title": "BOS 双视角学习 · 手册与复现",
+      "source": "bos_dual_lens",
+      "historical_entry": "docs/操作手册.md",
+      "disposition": "同源入口",
+      "asset_ids": [
+        "dual"
+      ],
+      "basis": "授权用户可查看同源双视角、设备/接口目录与教学潮流。",
+      "historical_evidence": "evidence/browser-checks.json"
+    },
+    {
+      "title": "A4G 智能体工作台与 MCP 工具执行",
+      "source": ".",
+      "historical_entry": "@release_work/a4g/a4g_unified/docs/harness/系统架构图.html",
+      "disposition": "同源入口",
+      "asset_ids": [
+        "harness"
+      ],
+      "basis": "保留智能体工作台、Skills、资料、定时任务与工具调用入口。",
+      "historical_evidence": "@release_work/a4g/a4g_unified/docs/harness/验证报告.pdf"
+    },
+    {
+      "title": "A4G 账号、实时查询与对话文档",
+      "source": ".",
+      "historical_entry": "@release_work/a4g/a4g_unified/docs/document-delivery/系统架构图.html",
+      "disposition": "同源入口",
+      "asset_ids": [
+        "workspace",
+        "harness"
+      ],
+      "basis": "账号、实时查询、对话文档与网盘从正式工作台进入。",
+      "historical_evidence": "@release_work/a4g/a4g_unified/docs/document-delivery/验证报告.pdf"
+    }
+  ],
+  "additional_directories": [
+    {
+      "path": "bos_domain_dictionary",
+      "asset_id": "domain",
+      "scope": "本机完整生成字典"
+    },
+    {
+      "path": "bos_action_dictionary",
+      "asset_id": "actions",
+      "scope": "本机完整生成字典"
+    },
+    {
+      "path": "developer_atlas",
+      "asset_id": "atlas",
+      "scope": "历史开发架构；索引行号对应旧快照；应用启动链接导向当前 A4G。"
+    },
+    {
+      "path": "reference/dictionaries",
+      "asset_ids": [
+        "sample-fields",
+        "sample-actions",
+        "sample-protocol"
+      ],
+      "scope": "A4G 发行树的已有合成样例，供普通用户和全新安装使用。"
+    }
+  ],
+  "bundles": [
+    {
+      "asset_id": "domain",
+      "path": "data/private/workbench-views/domain",
+      "installation": "本机授权工程资料",
+      "files": {
+        "index.html": {
+          "bytes": 1519316
+        }
+      }
+    },
+    {
+      "asset_id": "actions",
+      "path": "data/private/workbench-views/actions",
+      "installation": "本机授权工程资料",
+      "files": {
+        "index.html": {
+          "bytes": 14301834
+        }
+      }
+    },
+    {
+      "asset_id": "radar",
+      "path": "data/private/workbench-views/radar",
+      "installation": "本机授权工程资料",
+      "files": {
+        "index.html": {
+          "bytes": 5155181
+        }
+      }
+    },
+    {
+      "asset_id": "dual",
+      "path": "data/private/workbench-views/dual",
+      "installation": "本机授权工程资料",
+      "files": {
+        "app.js": {
+          "bytes": 36329
+        },
+        "content.js": {
+          "bytes": 18351
+        },
+        "data.js": {
+          "bytes": 3834479
+        },
+        "index.html": {
+          "bytes": 1855
+        },
+        "model.js": {
+          "bytes": 1378
+        },
+        "style.css": {
+          "bytes": 19726
+        }
+      }
+    },
+    {
+      "asset_id": "feedback",
+      "path": "reference/workbench/feedback",
+      "installation": "随发行提供",
+      "files": {
+        "advanced.html": {
+          "sha256": "cd586132aecf658b56f0c3d33cd2916674cdde37d895f715f28caa83d041ad17",
+          "bytes": 37345
+        },
+        "advanced_report.html": {
+          "sha256": "3ad92e2a3cd322c136a14c0fe403f339689c1c5966f9f6a5710b16971041defb",
+          "bytes": 28840
+        },
+        "architecture.html": {
+          "sha256": "7969224c7c80a9256972ec22c93b0d9408d59db765c1de0d007aee2e95f3117d",
+          "bytes": 40035
+        },
+        "continuous.html": {
+          "sha256": "d27c996f534147f383a6091beb792b2d0a08534395ce669d55d4dd33643ffa13",
+          "bytes": 41585
+        },
+        "continuous_report.html": {
+          "sha256": "4cbb48fde559d54a80bfc1f28e664a066fa343215757be57ef6bcdb4dc29f92e",
+          "bytes": 28235
+        },
+        "demo.html": {
+          "sha256": "871cade8489c041632b7185966dd43e07dffb817962b731b4022baf4c624f678",
+          "bytes": 16151
+        },
+        "index.html": {
+          "sha256": "abc721c76fa02d4e75e67d22fa2dea2d31bb8c601bf8c5934e809b579f7f5e3f",
+          "bytes": 90586
+        },
+        "seven.html": {
+          "sha256": "8b86c59675f9f8251eb8b678c2a6e6531d42a4666b199dde2927261d80ccc31d",
+          "bytes": 20257
+        }
+      }
+    },
+    {
+      "asset_id": "feasibility",
+      "path": "reference/workbench/feasibility",
+      "installation": "随发行提供",
+      "files": {
+        "contracts.json": {
+          "sha256": "b557f199084c9529531b55bbbcc6aa7b6b778079a904235a683806df4a295f9c",
+          "bytes": 3439
+        },
+        "http-demo.txt": {
+          "sha256": "4a40282eb4ebdb557347ce31a77f560033adaab7a27098f4f4e768fa80447eee",
+          "bytes": 6664
+        },
+        "index.html": {
+          "sha256": "a4358b580e7eb5b2e520b3deae7aa067eb24e5b9f6476b1f383b8ee78c6b6681",
+          "bytes": 8512
+        },
+        "notes.txt": {
+          "sha256": "fe8b80a76bcb3bee724a42b5c5f818018652554a7b3df2b60c16d70ada026827",
+          "bytes": 16288
+        },
+        "runs.csv": {
+          "sha256": "a7e09519e293b4f8fd6abfe3b33098037ac18a31cbdc1a2ae7e7dd37f8371a94",
+          "bytes": 608523
+        },
+        "tests.txt": {
+          "sha256": "b33a54a5192824e93de8a84f0ff8c00dc8c24b001f2e2e01a8d49033b4827093",
+          "bytes": 1613
+        },
+        "traces.json": {
+          "sha256": "1dcd084459246b2cb2b7b3505b28386d5b1b968ad70aea8dccf7524b7c58ac1e",
+          "bytes": 185584
+        }
+      }
+    },
+    {
+      "asset_id": "mcts",
+      "path": "reference/workbench/mcts",
+      "installation": "随发行提供",
+      "files": {
+        "index.html": {
+          "sha256": "cabf97abc629499a246b296b7c59fbafd2dfa7e6e2564b4653f0352e88779d6b",
+          "bytes": 14654
+        },
+        "overview.png": {
+          "sha256": "b77937fd5d6ecb41b7c052e391d835f0c9e353d54fbf9ea9a1edb8b6ccd238a9",
+          "bytes": 420103
+        }
+      }
+    },
+    {
+      "asset_id": "orchestration",
+      "path": "reference/workbench/orchestration",
+      "installation": "随发行提供",
+      "files": {
+        "experiment.html": {
+          "sha256": "70bbf9f22400b9d0342efe15ba49428b12c1f08fd0606afe96f1785a8fe3150c",
+          "bytes": 10134
+        },
+        "index.html": {
+          "sha256": "c2faddae30b75bab9be6d111aac42233c1d3f4b2ef45b66ee35f66ee5a9de794",
+          "bytes": 345428
+        },
+        "protocol.html": {
+          "sha256": "97a40d992f20f1ccf1369cd4accc4cf2fd3e90dfcd5154f181226a032700d64b",
+          "bytes": 5048
+        },
+        "readme.html": {
+          "sha256": "41a8afce83b87971892050e51d42476180fb9a8a17d488f771c8dc365fde6084",
+          "bytes": 4382
+        },
+        "sources.html": {
+          "sha256": "74cea0249a8683e26ba498dd91fb267c438fefcded3bbab94052fc53bce592fa",
+          "bytes": 5326
+        }
+      }
+    },
+    {
+      "asset_id": "hierarchy",
+      "path": "reference/workbench/hierarchy",
+      "installation": "随发行提供",
+      "files": {
+        "index.html": {
+          "sha256": "790fd940b9e5b691490c12cdc2c696935eda3d9fabbe667dc96aa05081f2904c",
+          "bytes": 8795
+        }
+      }
+    },
+    {
+      "asset_id": "pilot",
+      "path": "data/private/workbench-views/pilot",
+      "installation": "本机授权工程资料",
+      "files": {
+        "benchmark_review.json": {
+          "bytes": 11933
+        },
+        "index.html": {
+          "bytes": 8249
+        },
+        "report.txt": {
+          "bytes": 11627
+        },
+        "review.txt": {
+          "bytes": 4994
+        },
+        "tasks.txt": {
+          "bytes": 3241
+        }
+      }
+    },
+    {
+      "asset_id": "atlas",
+      "path": "data/private/workbench-views/atlas",
+      "installation": "本机授权工程资料",
+      "files": {
+        "index.html": {
+          "bytes": 116489
+        }
+      }
+    }
+  ],
+  "sources_retained": "科研与课程原件原地保留。发行服务按单一文件清单响应，针对选配工程资料校验登录身份与权限。",
+  "verification": {
+    "api": "docs/unified-release/asset-verification.json",
+    "api_command": ".venv/bin/python verify_workbench_assets.py --expect-project",
+    "project_views_command": "node scripts/verify_workbench_views.cjs",
+    "page_checks": "雷达一次教学调用；双视角六页与 850 个合成三母线工况；开发者导览五种路由；8 个文件路径检查。使用 Node VM 执行页面脚本。",
+    "research_numbers": "历史 JSON 记录共 50 行，依次为 6、18、11、9、6 行；本次从既有结果重建呈现。",
+    "scope": "分层表与 MCTS 等历史实验原始计算没有在本轮重新运行。读取研究材料无需启动历史端口。"
+  }
+}

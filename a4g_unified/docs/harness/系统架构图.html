@@ -4,7 +4,7 @@
 <main><header><small>A4G · 2026-12-10</small><h1>智能体如何调用工具</h1><p>点击一条已验证的任务路径，查看输入、源码和实际结果。</p></header>
 <nav aria-label="执行路径"><button data-route="report" aria-pressed="true">线路巡检</button><button data-route="mcp" aria-pressed="false">MCP 换算</button><button data-route="skill" aria-pressed="false">自定义技能</button><button data-route="timer" aria-pressed="false">定时运行</button></nav><div class="grid"><article><h2 id="heading"></h2><ol id="steps"></ol></article><aside><h2>本次验证</h2><h3>输入</h3><p id="input"></p><h3>观测结果</h3><p id="result"></p><h3>验证方式</h3><p id="scope"></p></aside></div>
 <details open><summary><strong>共用模块与源码入口</strong></summary><table><thead><tr><th>模块</th><th>源码与职责（相对于应用根目录）</th></tr></thead><tbody id="modules"></tbody></table></details>
-<footer><a href="操作手册.md">操作手册</a><a href="verification.json">机器验证记录</a><a href="验证报告.pdf">验证报告</a><a href="http://127.0.0.1:53524/?view=harness">打开运行中的工作台 ↗</a></footer></main>
+<footer><a href="操作手册.md">操作手册</a><a href="verification.json">机器验证记录</a><a href="验证报告.pdf">验证报告</a><a href="http://127.0.0.1:53513/?view=harness">打开运行中的工作台 ↗</a></footer></main>
 <script>
 const paths={
 report:{title:'线路巡检与报告生成',input:'A 线路 −115 MW，B 线路 60 MW，两者给定限值均为 100 MW。另选巡检手册作为资料。',result:'A 为 115%，B 为 60%。共 1 条超限，报告验证通过，能够从下载接口取回。',scope:'真实 ASGI、SQLite、本地规则规划器与注册工具。输入为两行合成 CSV。',steps:[['解析任务与范围','prepare → HarnessPlanner.decide','绑定账号、文件与已命中的 line-loading 技能。'],['读取技能','Executor.execute → load_skill','仅加载已选技能的正文。'],['检查与计算','inspect_power_data → analyze_line_loading','检查列和线路号，计算绝对有功与给定限值之比。'],['检索与生成','search_knowledge → generate_power_report','在本轮资料中查证，产生可下载的报告。'],['结束与归档','run_task → tasks / events','核对已验证报告，保存结果和工具轨迹。']]},

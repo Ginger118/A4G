@@ -1,0 +1,143 @@
+{
+  "source": "A4G 业务分类目录",
+  "checked": "2026-12-10",
+  "categories": [
+    {
+      "code": "01",
+      "id": "operating_condition",
+      "label": "运行工况",
+      "sub": [
+        "工况预测",
+        "状态估计",
+        "工况抽样"
+      ],
+      "aliases": [
+        "工况生成"
+      ]
+    },
+    {
+      "code": "02",
+      "id": "market_trading",
+      "label": "市场交易",
+      "sub": [
+        "交易策略",
+        "出清校核",
+        "政策研究"
+      ]
+    },
+    {
+      "code": "03",
+      "id": "planning_dispatch",
+      "label": "计划调度",
+      "sub": [
+        "方式编排",
+        "应急计划",
+        "稳控策略"
+      ]
+    },
+    {
+      "code": "04",
+      "id": "planning_design",
+      "label": "规划设计",
+      "sub": [
+        "选点定容",
+        "控制设计",
+        "参数整定"
+      ]
+    },
+    {
+      "code": "05",
+      "id": "physical_modeling",
+      "label": "物理建模",
+      "sub": [
+        "手建图模",
+        "外部导入",
+        "AI生成"
+      ]
+    },
+    {
+      "code": "06",
+      "id": "system_equivalence",
+      "label": "系统等值",
+      "sub": [
+        "区域设定",
+        "特征选取",
+        "参数辨识"
+      ]
+    },
+    {
+      "code": "07",
+      "id": "model_alignment",
+      "label": "模型对齐",
+      "sub": [
+        "本体对齐",
+        "轨迹对齐",
+        "参数辨识"
+      ]
+    },
+    {
+      "code": "08",
+      "id": "system_analysis",
+      "label": "系统分析",
+      "sub": [
+        "四大计算",
+        "安全校核",
+        "机理分析"
+      ]
+    },
+    {
+      "code": "09",
+      "id": "evaluation",
+      "label": "评估",
+      "sub": [
+        "性能指标",
+        "技经造价",
+        "金融方案"
+      ]
+    }
+  ],
+  "source_note": "本机教学与断面策略共用的业务分类。",
+  "engine": {
+    "code": "10",
+    "label": "计算引擎",
+    "capabilities": [
+      "数值计算",
+      "优化",
+      "知识推理",
+      "可视化"
+    ]
+  },
+  "tasks": {
+    "load_peak": {
+      "category": "operating_condition",
+      "sub": "工况抽样",
+      "role": "从已有断面选出负荷合计最高的观测时点。"
+    },
+    "bids": {
+      "category": "market_trading",
+      "sub": "交易策略",
+      "role": "核对储能首段报价，作为交易策略的输入检查。"
+    },
+    "residual": {
+      "category": "planning_dispatch",
+      "sub": "方式编排",
+      "role": "对比负荷与风光出力，为方式编排提供优先复核的时点。"
+    },
+    "limit_ratio": {
+      "category": "system_analysis",
+      "sub": "安全校核",
+      "role": "核对线路主键、状态和限值，缺少有效分母时报告原因。"
+    }
+  },
+  "teaching": {
+    "category": "system_analysis",
+    "sub": "安全校核",
+    "actions": [
+      "read_power",
+      "read_limit",
+      "calculate",
+      "chart",
+      "pdf"
+    ]
+  }
+}

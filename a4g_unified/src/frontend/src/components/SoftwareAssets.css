@@ -1,0 +1,139 @@
+.software-assets {
+  width: min(1160px, 100%);
+  padding: clamp(18px, 3.4vw, 44px);
+  margin: 0 auto;
+  color: var(--fg);
+  box-sizing: border-box;
+}
+.software-assets-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  border-bottom: 1px solid var(--stroke);
+  padding-bottom: 18px;
+}
+.software-assets-heading h1 {
+  font-size: clamp(1.75rem, 3.3vw, 2.7rem);
+  letter-spacing: -0.04em;
+  font-weight: 650;
+  margin: 0;
+}
+.software-assets-heading p,
+.software-assets-grid p {
+  margin: 0.45em 0 0;
+  color: var(--fg-muted);
+  line-height: 1.6;
+}
+.software-assets-search {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid var(--stroke);
+  border-radius: 8px;
+  background: var(--surface-card);
+  padding: 0.55rem 0.8rem;
+}
+.software-assets-search input {
+  border: 0;
+  background: transparent;
+  width: min(15rem, 55vw);
+  font: inherit;
+  color: var(--fg);
+  outline: none;
+}
+.software-assets-search:focus-within {
+  outline: 2px solid var(--sem-purple);
+}
+.software-assets-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 1.15rem 0 1.6rem;
+}
+.software-assets button {
+  font: inherit;
+  cursor: pointer;
+  border-radius: 6px;
+  padding: 0.4rem 0.75rem;
+  background: var(--surface-card);
+  border: 1px solid var(--stroke);
+  color: var(--fg);
+}
+.software-assets button[aria-pressed="true"] {
+  background: var(--sem-purple-bg);
+  color: var(--sem-purple);
+  border-color: var(--sem-purple-border);
+}
+.software-assets button:focus-visible,
+.software-assets a:focus-visible {
+  outline: 2px solid var(--sem-purple);
+  outline-offset: 3px;
+}
+.software-assets-section {
+  margin: 0 0 1.9rem;
+}
+.software-assets-section h2 {
+  font-size: 1.09rem;
+  margin: 0 0 0.65rem;
+  font-weight: 620;
+}
+.software-assets-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 235px), 1fr));
+  gap: 10px;
+}
+.software-assets-grid article {
+  border: 1px solid var(--stroke);
+  border-radius: 10px;
+  padding: 15px 16px;
+  background: var(--surface-card);
+  min-width: 0;
+}
+.software-assets-grid article:focus-within {
+  border-color: var(--sem-purple);
+}
+.software-asset-origin,
+.software-assets-grid small {
+  font-size: 0.75rem;
+  color: var(--fg-muted);
+}
+.software-assets-grid h3 {
+  font-size: 1.03rem;
+  margin: 0.35rem 0 0;
+}
+.software-assets-grid a {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5em;
+  text-decoration: none;
+  color: var(--fg);
+  align-items: center;
+}
+.software-assets-grid a:hover {
+  color: var(--sem-purple);
+}
+.software-assets-grid a span {
+  color: var(--sem-purple);
+}
+.software-assets-grid p {
+  font-size: 0.86rem;
+}
+.software-assets-grid small {
+  display: inline-block;
+  padding-top: 0.55em;
+}
+.software-assets-empty {
+  padding: 2rem 0;
+  color: var(--fg-muted);
+}
+@media (max-width: 600px) {
+  .software-assets-search,
+  .software-assets-search input {
+    width: 100%;
+  }
+  .software-assets-filters {
+    gap: 0.3em;
+  }
+}

@@ -7,6 +7,7 @@ import React, {useEffect, useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import './style.css';
 import HarnessPanel from './components/HarnessPanel';
+import SoftwareAssets from './components/SoftwareAssets';
 import ChatWorkspace, {type ComposerMode} from './components/ChatWorkspace';
 import {parseKesGoal, type ConfirmedKesGoal, type KesProposal} from './components/kes-goal';
 import KesConfirmation from './components/KesConfirmation';
@@ -36,7 +37,7 @@ type Asset = {id:string;name:string;kind:string;created:string;metadata:Record<s
 type TraceEvent = {seq:number;type:string;title:string;payload:Record<string,any>;created:string};
 type Task = {id:string;session_id:string;prompt:string;mode:string;status:string;created:string;updated:string;result:string;error:string;state:Record<string,any>;events?:TraceEvent[]};
 type Settings = {model_preferences?:boolean;live_available:boolean;model:string;vision_model:string;provider_host:string;embedding:string;retrieval:string;version:string;framework:string;framework_version:string;splitter:string;vector_store:string;object_store:string;chunk_size:number;chunk_overlap:number;max_steps:number;tool_timeout:number;tools:any[]};
-type Page = 'workspace'|'knowledge'|'files'|'history'|'settings'|'bos'|'unified'|'harness';
+type Page = 'workspace'|'knowledge'|'files'|'history'|'settings'|'bos'|'unified'|'harness'|'assets';
 type IconName = 'home'|'more'|'grid'|'book'|'file'|'history'|'settings'|'plus'|'arrow'|'chevron'|'spark'|'upload'|'check'|'close'|'image'|'download'|'logout'|'play'|'clock'|'search'|'shield'|'menu'|'report'|'link'|'stop';
 
 const paths:Record<IconName,string> = {
@@ -189,7 +190,7 @@ function AuthRoot(){
  },[]);
 
  function updateUser(next:User|null){
-  if(next){sessionStorage.removeItem("a4g-guide-"+next.id);if(new URLSearchParams(location.search).get('view')!=='harness')history.replaceState(null,'',location.pathname);setShowLogin(false);setProductPreview(false)}else setShowLogin(false);
+  if(next){sessionStorage.removeItem("a4g-guide-"+next.id);if(!['assets','harness','knowledge','bos','unified'].includes(new URLSearchParams(location.search).get('view')||''))history.replaceState(null,'',location.pathname);setShowLogin(false);setProductPreview(false)}else setShowLogin(false);
   setUser(next);
   try {localStorage.setItem(authChangeKey,crypto.randomUUID());}catch{/* The active tab can still switch. */}
  }
@@ -243,7 +244,7 @@ function App({user,theme,toggleTheme,onLogout}:{user:User;theme:Theme;toggleThem
  const [isNarrow,setIsNarrow]=useState(window.innerWidth<=760);
  useEffect(()=>{const resize=()=>setIsNarrow(window.innerWidth<=760);window.addEventListener('resize',resize);return()=>window.removeEventListener('resize',resize);},[]);
  const [sidebarCollapsed,setSidebarCollapsed]=useState(false),[workspaceEpoch,setWorkspaceEpoch]=useState(0),[workspaceSelection,setWorkspaceSelection]=useState<any>(null),[workspaceSeed,setWorkspaceSeed]=useState('');
- const [page,setPage]=useState<Page>(new URLSearchParams(window.location.search).get('view')==='harness'?'harness':new URLSearchParams(window.location.search).get('view')==='knowledge'?'knowledge':new URLSearchParams(window.location.search).get('view')==='bos'?'bos':new URLSearchParams(window.location.search).get('view')==='unified'?'unified':'workspace'),[settings,setSettings]=useState<Settings|null>(null);
+ const [page,setPage]=useState<Page>(new URLSearchParams(window.location.search).get('view')==='assets'?'assets':new URLSearchParams(window.location.search).get('view')==='harness'?'harness':new URLSearchParams(window.location.search).get('view')==='knowledge'?'knowledge':new URLSearchParams(window.location.search).get('view')==='bos'?'bos':new URLSearchParams(window.location.search).get('view')==='unified'?'unified':'workspace'),[settings,setSettings]=useState<Settings|null>(null);
  const pageSurface=useRef<HTMLElement>(null);
  React.useLayoutEffect(()=>{
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -445,9 +446,9 @@ function App({user,theme,toggleTheme,onLogout}:{user:User;theme:Theme;toggleThem
  function askKnowledge(q:string){if(!q.trim())return;setComposerMode('upstream');setWorkspaceSelection(null);setWorkspaceSeed(q);setWorkspaceEpoch(v=>v+1);setTask(null);setPage('workspace');}
  async function imageSelected(file:File|undefined){if(!file)return;if(file.size>4_000_000){fail(new Error('图片请控制在 4MB 内'));return;}const reader=new FileReader();reader.onload=()=>{setVisionImage(reader.result as string);setVisionResult(null);};reader.readAsDataURL(file);}
  async function analyzeImage(){setVisionBusy(true);try{setVisionResult(await api('/vision',{image_base64:visionImage.split(',')[1],prompt:'请用中文提取图片中的电力资料或图表中的可见信息。区分可见事实与推测，给出需要人工核对的事项。'}));}catch(e){fail(e);}finally{setVisionBusy(false);}}
- const moreItems:[Page,IconName,string][]=[['harness','settings','智能体工作台'],['files','file','文件与报告'],['settings','settings','模型与工具']];
+ const moreItems:[Page,IconName,string][]=[['harness','settings','智能体工作台'],['assets','grid','软件资产'],['files','file','文件与报告'],['settings','settings','模型与工具']];
  const activeRail=moreOpen?'more':page==='workspace'||page==='history'?'home':moreItems.some(([key])=>key===page)?'more':page;
- const titles:Record<Page,string>={harness:'智能体工作台',workspace:'工作台',knowledge:'电力知识库',bos:'BOS 数据库',unified:'统合编排',files:'文件与报告',history:'执行记录',settings:'模型与工具'};
+ const titles:Record<Page,string>={assets:'软件资产',harness:'智能体工作台',workspace:'工作台',knowledge:'电力知识库',bos:'BOS 数据库',unified:'统合编排',files:'文件与报告',history:'执行记录',settings:'模型与工具'};
  const usage=task?.events?.filter(e=>e.type==='planner_decision'||e.type==='model_completed').reduce((n,e)=>n+(e.payload.usage?.total_tokens||0),0)||0;
  const allUsage=task?.events?.filter(e=>e.type==='tool_completed').reduce((n,e)=>{const u=e.payload.output?.usage;if(Array.isArray(u))return n+u.reduce((a:number,v:any)=>a+(v.total_tokens||0),0);return n+(u?.total_tokens||0);},usage)||usage;
  const taskDuration=task?Math.max(0,(new Date(task.updated).getTime()-new Date(task.created).getTime())/1000):0;
@@ -485,6 +486,7 @@ function App({user,theme,toggleTheme,onLogout}:{user:User;theme:Theme;toggleThem
   <div className="knowledge-name"><strong>{a.name}</strong><small>{a.metadata.chunk_count??0} 个知识片段 · {dateText(a.created)}</small></div>
   <div className="knowledge-actions"><button className="secondary" onClick={()=>api<Asset>('/assets/'+a.id).then(setPreview).catch(fail)}>预览</button><a className="secondary" href={'/api/assets/'+encodeURIComponent(a.id)+'/download'} download={a.name}>下载</a><button className="secondary" onClick={()=>removeDocument(a)}>删除</button></div>
  </article>)}</div><div className="document-foot"><Icon name="shield" size={14}/>仅检索当前账号拥有的知识文档</div></section><dialog ref={searchDialog} className="knowledge-tools"><div className="modal-heading"><h2>检索工具</h2><button className="secondary" onClick={()=>searchDialog.current?.close()}>关闭</button></div><label className="sr-only" htmlFor="knowledge-question">知识问题</label><textarea id="knowledge-question" maxLength={findMode==='web'?400:undefined} placeholder="例如：线路功率为负值时，应该如何计算比值？" value={question} onChange={e=>setQuestion(e.target.value)}/>{findMode==='web'&&<p className="section-guide">仅将此问题发送给网页搜索服务，最多 400 字。</p>}{guided&&findMode!=='web'&&<p className="section-guide">{findMode==='literal'?'输入字段键，再选文档范围；展开结果可定位对应的原文片段。':'输入自然语言问题并点「检索原文」。查找特定字段时可切换到「逐字查找」。'}</p>}<div className="search-control-row"><label>检索方式 <select value={findMode} disabled={asking} onChange={e=>{setFindMode(e.target.value as 'similar'|'literal'|'web');setAnswer(null);}}><option value="similar">相关片段</option><option value="literal">逐字查找</option><option value="web">联网检索</option></select></label>{findMode==='literal'&&<label>文档范围 <select value={sourceId} onChange={e=>{setSourceId(e.target.value);setAnswer(null);}}><option value="">全部文档</option>{knowledge.map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select></label>}</div><div className="qa-submit"><button className="secondary" disabled={asking||question.trim().length<(findMode==='literal'?1:2)||(findMode==='web'&&question.trim().length>400)} onClick={searchPassages}>{findMode==='web'?'联网搜索此问题':'检索原文'}</button></div>{answer&&<div className="qa-answer"><Markdown text={answer.answer}/><div className="citations"><span className="small-label">本次检索来源 · {answer.citations.length} 个片段</span>{answer.citations.map((h:any,i:number)=><details key={i}><summary><span className="citation-number">{i+1}</span>{h.document}<small>{h.url?'网页':'片段 '+h.chunk_id}{h.page?` · 第 ${h.page} 页`:""}</small></summary><p><EvidenceText text={h.text} terms={h.highlights??(findMode==='literal'?[question.trim()]:[])}/></p>{h.url&&<a href={h.url} target="_blank" rel="noreferrer">打开网页 ↗</a>}{h.document_id&&<button className="secondary" onClick={()=>{searchDialog.current?.close();void openCitation(h)}}>定位原文</button>}</details>)}</div></div>}</dialog></div><div className="info-line"><Icon name="link" size={15}/>{settings?.retrieval} · 不足以证明答案正确时，应以原始文档为准。</div><details className="evaluation-fold" open={showEvaluation} onToggle={e=>setShowEvaluation(e.currentTarget.open)}><summary>检索评估与回答复核</summary>{showEvaluation&&<RetrievalDemo key={user.id} request={api} onImported={refresh} knowledgeKey={knowledge.map(a=>a.id+':'+a.metadata.sha256).join('|')} onQuestion={askKnowledge}/>}{showEvaluation&&<AnswerReviews request={api} retry={q=>{setComposerMode('upstream');setWorkspaceSelection(null);setWorkspaceSeed(q);setWorkspaceEpoch(v=>v+1);setPage('workspace')}}/>}</details></>}
+   {page==='assets'&&<SoftwareAssets/>}
    {page==='harness'&&<HarnessPanel mode={mode} assets={assets} refresh={refresh}/>}
    {page==='bos'&&<BosWorkspace theme={theme} guided={guided}/>}
    {page==='unified'&&<UnifiedWorkspace onGuideEvent={guideEvent} guideRunId={tour.id} guideHistoryRequest={['history','record','done'].includes(tour.phase)?guideHistory:0} confirmedKes={confirmedKes} onKesConsumed={consumeKes} guided={guided} csvTask={task} context={planContext} seed={unifiedSeed} selectedRunId={unifiedRunId.startsWith('demo_')?'':unifiedRunId} selectedDemoId={unifiedRunId.startsWith('demo_')?unifiedRunId:undefined} selectionEpoch={unifiedSelectEpoch} theme={theme} mode={mode} onChanged={()=>refresh().catch(fail)} />}

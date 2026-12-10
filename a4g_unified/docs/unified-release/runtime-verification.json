@@ -1,0 +1,66 @@
+{
+  "platform": "macOS",
+  "measured_on": "2026-12-10",
+  "initial_release_had_unique_business_data": false,
+  "storage": "SQLite online backup and local files, host-local private generations",
+  "source_rows": {
+    "users": 4,
+    "assets": 21,
+    "tasks": 60,
+    "messages": 119,
+    "bos_observations": 125,
+    "bos_fields": 2408,
+    "bos_rpc_declarations": 1572,
+    "upstream_turns": 41,
+    "unified_runs": 15
+  },
+  "initial_release_rows": {
+    "users": 3,
+    "assets": 0,
+    "tasks": 0,
+    "messages": 0,
+    "bos_observations": 0,
+    "bos_fields": 6,
+    "bos_rpc_declarations": 3,
+    "upstream_turns": 0,
+    "unified_runs": 0
+  },
+  "selected_rows": {
+    "users": 4,
+    "assets": 21,
+    "tasks": 60,
+    "messages": 119,
+    "bos_observations": 125,
+    "bos_fields": 2408,
+    "bos_rpc_declarations": 1572,
+    "upstream_turns": 41,
+    "unified_runs": 15
+  },
+  "source_history_and_user_credentials_equal": true,
+  "local_originals_hash_checked": 14,
+  "all_runtime_files_content_equal": true,
+  "confirmed_files": {
+    "originals": 14,
+    "unified-artifacts": 20,
+    "retrieval-evaluations": 2,
+    "backups": 1
+  },
+  "shared_teaching_names_different_internal_ids": 3,
+  "database_checks": {
+    "agent.sqlite3": "ok",
+    "upstream-checkpoints.sqlite3": "ok"
+  },
+  "repeated_select_returns_same_path": true,
+  "live_provider_compatible_credentials_present": true,
+  "live_provider_called_in_this_check": false,
+  "synthetic_passed": 11,
+  "isolated_copy_http_checks": {
+    "/api/auth/me": 200,
+    "/api/assets": 200,
+    "/api/sessions": 200,
+    "/api/bos/catalog": 200,
+    "/api/harness/catalog": 200
+  },
+  "account_and_business_row_counts_preserved_after_start": true,
+  "source_business_rows_unchanged_after_validation": true
+}

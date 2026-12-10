@@ -177,6 +177,7 @@ export default function HarnessPanel({ mode, assets, refresh }: Props) {
           <h1>智能体工作台</h1>
           <p>选择资料，运行技能，查看每一步的工具结果。</p>
         </div>
+        <a className="secondary uni-download" href="/?view=assets">浏览软件资产 ↗</a>
       </header>
       <div className="harness-layout">
         <div>

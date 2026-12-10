@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 from .. import storage
-from ..config import settings
+from .installation import asset
 
 DEMO_PROJECT='A4G-DEMO'
 DEMO_SCENE='line-ratio'
@@ -12,7 +12,7 @@ CATEGORIES=('Ontology','Para','State','Dynamic','Trading','Indicator')
 
 
 def init():
-    source=settings.root/'data/bos_catalog_seed.json'
+    source=asset('bos_catalog_seed.json', 'data/bos_catalog_seed.json')
     raw=source.read_bytes(); seed=json.loads(raw); digest=hashlib.sha256(raw).hexdigest()
     with storage.db() as con:
         con.executescript('''

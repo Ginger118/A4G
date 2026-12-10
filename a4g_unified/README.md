@@ -1,13 +1,18 @@
 # 序流 A4G · 本地工作台
 
+## 统一启动
+
+在 Mac 双击本目录的「启动智能体工作台.command」，或运行 `python3 start.py --open`。从 [首页](http://127.0.0.1:53513/) 可进入 [智能体工作台](http://127.0.0.1:53513/?view=harness)、[软件资产](http://127.0.0.1:53513/?view=assets) 和 [BOS 断面](http://127.0.0.1:53513/wave/)。服务就绪后在后台运行。查看状态、重启、停止分别使用 `python3 start.py --status`、`--restart` 和 `--stop`。可用的 DeepSeek 配置会自动启用，`--demo` 可明确选择离线。
+启动前自动识别并备份旧档案，私有档案在本机保留。[操作手册](docs/unified-release/操作手册.md) · [系统架构](docs/unified-release/系统架构图.html) · [验证报告](docs/unified-release/验证报告.pdf)。
+
 
 在六层三维图里选一条线路，可以查它的参数和指标来源。点「连续演示」，工作台会自动选择下一次调用，逐项收集返回数据并计算指标。图上每个新字段飞入右上角的已知集合 K，右栏列出每步的输入和输出。公开版自带合成线路和示例字典，整套流程可以在个人电脑上运行。第一次安装需要联网下载依赖。默认演示使用本地 SQLite，无需配置 Docker、DeepSeek 密钥或远程 BOS 账号。
 
 ## 1. 下载，找到正确的文件夹
 
-在 GitHub 的这个版本点 **Code → Download ZIP** 并解压。打开其中的 **a4g_unified** 文件夹，确认能看见 `start.py`、`requirements.txt` 和 `src`。Windows 可以在此文件夹的地址栏输入 `powershell` 并回车；macOS 可以在终端输入 `cd `（末尾有空格），拖入此文件夹，再回车。后续命令都在这里执行。
+新 Mac 可解压本次交付的 **A4G-macOS.zip**，打开其中的 **A4G** 文件夹并双击启动器。下文给出源码构建步骤。在源码树中打开 **a4g_unified** 文件夹，确认能看见 `start.py`、`requirements.txt` 和 `src`。Windows 可以在此文件夹的地址栏输入 `powershell` 并回车；macOS 可以在终端输入 `cd `（末尾有空格），拖入此文件夹，再回车。后续命令都在这里执行。
 
-如果使用 Git，可直接下载本次交付分支：
+远端项目的历史发行分支可用以下命令取得。本次本机整合版本以随附 ZIP 及本机工作树为准。
 
 ```sh
 git clone --branch release/unified-state-space https://github.com/Ginger118/A4G.git
@@ -27,7 +32,7 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 npm.cmd --prefix src/frontend ci
 npm.cmd --prefix src/frontend run build
-.\.venv\Scripts\python.exe start.py
+.\.venv\Scripts\python.exe run.py --port 53513
 ```
 
 **macOS 或 Linux · 终端**
@@ -42,9 +47,9 @@ npm --prefix src/frontend run build
 .venv/bin/python start.py
 ```
 
-看到本机地址后，保持终端开着，用浏览器打开工作台。选择 **进入工作台 → 演示账号登录 → 登录**。页面会填好体验账号。登录后可选择使用或跳过引导。[打开本机工作台](http://127.0.0.1:53513/)
+看到就绪提示后，用浏览器打开工作台。选择 **进入工作台 → 演示账号登录 → 登录**。页面会填好体验账号。登录后可选择使用或跳过引导。[打开本机工作台](http://127.0.0.1:53513/)
 
-**以后再启动**只需要在相同文件夹运行最后一行。停止时，在运行服务的终端按 **Ctrl+C**。本机账号、上传文件和任务保存在此文件夹的 `.runtime/` 中。
+**以后再启动**只需要在相同文件夹运行最后一行。Mac 后台服务使用 `python3 start.py --stop` 停止，Windows 源码示例在前台运行，可按 Ctrl+C 停止。本机账号、上传文件和任务保存在此文件夹的 `.runtime/` 中。
 
 ### 第一次使用，从一句话走完规划
 
@@ -114,14 +119,14 @@ npm --prefix src/frontend run build
 | Linux 创建虚拟环境时提示缺少 `ensurepip` | 安装发行版中与 Python 3.12 对应的 venv 组件，然后重做创建虚拟环境这一步。 |
 | 提示缺少前端或页面显示旧版 | 依次重跑 `npm --prefix src/frontend ci` 和 `npm --prefix src/frontend run build`，浏览器刷新。Windows 把 `npm` 写成 `npm.cmd`。 |
 | 浏览器连接被拒绝 | 回到启动服务的终端查看它是否已退出。重新运行启动命令，等待出现本机地址，再打开健康页。 |
-| 提示 53513 已占用 | 先看健康页。如果要用另一个端口，在启动命令末尾加 `--port 53514`，浏览器地址也改为 53514。 |
+| 提示 53513 已占用 | 先打开健康页并运行 `python3 start.py --status` 查看占用者。Mac 本机发行版会接管经确认属于同一项目的旧实例。其他程序请从它自己的入口关闭。 |
 | 想试在线对话 | 停止当前服务，在启动命令末尾加 `--live`；按提示输入自己的 DeepSeek API 密钥。在线对话会向模型服务发送请求，本地演示验收可以独立完成。 |
 
 公开版随附产品代码、合成算例和小型字段与接口字典。真实 BOS 的项目数据、完整字典、生产 RPC 载荷及电网安全判据需在获准的本地环境分别核验。
 
 ## 智能体工作台（2026-12-10）
 
-在本目录运行 `python3 start.py --port 53524`，访问 http://127.0.0.1:53524/?view=harness 。首页也支持显式或自动选择 Skill。技能导入、资料空间、定时执行、MCP 接入及桌面版升级见 [操作手册](docs/harness/操作手册.md)。[交互源码架构与实测样例](docs/harness/系统架构图.html) · [一页验证报告](docs/harness/验证报告.pdf) · [逐项结果](docs/harness/verification.json)。
+在本目录运行 `python3 start.py --open`，访问 http://127.0.0.1:53513/?view=harness 。首页也支持显式或自动选择 Skill。技能导入、资料空间、定时执行、MCP 接入及桌面版升级见 [操作手册](docs/harness/操作手册.md)。[交互源码架构与实测样例](docs/harness/系统架构图.html) · [一页验证报告](docs/harness/验证报告.pdf) · [逐项结果](docs/harness/verification.json)。
 
 ### 账号、文档与实时检索
 

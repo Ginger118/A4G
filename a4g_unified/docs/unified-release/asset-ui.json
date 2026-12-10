@@ -1,0 +1,48 @@
+{
+  "checks": [
+    {
+      "test": "初始目录渲染",
+      "cards": 19
+    },
+    {
+      "test": "点击分类按钮",
+      "group": "规划实验",
+      "cards": 5
+    },
+    {
+      "test": "输入全角关键词",
+      "query": "ＭＣＴＳ",
+      "result": "MCTS 策略对照"
+    },
+    {
+      "test": "无结果与重置",
+      "restored": 19
+    },
+    {
+      "test": "卡片链接指向已认证 ASGI 实际响应",
+      "url": "/api/workbench-assets/content/hierarchy/index.html",
+      "rows": 50
+    }
+  ],
+  "evidence": "隔离 SQLite 的 FastAPI TestClient 获取目录和选中页面，通过真实 React 19.2.8 createRoot、Vite 构建与 Domino DOM 事件检验交互。",
+  "limitation": "DOM 不含布局引擎。不计为真浏览器点击、桌面窄屏像素验证或宿主端口测试。",
+  "assessed_on": "2026-12-10",
+  "dom_engine": "@mixmark-io/domino 2.2.0",
+  "render_path": "src/frontend/src/components/SoftwareAssets.tsx → React DOM createRoot → Vite IIFE",
+  "backend_source": [
+    "GET /api/workbench-assets",
+    "GET /api/workbench-assets/content/hierarchy/index.html"
+  ],
+  "browser_attempts": {
+    "fresh_headless_chrome_pipe": "独立临时配置的 Chrome 在创建页面前退出。",
+    "isolated_browser": "此任务的浏览器界面未提供独立浏览器。",
+    "screen_sizes_measured": []
+  },
+  "stylesheet_review": {
+    "component": "src/frontend/src/components/SoftwareAssets.css",
+    "narrow_breakpoint_px": 600,
+    "layout": "操作区可换行；卡片网格以 235px 和列宽的较小值设置最小宽度；600px 以下搜索框占满一行。",
+    "theme_tokens_defined": 7,
+    "evidence_kind": "静态检查，未作像素测量。"
+  }
+}

@@ -8,8 +8,8 @@
   "entry": "系统架构图.html",
   "evidence": "验证报告.pdf",
   "work": "@release_work/a4g/a4g_unified",
-  "command": "python3 start.py --port 53524",
-  "url": "http://127.0.0.1:53524/?view=harness",
+  "command": "python3 start.py --open",
+  "url": "http://127.0.0.1:53513/?view=harness",
   "reproduce_command": ".venv/bin/python verify_identity.py && .venv/bin/python verify_harness.py",
   "scope": "发行实例 SQLite 增量迁移、真实 ASGI 和文件；三方身份与 WebDAV 协议替身；真实公网授权待测。"
 }

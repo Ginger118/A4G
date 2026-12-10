@@ -1,0 +1,262 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>状态 × 动作 · 进阶规划实验室</title><style>
+:root{color-scheme:light dark;--bg:light-dark(#fafbf9,#141a1c);--fg:light-dark(#203b36,#e2eee8);--muted:light-dark(#556b65,#a7b9b2);--border:light-dark(#d0ded6,#3c5149);--surface:light-dark(#fff,#1c2823);--s1:light-dark(#ba6532,#f4b477);--s2:light-dark(#607480,#b4cad2);--s3:light-dark(#3c6faa,#88b9f1);--s4:light-dark(#087963,#57d5b2);--wall:light-dark(#d3ddd7,#42544b);--bad:light-dark(#b43b3b,#f4a1a1);--soft:light-dark(#e7f2ec,#253b30)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 system-ui,-apple-system,"PingFang SC",sans-serif}main{max-width:1240px;margin:auto;padding:28px}a{color:var(--s4)}nav{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;margin-bottom:24px}.eyebrow{font-size:12px;letter-spacing:.15em}h1{font-size:29px;font-weight:600;margin:7px 0}h2{font-size:17px;font-weight:500;margin:0 0 12px}p{color:var(--muted);margin:8px 0}header{padding-bottom:20px}label{display:grid;gap:6px;min-width:0}input,select,button{font:inherit;border:1px solid var(--border);border-radius:7px;background:var(--surface);color:var(--fg);padding:8px 10px;min-width:0;max-width:100%}button{cursor:pointer}button.primary{background:var(--s4);color:var(--bg);border-color:var(--s4)}button:disabled{opacity:.4;cursor:default}.controls{display:grid;grid-template-columns:2fr 1.4fr 100px;gap:16px;align-items:end}.actions{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.note{background:var(--soft);padding:12px 16px;border-radius:8px;font-size:14px;color:var(--fg)}details{border-top:1px solid var(--border);padding-top:13px;margin:14px 0}summary{cursor:pointer}.parameters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:14px 0}input[type=range]{padding:0;width:100%;accent-color:var(--s4)}.workspace{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:24px;margin-top:26px}.pane{min-width:0}.aside{border-left:1px solid var(--border);padding-left:22px}.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin-bottom:8px}.swatch{display:inline-block;width:18px;border-top:3px solid;margin-right:5px;vertical-align:middle}svg{display:block;width:100%}svg text{font:12px system-ui,sans-serif;fill:var(--fg)}#space{height:365px}#actionspace{height:205px}#distance{height:175px;margin-top:8px}.detail{font-size:13px;min-height:50px;margin:12px 0;overflow-wrap:anywhere}.stateline{display:flex;gap:18px;flex-wrap:wrap;padding:10px 0;font-size:13px}.stateline strong{font-weight:500}.resource{display:grid;gap:6px;margin:12px 0}.resourceprogress{height:6px;background:var(--border);border-radius:3px;overflow:hidden}.resourceprogress span{display:block;height:100%}.chips{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:10px 0}.chips button{padding:3px 0;font-size:13px}.chips button[data-selected=true]{outline:2px solid var(--s4);outline-offset:1px}.chips button[data-available=false]{color:var(--muted);border-style:dashed}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;vertical-align:top;border-bottom:1px solid var(--border);padding:10px 8px;font-variant-numeric:tabular-nums}th{font-weight:500;color:var(--muted)}table button{padding:3px 7px;white-space:nowrap}tr[data-active=true]{background:var(--soft)}#actiondetail{min-height:92px;font-size:13px;overflow-wrap:anywhere}.secondary{font-size:12px;color:var(--muted)}.events{padding-left:19px;font-size:13px}.events li{margin:6px 0}.footer{font-size:12px;color:var(--muted);padding-top:20px;border-top:1px solid var(--border);margin-top:24px}.axis{stroke:var(--border);stroke-width:1}.sr{position:absolute;width:1px;height:1px;clip:rect(0,0,0,0);overflow:hidden}
+@media(max-width:850px){.workspace{grid-template-columns:1fr}.aside{border-left:0;border-top:1px solid var(--border);padding:20px 0 0;display:grid;grid-template-columns:230px minmax(0,1fr);gap:22px}.parameters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:550px){main{padding:18px 14px}h1{font-size:24px}.controls{grid-template-columns:minmax(0,1fr) 100px}.controls label:first-child{grid-column:1/-1}.aside{display:block}.parameters{gap:12px}#space{height:310px}#actionspace{height:215px}.chips{grid-template-columns:repeat(6,1fr)}th,td{padding:8px 6px;white-space:nowrap}.workspace{gap:16px}.stateline{gap:12px}}
+</style></head><body><main>
+<nav><a href="index.html"><strong>新版：按难度进入实验中心</strong></a><a href="index.html#resources">多维状态雷达图</a><a href="continuous.html">旧版小数实验</a><a href="advanced_report.html">进阶推导与测试结果</a><a href="architecture.html">总体架构</a></nav>
+<header><div class="eyebrow">FEEDBACK RUNTIME / 02</div><h1>在状态空间里，从动作目录中选下一步</h1><p>状态约束、目标集合、在线学习与风险代价，都由程序处理。</p></header>
+<div class="controls"><label>进阶关卡<select id="scenario"></select></label><label>当前观察策略<select id="policy"></select></label><label>随机种子<input id="seed" type="number" value="42" min="0" step="1"></label></div>
+<p id="scenarioDescription" class="note"></p>
+<details id="settings"><summary>实验参数：风险权重、扰动和计算预算</summary><div class="parameters">
+<label>风险权重 λ：<span id="riskValue">2</span><input id="riskWeight" type="range" min="0" max="5" step=".1" value="2"></label>
+<label>快捷动作扰动倍率：<span id="noiseValue">1</span><input id="noiseScale" type="range" min="0" max="1.4" step=".1" value="1"></label>
+<label>偏差重规划阈值：<span id="thresholdValue">0.6</span><input id="replanThreshold" type="range" min="0" max="2" step=".2" value=".6"></label>
+<label>单次搜索展开预算<select id="searchBudget"><option>1000</option><option>5000</option><option selected>12000</option><option>30000</option></select></label>
+</div><p class="secondary">λ 只影响风险策略；扰动倍率只作用于关卡 06。所有策略共享动作费用、约束和 100 步上限。搜索只对当前离散预测模型求解。</p></details>
+<div class="actions"><button id="play" class="primary">播放</button><button id="next">下一步</button><button id="reset">从头查看</button><button id="end">查看终态</button><button id="export">导出完整对照</button></div>
+<div id="error" role="alert"></div>
+<div class="workspace"><div class="pane"><h2>状态空间 <span class="secondary">x / y 投影；电量与温度单独显示</span></h2>
+<div class="legend" id="legend"></div><svg id="space" role="img" aria-label="状态空间中的障碍、目标区域、初始计划与四种策略实际轨迹"></svg>
+<div id="detail" class="detail" aria-live="polite"></div><div id="stateline" class="stateline"></div>
+<div id="resources"></div>
+<h2 style="margin-top:18px">到当前目标集合的平面距离</h2><svg id="distance" role="img" aria-label="四种策略到目标集合的平面距离随执行步数变化"></svg>
+<p class="secondary">平面距离为零仍需通过电量 / 温度等终态条件。虚线是固定模型的初始计划；它可能被后续观测推翻。</p>
+</div><aside class="aside"><div><h2>动作空间</h2><svg id="actionspace" role="img" aria-label="各移动动作的专家方向、当前均值与所选动作的协方差椭圆"></svg><p class="secondary">虚线：专家初值；实线：当前均值。椭圆为所选动作的 2σ 尺度，仅描述统计散布。</p><div id="chips" class="chips"></div></div><div><div id="actiondetail"></div><h2 style="margin-top:20px">重规划 / 状态事件</h2><ol id="events" class="events"></ol></div></aside></div>
+<h2 style="margin-top:26px">同一配置下的策略终态对照</h2><div class="tablewrap"><table><thead><tr><th>策略</th><th>终态</th><th>实际费用</th><th>执行步</th><th>碰撞拒绝</th><th>规划次数</th></tr></thead><tbody id="comparison"></tbody></table></div>
+<p class="secondary">此表展示各策略完整运行的终态；上面的轨迹按当前播放步数逐步展开。失败也计入费用，零费用无路不会被标成最优成功。</p>
+<details><summary>当前时刻各动作的均值、协方差和前提</summary><div class="tablewrap"><table><thead><tr><th>动作</th><th>专家 Δ(x,y)</th><th>学习均值</th><th>协方差 (xx,xy,yy)</th><th>已观察样本</th><th>当前前提</th></tr></thead><tbody id="modelrows"></tbody></table></div></details>
+<footer class="footer">合成离散世界，不连接真实 API 或电网。移动命令长度最多 2；未知实际效果可能超过命令范围。碰撞采用拒绝整步并记录的模拟规则，不能代表真实物理安全。风险项为经验协方差惩罚，未提供机会约束或最坏情形安全保证。执行环不调用 LLM。</footer>
+</main><script>/* Discrete state/action experiment. Browser and batch runner share this engine. */
+(function(root){'use strict';
+const clone=v=>JSON.parse(JSON.stringify(v)),norm=v=>Math.hypot(...v);
+const actions=[
+ {id:'a',name:'向东',v:[1,0],cost:1},{id:'b',name:'东北',v:[1,1],cost:1.4},
+ {id:'c',name:'向北',v:[0,1],cost:1},{id:'d',name:'西北',v:[-1,1],cost:1.4},
+ {id:'e',name:'向西',v:[-1,0],cost:1},{id:'f',name:'西南',v:[-1,-1],cost:1.4},
+ {id:'g',name:'向南',v:[0,-1],cost:1},{id:'h',name:'东南',v:[1,-1],cost:1.4},
+ {id:'i',name:'冷却',v:[0,0],cost:.8},{id:'j',name:'补能',v:[0,0],cost:5},
+ {id:'k',name:'解锁',v:[0,0],cost:2},{id:'l',name:'快速向东',v:[2,0],cost:1.2}
+];
+const scenarios=[
+ {id:'discrete',name:'01 · 离散动作与障碍',desc:'只能从动作目录中选取方向。比较只看下一步距离与搜索整段路径；障碍可能要求先远离目标。',wall:true},
+ {id:'gate',name:'02 · 状态依赖与解锁',desc:'经过开关位置执行 k，门才可通过。动作可用性取决于位置和权限状态。',wall:true,gate:true},
+ {id:'resources',name:'03 · 四维状态：位置 / 电量 / 温度',desc:'移动消耗电量并升温；冷却只改变温度；补能只在站点可用。终态同时要求位置、电量和温度。',wall:true,resources:true},
+ {id:'region',name:'04 · 目标是一片区域',desc:'离 A 最近的目标点被八邻域障碍包围。搜索整个目标集合可进入其他合法点。',wall:true,region:true},
+ {id:'learning',name:'05 · 未知方向偏差与在线学习',desc:'a、b 的实际方向与专家初值不同。执行后估计均值和协方差，并根据残差重规划。',wall:true,bias:true},
+ {id:'risk',name:'06 · 快捷动作的方差与风险',desc:'l 费用低但有横向扰动；窄门附近更危险。比较只优化均值与加入方差惩罚的路线。',wall:true,gate:true,key:true,risky:true},
+ {id:'drift',name:'07 · 执行中动作效果改变',desc:'第 12 次执行后 a、b 的效果改变，变化本身不会通知控制器。只能从已发生的残差检测并重新学习。',wall:true,drift:true},
+ {id:'goal_change',name:'08 · 目标在运行中改变',desc:'第 6 次执行后发布新目标和版本，剩余旧计划立即作废。变更事件按调用步号触发。',wall:true,goalChange:true},
+ {id:'unreachable',name:'09 · 不可达与预算停止',desc:'整列墙隔开起点与目标。搜索无路与搜索预算耗尽分别报告，不能混为一谈。',sealed:true}
+];
+const policies=[{id:'greedy',name:'局部贪心'},{id:'fixed',name:'搜索 · 固定模型'},{id:'learned',name:'搜索 · 学习均值'},{id:'risk',name:'搜索 · 均值 + 风险'}];
+const defaults={scenario:'gate',seed:42,maxSteps:100,searchBudget:12000,riskWeight:2,replanThreshold:.6,noiseScale:1};
+function config(o={}){const c={...defaults,...o};if(!scenarios.some(s=>s.id===c.scenario))throw Error('未知场景');for(const k of ['seed','maxSteps','searchBudget'])if(!Number.isInteger(c[k])||c[k]<0||(k!=='seed'&&c[k]===0))throw Error('非法 '+k);for(const k of ['riskWeight','replanThreshold','noiseScale'])if(!Number.isFinite(c[k])||c[k]<0)throw Error('非法 '+k);return c;}
+function spec(o={}){
+ const c=config(o),f=scenarios.find(s=>s.id===c.scenario),w={...clone(f),width:22,height:15,goal:[18,18,9,9],start:[2,3],obstacles:[],stations:[[2,3],[8,10],[15,11]],switch:[5,5],energyMax:14,heatMax:6,goalEnergy:2,goalHeat:2};
+ if(w.wall||w.sealed)for(let y=0;y<w.height;y++)if(w.sealed||y<10)w.obstacles.push([10,y]);
+ if(w.gate)w.obstacles=w.obstacles.filter(([x,y])=>!(x===10&&y===5));
+ if(w.region){w.goal=[16,19,6,11];for(let x=15;x<=17;x++)for(let y=5;y<=7;y++)if(x!==16||y!==6)w.obstacles.push([x,y]);}
+ if(w.risky){w.start=[2,5];w.goal=[18,19,4,6];}
+ if(w.gate&&!w.risky){w.start=[2,3];w.goal=[18,18,3,3];}
+ if(w.drift){w.width=33;w.goal=[29,29,9,9];}
+ return w;
+}
+function initial(w){return {x:w.start[0],y:w.start[1],energy:w.resources?9:w.energyMax,heat:0,key:!!w.key,goal:clone(w.goal),goalVersion:1,stateVersion:0};}
+function inside(p,g){return p[0]>=g[0]&&p[0]<=g[1]&&p[1]>=g[2]&&p[1]<=g[3];}
+function projection(p,g){return [Math.max(g[0],Math.min(g[1],p[0])),Math.max(g[2],Math.min(g[3],p[1]))];}
+function distance(p,g){const q=projection(p,g);return Math.hypot(p[0]-q[0],p[1]-q[1]);}
+function blocked(w,s,x,y){return x<0||x>=w.width||y<0||y>=w.height||w.obstacles.some(p=>p[0]===x&&p[1]===y)||(w.gate&&!s.key&&x===10&&y===5);}
+function segmentFree(w,s,dx,dy){
+ const steps=Math.max(Math.abs(dx),Math.abs(dy))*4;
+ for(let i=1;i<=steps;i++)if(blocked(w,s,Math.round(s.x+dx*i/steps),Math.round(s.y+dy*i/steps)))return false;
+ // Prevent diagonal corner cutting in the discrete geometry.
+ if(Math.abs(dx)===1&&Math.abs(dy)===1&&(blocked(w,s,s.x+dx,s.y)||blocked(w,s,s.x,s.y+dy)))return false;
+ return true;
+}
+function availability(w,s,a){
+ if(a.id==='i')return w.resources&&s.heat>0?'':'没有待冷却温度';
+ if(a.id==='j')return w.resources&&s.energy<w.energyMax&&w.stations.some(p=>Math.abs(s.x-p[0])+Math.abs(s.y-p[1])<=1)?'':'需在补能站且电量未满';
+ if(a.id==='k')return w.gate&&!s.key&&Math.abs(s.x-w.switch[0])+Math.abs(s.y-w.switch[1])<=1?'':'需到开关附近且尚未解锁';
+ if(a.id==='l'&&!w.risky)return '此场景未提供快捷服务';
+ if(w.resources&&s.energy<(a.id==='l'?2:1))return '电量不足';
+ if(w.resources&&s.heat>=w.heatMax)return '温度达到上限';
+ return '';
+}
+function goalReached(w,s,g=s.goal){return inside([s.x,s.y],g)&&!blocked(w,s,s.x,s.y)&&(!w.resources||(s.energy>=w.goalEnergy&&s.heat<=w.goalHeat));}
+function prior(){return Object.fromEntries(actions.map(a=>[a.id,{n:2,observed:0,mean:[...a.v],m2:[a.id==='l'?2:norm(a.v)>0?.04:0,0,a.id==='l'?2:norm(a.v)>0?.04:0],residualStreak:0,resets:0}]));}
+function covariance(m){return m.m2.map(v=>v/Math.max(1,m.n-1));}
+function updateModel(m,v,detect=true){
+ const cov=covariance(m),baseline=m.alarmBaseline||{mean:[...m.mean],trace:cov[0]+cov[2]},res=norm(v.map((x,i)=>x-baseline.mean[i]));let reset=false;
+ if(detect&&m.observed>=3&&res>Math.max(.9,2.5*Math.sqrt(baseline.trace))){m.residualStreak++;m.alarmBaseline=baseline;}else {m.residualStreak=0;delete m.alarmBaseline;}
+ if(m.residualStreak>=2){m.n=0;m.mean=[0,0];m.m2=[.04,0,.04];m.residualStreak=0;delete m.alarmBaseline;m.resets++;reset=true;}
+ m.n++;m.observed++;const d=v.map((x,i)=>x-m.mean[i]);m.mean=m.mean.map((x,i)=>x+d[i]/m.n);const d2=v.map((x,i)=>x-m.mean[i]);m.m2[0]+=d[0]*d2[0];m.m2[1]+=d[0]*d2[1];m.m2[2]+=d[1]*d2[1];return reset;
+}
+function predicted(a,models,learn){return (learn?models[a.id].mean:a.v).map(Math.round);}
+function transition(w,s,a,v){
+ const n={...s};
+ if(a.id==='i'){n.heat=Math.max(0,n.heat-3);return n;}
+ if(a.id==='j'){n.energy=w.energyMax;return n;}
+ if(a.id==='k'){n.key=true;return n;}
+ n.x+=v[0];n.y+=v[1];if(w.resources){n.energy-=a.id==='l'?2:1;n.heat++;}return n;
+}
+class Heap{
+ constructor(){this.a=[];this.serial=0;}
+ push(item){item.serial=this.serial++;let a=this.a;a.push(item);let i=a.length-1;while(i){const p=(i-1)>>1;if(this.less(a[p],a[i]))break;[a[p],a[i]]=[a[i],a[p]];i=p;}}
+ less(a,b){return a.f<b.f||(a.f===b.f&&a.serial<b.serial);}
+ pop(){const a=this.a,r=a[0],last=a.pop();if(a.length){a[0]=last;let i=0;while(true){let j=i*2+1;if(j>=a.length)break;if(j+1<a.length&&this.less(a[j+1],a[j]))j++;if(this.less(a[i],a[j]))break;[a[i],a[j]]=[a[j],a[i]];i=j;}}return r;}
+ get length(){return this.a.length;}
+}
+function stateKey(w,s){return `${s.x},${s.y},${w.resources?s.energy:0},${w.resources?s.heat:0},${+s.key}`;}
+function clearance(w,s){let d=4;for(let x=s.x-3;x<=s.x+3;x++)for(let y=s.y-3;y<=s.y+3;y++)if(blocked(w,s,x,y))d=Math.min(d,Math.hypot(x-s.x,y-s.y));return d;}
+function plan(w,start,models,policy,c,target=start.goal){
+ const learn=['learned','risk'].includes(policy),risk=policy==='risk',h=new Heap(),best=new Map(),parent=new Map(),states=new Map();
+ const vectors=Object.fromEntries(actions.map(a=>[a.id,predicted(a,models,learn)]));
+ const ratio=Math.min(...actions.filter(a=>norm(vectors[a.id])>0&&(a.id!=='l'||w.risky)).map(a=>a.cost/norm(vectors[a.id])));
+ const heuristic=s=>distance([s.x,s.y],target)*ratio;
+ const key=stateKey(w,start);best.set(key,0);states.set(key,start);h.push({key,g:0,f:heuristic(start)});let expanded=0;
+ const clearCache=new Map();
+ while(h.length){
+  const node=h.pop();if(node.g>best.get(node.key)+1e-9)continue;const s=states.get(node.key);
+  if(goalReached(w,s,target)){
+   const result=[];let k=node.key;while(parent.has(k)){const p=parent.get(k);result.push({action:p.action,state:clone(states.get(k))});k=p.from;}result.reverse();return {status:'ready',path:result,cost:node.g,expanded};
+  }
+  if(expanded>=c.searchBudget)return {status:'search_budget',path:[],expanded};expanded++;
+  for(const a of actions){
+   if(availability(w,s,a))continue;const v=vectors[a.id];if(norm(a.v)>0&&(norm(v)===0||!segmentFree(w,s,...v)))continue;
+   const n=transition(w,s,a,v),nk=stateKey(w,n);if(nk===node.key)continue;
+   let penalty=0;
+   if(risk&&norm(a.v)>0){const cv=covariance(models[a.id]),trace=Math.max(0,cv[0]+cv[2]);const ck=`${n.x},${n.y},${+n.key}`;if(!clearCache.has(ck))clearCache.set(ck,clearance(w,n));penalty=c.riskWeight*trace*(1+2/(.5+clearCache.get(ck)));}
+   const ng=node.g+a.cost+penalty;
+   if(ng+1e-9<(best.get(nk)??Infinity)){best.set(nk,ng);parent.set(nk,{from:node.key,action:a.id});states.set(nk,n);h.push({key:nk,g:ng,f:ng+heuristic(n)});}
+  }
+ }
+ return {status:'no_path',path:[],expanded};
+}
+// Counter-based common random outcomes: seed/action/attempt/context, not mutable shared RNG.
+function uniform(...parts){let x=2166136261;for(const ch of parts.join('|')){x^=ch.charCodeAt(0);x=Math.imul(x,16777619);}x^=x>>>16;x=Math.imul(x,0x7feb352d);x^=x>>>15;x=Math.imul(x,0x846ca68b);return ((x^(x>>>16))>>>0)/4294967296;}
+function actualEffect(w,a,c,attempt,k){
+ let v=[...a.v];if(w.bias&&a.id==='a')v=[1,-1];
+ if(w.drift&&k>=12&&a.id==='a')v=[0,1];
+ if((w.bias||(w.drift&&k>=12))&&a.id==='b')v=[1,0];
+ if(w.risky&&a.id==='l'){
+  const u=uniform(c.seed,a.id,attempt,'lateral');if(u<.35*c.noiseScale)v=[2,2];else if(u<.7*c.noiseScale)v=[2,-2];
+ }
+ return v;
+}
+function greedy(w,s,models){
+ const allowed=actions.filter(a=>!availability(w,s,a)&&(norm(a.v)===0||segmentFree(w,s,...a.v)));
+ if(w.resources){if(s.heat>=w.heatMax||inside([s.x,s.y],s.goal)&&s.heat>w.goalHeat)return allowed.find(a=>a.id==='i');if(s.energy<=2){const charge=allowed.find(a=>a.id==='j');if(charge)return charge;}}
+ let candidate=null,best=-Infinity;
+ for(const a of allowed){if(norm(a.v)===0){if(a.id==='k')return a;continue;}const d=distance([s.x+a.v[0],s.y+a.v[1]],s.goal),score=(distance([s.x,s.y],s.goal)-d)/a.cost;if(score>best){best=score;candidate=a;}}
+ return candidate;
+}
+function episode(options={},policy='risk'){
+ const c=config(options);if(!policies.some(p=>p.id===policy))throw Error('未知策略');
+ const w=spec(c),models=prior(),counts={},records=[],initialModel=clone(models);let s=initial(w),queue=[],status=null,replans=0,expanded=0,collisions=0,cost=0,modelResets=0,planMs=0,nominalPath=[],initialPlanStatus=null;
+ const visits=new Map();let force='initial';
+ for(let k=0;k<c.maxSteps;k++){
+  if(goalReached(w,s)){status='reached';break;}
+  const event=[];if(w.goalChange&&k===6){s={...s,goal:[18,19,12,13],goalVersion:2};queue=[];force='goal_changed';event.push('目标更新 v2，作废旧计划');}
+  let a,planned=null,trigger=force;force=null;
+  if(policy==='greedy')a=greedy(w,s,models);
+  else {
+   if(queue.length){const next=actions.find(a=>a.id===queue[0].action),v=predicted(next,models,['learned','risk'].includes(policy));if(availability(w,s,next)||norm(next.v)>0&&!segmentFree(w,s,...v)){queue=[];trigger='precondition_changed';}}
+   if(!queue.length){
+    const t=typeof performance!=='undefined'?performance.now():Date.now(),p=plan(w,s,models,policy,c);planMs+=(typeof performance!=='undefined'?performance.now():Date.now())-t;expanded+=p.expanded;replans++;trigger=trigger||'plan_exhausted';
+    if(initialPlanStatus===null){initialPlanStatus=p.status;nominalPath=[[s.x,s.y],...p.path.map(n=>[n.state.x,n.state.y])];}
+    if(p.status!=='ready'){status=p.status;break;}queue=p.path;
+   }
+   planned=queue.shift();a=actions.find(a=>a.id===planned.action);
+  }
+  if(!a){status='no_available_action';break;}
+  const before=clone(s),why=availability(w,s,a);if(why){status='guard_reject';break;}
+  const predictedV=predicted(a,models,['learned','risk'].includes(policy)),pred=transition(w,s,a,predictedV);
+  const attempt=counts[a.id]=(counts[a.id]||0)+1,v=actualEffect(w,a,c,attempt,k);
+  let accepted=true;
+  if(norm(a.v)>0&&!segmentFree(w,s,...v)){collisions++;accepted=false;s=transition(w,s,a,[0,0]);event.push('实际位移撞入障碍：模拟执行拒绝');}
+  else s=transition(w,s,a,v);
+  s.stateVersion++;cost+=a.cost;
+  // Learn only uncensored observed effects. Rejected collisions are not zero displacement samples.
+  const meanBefore=[...models[a.id].mean];let reset=false;
+  if(accepted&&norm(a.v)>0&&['learned','risk'].includes(policy)){reset=updateModel(models[a.id],v,true);if(reset){modelResets++;event.push('残差检测触发该动作模型重置');}}
+  const residual=norm([s.x-pred.x,s.y-pred.y]),pathError=planned?norm([s.x-planned.state.x,s.y-planned.state.y]):residual;
+  if(pathError>c.replanThreshold||!accepted||reset){queue=[];force=reset?'model_reset':'prediction_error';}
+  if(accepted&&['learned','risk'].includes(policy)&&norm(models[a.id].mean.map((x,i)=>x-meanBefore[i]))>.22){queue=[];force=force||'model_updated';}
+  const rec={k:k+1,before,action:a.id,actionName:a.name,cost:a.cost,totalCost:cost,expected:[pred.x,pred.y],proposed:[before.x+v[0],before.y+v[1]],actual:clone(s),accepted,residual,pathError,replanReason:trigger||null,events:event,models:clone(models),available:actions.map(a=>({id:a.id,reason:availability(w,s,a)}))};records.push(rec);
+  const vk=stateKey(w,s)+'|'+s.goalVersion;visits.set(vk,(visits.get(vk)||0)+1);if(visits.get(vk)>=7){status='stalled';break;}
+ }
+ if(!status)status=goalReached(w,s)?'reached':'step_budget';
+ return {policy,status,steps:records.length,totalCost:cost,collisions,replans,expanded,planningMs:planMs,modelResets,config:c,world:w,initial:initial(w),initialModels:initialModel,initialPlanStatus,nominalPath,final:clone(s),models,records};
+}
+function compare(options={}){const c=config(options);return {config:c,runs:policies.map(p=>episode(c,p.id))};}
+const api={actions,scenarios,policies,defaults,config,spec,initial,projection,distance,inside,blocked,segmentFree,availability,goalReached,prior,covariance,updateModel,predicted,transition,plan,uniform,actualEffect,episode,compare};
+if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Advanced=api;
+})(typeof globalThis!=='undefined'?globalThis:this);
+</script><script>
+'use strict';const $=s=>document.getElementById(s),NS='http://www.w3.org/2000/svg',colors=['var(--s1)','var(--s2)','var(--s3)','var(--s4)'];
+const labels={reached:'到达并通过验收',stalled:'重复状态停滞',no_available_action:'无可用动作',no_path:'当前模型无路',search_budget:'搜索预算耗尽',step_budget:'执行步数耗尽',guard_reject:'执行前提拒绝'};
+const reasons={initial:'初始规划',plan_exhausted:'计划耗尽',prediction_error:'预测偏差',model_updated:'模型更新',model_reset:'动作模型重置',precondition_changed:'前提变化',goal_changed:'目标版本变化'};
+let experiment,active='risk',cursor=0,timer=null,selectedAction='b';
+function element(tag,attrs={},text){const n=document.createElementNS(NS,tag);for(const [k,v]of Object.entries(attrs))n.setAttribute(k,v);if(text!==undefined)n.textContent=text;return n;}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='播放';}
+function current(){const r=experiment.runs.find(r=>r.policy===active),idx=Math.min(cursor,r.steps),rec=idx?r.records[idx-1]:null;return {r,idx,rec,s:rec?rec.actual:r.initial,models:rec?rec.models:r.initialModels};}
+function options(){return {scenario:$('scenario').value,seed:+$('seed').value,riskWeight:+$('riskWeight').value,noiseScale:+$('noiseScale').value,replanThreshold:+$('replanThreshold').value,searchBudget:+$('searchBudget').value};}
+function update(){stop();try{experiment=Advanced.compare(options());$('error').textContent='';cursor=0;$('scenarioDescription').textContent=Advanced.scenarios.find(s=>s.id===$('scenario').value).desc;for(const [a,b]of [['riskValue','riskWeight'],['noiseValue','noiseScale'],['thresholdValue','replanThreshold']])$(a).textContent=$(b).value;render();}catch(e){$('error').textContent=e.message;}}
+function select(p){stop();active=p;$('policy').value=p;render();}
+function drawSpace(){const {r,s,rec}=current(),w=r.world,svg=$('space'),width=svg.clientWidth,height=svg.clientHeight,m={l:34,r:15,t:24,b:36};svg.replaceChildren();svg.setAttribute('viewBox',`0 0 ${width} ${height}`);
+ const scale=Math.min((width-m.l-m.r)/w.width,(height-m.t-m.b)/w.height),left=(width-w.width*scale+m.l-m.r)/2,top=(height-w.height*scale+m.t-m.b)/2;
+ const x=v=>left+(v+.5)*scale,y=v=>top+(w.height-v-.5)*scale;
+ svg.append(element('rect',{x:left,y:top,width:w.width*scale,height:w.height*scale,fill:'none',stroke:'var(--border)'}));
+ for(let v=0;v<w.width;v+=width<500?5:4){svg.append(element('text',{x:x(v),y:top+w.height*scale+18,'text-anchor':'middle'},v));}
+ for(let v=0;v<w.height;v+=4)svg.append(element('text',{x:left-8,y:y(v)+4,'text-anchor':'end'},v));
+ svg.append(element('text',{x:left,y:top-8},'y'));svg.append(element('text',{x:left+w.width*scale,y:height-3,'text-anchor':'end'},'x / 网格单位'));
+ for(const [ox,oy]of w.obstacles)svg.append(element('rect',{x:x(ox)-scale/2,y:y(oy)-scale/2,width:scale,height:scale,fill:'var(--wall)'}));
+ const g=s.goal,gw=Math.max(1,g[1]-g[0]+1),gh=Math.max(1,g[3]-g[2]+1);
+ svg.append(element('rect',{x:x(g[0])-scale/2,y:y(g[3])-scale/2,width:gw*scale,height:gh*scale,fill:'var(--s4)','fill-opacity':'.13',stroke:'var(--s4)'}));
+ svg.append(element('text',{x:x(g[0])-2,y:y(g[3])-scale/2-5},s.goalVersion>1?'目标 v2':'目标 B'));
+ if(w.region){const p=Advanced.projection(w.start,g),px=x(p[0]),py=y(p[1]);svg.append(element('path',{d:`M${px-4} ${py-4}L${px+4} ${py+4}M${px-4} ${py+4}L${px+4} ${py-4}`,stroke:'var(--bad)','stroke-width':2}));}
+ if(w.gate){svg.append(element('rect',{x:x(10)-scale/2,y:y(5)-scale/2,width:scale,height:scale,fill:s.key?'var(--s4)':'var(--bad)','fill-opacity':'.7'}));svg.append(element('rect',{x:x(w.switch[0])-4,y:y(w.switch[1])-4,width:8,height:8,fill:'var(--s3)'}));svg.append(element('text',{x:x(w.switch[0])-9,y:y(w.switch[1])+20},'开关'));}
+ if(w.resources)for(const p of w.stations){svg.append(element('circle',{cx:x(p[0]),cy:y(p[1]),r:Math.max(5,scale*.45),stroke:'var(--s3)',fill:'none','stroke-width':2}));svg.append(element('text',{x:x(p[0]),y:y(p[1])+4,'text-anchor':'middle'},'充'));}
+ const nominal=experiment.runs.find(r=>r.policy==='fixed').nominalPath;
+ if(nominal.length)svg.append(element('polyline',{points:nominal.map(p=>`${x(p[0])},${y(p[1])}`).join(' '),fill:'none',stroke:'var(--muted)','stroke-width':1,'stroke-dasharray':'4 4'}));
+ experiment.runs.forEach((run,i)=>{const points=[run.initial,...run.records.slice(0,cursor).map(p=>p.actual)],selected=run.policy===active;svg.append(element('polyline',{points:points.map(p=>`${x(p.x)},${y(p.y)}`).join(' '),fill:'none',stroke:colors[i],'stroke-width':selected?2.8:1.3,opacity:selected?1:.45}));const p=points.at(-1);svg.append(element('circle',{cx:x(p.x),cy:y(p.y),r:selected?4.5:2.5,fill:colors[i]}));});
+ svg.append(element('text',{x:x(w.start[0])-10,y:y(w.start[1])+19},'A'));
+ if(rec){svg.append(element('circle',{cx:x(rec.expected[0]),cy:y(rec.expected[1]),r:6,fill:'none',stroke:'var(--fg)','stroke-dasharray':'2 2'}));if(!rec.accepted){const px=x(rec.proposed[0]),py=y(rec.proposed[1]);if(rec.proposed[0]>=0&&rec.proposed[0]<w.width&&rec.proposed[1]>=0&&rec.proposed[1]<w.height)svg.append(element('path',{d:`M${px-4} ${py-4}l8 8m0 -8l-8 8`,stroke:'var(--bad)','stroke-width':2}));}}
+}
+function drawActions(){const {r,s,models}=current(),svg=$('actionspace'),width=svg.clientWidth,height=svg.clientHeight;svg.replaceChildren();svg.setAttribute('viewBox',`0 0 ${width} ${height}`);
+ const a=Advanced.actions.find(a=>a.id===selectedAction),m=models[a.id],cov=Advanced.covariance(m),reason=Advanced.availability(r.world,s,a),fmt=v=>'('+v.map(x=>x.toFixed(2)).join(', ')+')';
+ const disc=Math.sqrt((cov[0]-cov[2])**2+4*cov[1]**2),major=Math.sqrt(Math.max(0,(cov[0]+cov[2]+disc)/2)),minor=Math.sqrt(Math.max(0,(cov[0]+cov[2]-disc)/2)),angle=.5*Math.atan2(2*cov[1],cov[0]-cov[2]);
+ const extent=Math.max(2.4,Math.hypot(...m.mean)+2*major),cx=width/2,cy=height/2,scale=Math.min(width,height)/(2*extent+1);
+ if(Math.hypot(...a.v)>0)svg.append(element('ellipse',{cx:cx+m.mean[0]*scale,cy:cy-m.mean[1]*scale,rx:2*major*scale,ry:2*minor*scale,transform:`rotate(${-angle*180/Math.PI} ${cx+m.mean[0]*scale} ${cy-m.mean[1]*scale})`,fill:'var(--s1)','fill-opacity':'.10',stroke:'var(--s1)','stroke-width':1,'data-covariance':'true'}));
+ svg.append(element('line',{x1:12,x2:width-12,y1:cy,y2:cy,stroke:'var(--border)'}));svg.append(element('line',{x1:cx,x2:cx,y1:12,y2:height-12,stroke:'var(--border)'}));
+ function arrow(v,color,dashed=false,wide=false){const end=[cx+v[0]*scale,cy-v[1]*scale],angle=Math.atan2(-v[1],v[0]),len=6;svg.append(element('line',{x1:cx,y1:cy,x2:end[0],y2:end[1],stroke:color,'stroke-width':wide?2.5:1.2,'stroke-dasharray':dashed?'3 3':'none'}));if(Math.hypot(...v)>.05)svg.append(element('path',{d:`M${end[0]-len*Math.cos(angle-.5)} ${end[1]-len*Math.sin(angle-.5)}L${end[0]} ${end[1]}L${end[0]-len*Math.cos(angle+.5)} ${end[1]-len*Math.sin(angle+.5)}`,fill:'none',stroke:color}));}
+ for(const a of Advanced.actions.filter(a=>Math.hypot(...a.v)>0&&(a.id!=='l'||r.world.risky))){const allowed=!Advanced.availability(r.world,s,a),color=a.id===selectedAction?'var(--s1)':allowed?'var(--s4)':'var(--muted)';arrow(a.v,'var(--muted)',true);arrow(models[a.id].mean,color,false,a.id===selectedAction);const v=a.v;svg.append(element('text',{x:cx+v[0]*scale*1.18+(v[0]===0?8:0),y:cy-v[1]*scale*1.18+(v[1]===0?-8:0),'text-anchor':'middle'},a.id));}
+ const nonSpatial={i:'温度降低 3，电量和位置不变。',j:'电量恢复上限，位置不变。',k:'解锁标志设为真，位置不变。'};
+ $('actiondetail').textContent=`${a.id} · ${a.name}｜费用 ${a.cost}。${reason?'当前禁用：'+reason:'当前前提满足'}。${nonSpatial[a.id]||''}均值 Δ(x,y)=${fmt(m.mean)}；Σ(xx,xy,yy)=${fmt(cov)}；已观察 ${m.observed} 次，模型重置 ${m.resets} 次。`;
+ $('chips').replaceChildren();for(const a of Advanced.actions){const b=document.createElement('button');b.textContent=a.id;b.type='button';b.setAttribute('aria-label',a.id+' '+a.name);b.dataset.available=!Advanced.availability(r.world,s,a);b.dataset.selected=a.id===selectedAction;b.onclick=()=>{selectedAction=a.id;render();};$('chips').append(b);}
+ $('modelrows').innerHTML=Advanced.actions.map(a=>{const m=models[a.id];return `<tr><td>${a.id} ${a.name}</td><td>${fmt(a.v)}</td><td>${fmt(m.mean)}</td><td>${fmt(Advanced.covariance(m))}</td><td>${m.observed}</td><td>${Advanced.availability(r.world,s,a)||'满足（预测路径仍需校验）'}</td></tr>`;}).join('');
+}
+function drawDistance(){const svg=$('distance'),width=svg.clientWidth,height=svg.clientHeight,m={l:38,r:18,t:24,b:32};svg.replaceChildren();svg.setAttribute('viewBox',`0 0 ${width} ${height}`);const all=experiment.runs.flatMap(r=>[Advanced.distance([r.initial.x,r.initial.y],r.initial.goal),...r.records.map(p=>Advanced.distance([p.actual.x,p.actual.y],p.actual.goal))]);const ymax=Math.max(...all,1)*1.08,xmax=Math.max(...experiment.runs.map(r=>r.steps),1);const x=v=>m.l+v/xmax*(width-m.l-m.r),y=v=>height-m.b-v/ymax*(height-m.t-m.b);
+ for(let t=0;t<=3;t++){const d=Math.round(ymax*t/3);svg.append(element('line',{x1:m.l,x2:width-m.r,y1:y(d),y2:y(d),class:'axis'}));svg.append(element('text',{x:m.l-8,y:y(d)+4,'text-anchor':'end'},d));}
+ const count=width<500?3:5;for(let t=0;t<=count;t++){const k=Math.round(xmax*t/count);svg.append(element('text',{x:x(k),y:height-m.b+18,'text-anchor':'middle'},k));}
+ svg.append(element('text',{x:m.l,y:13},'距离 / 网格单位'));svg.append(element('text',{x:width-m.r,y:height-2,'text-anchor':'end'},'执行步'));
+ experiment.runs.forEach((r,i)=>{const data=[{k:0,d:Advanced.distance([r.initial.x,r.initial.y],r.initial.goal)},...r.records.slice(0,cursor).map(p=>({k:p.k,d:Advanced.distance([p.actual.x,p.actual.y],p.actual.goal)}))];svg.append(element('polyline',{points:data.map(p=>`${x(p.k)},${y(p.d)}`).join(' '),fill:'none',stroke:colors[i],'stroke-width':r.policy===active?2.5:1.2,opacity:r.policy===active?1:.5}));});
+}
+function render(){if(!experiment)return;const {r,s,rec,idx}=current();drawSpace();drawDistance();drawActions();
+ $('detail').textContent=rec?`第 ${idx} 步 · ${rec.action} ${rec.actionName}｜预测 (${rec.expected}) → 实际 (${s.x},${s.y})${rec.accepted?'':'，整步拒绝'}｜残差 ${rec.residual.toFixed(2)}${rec.replanReason?'｜'+reasons[rec.replanReason]:''}`:'第 0 步 · 尚未执行。空心圈为当前动作预测位置，× 为被拒绝的实际提议位置。';
+ $('stateline').innerHTML=`<span>目标版本 <strong>v${s.goalVersion}</strong></span><span>当前 ${idx>=r.steps?labels[r.status]:'执行中'}</span><span>累计费用 <strong>${(rec?rec.totalCost:0).toFixed(2)}</strong></span>${r.world.gate?'<span>门 '+(s.key?'已解锁':'未解锁')+'</span>':''}`;
+ $('resources').innerHTML=r.world.resources?`<div class="resource">电量 ${s.energy}/${r.world.energyMax} · 目标 ≥ ${r.world.goalEnergy}<div class="resourceprogress"><span style="width:${s.energy/r.world.energyMax*100}%;background:var(--s3)"></span></div></div><div class="resource">温度 ${s.heat}/${r.world.heatMax} · 目标 ≤ ${r.world.goalHeat}<div class="resourceprogress"><span style="width:${s.heat/r.world.heatMax*100}%;background:var(--s1)"></span></div></div>`:'';
+ $('events').innerHTML=r.records.slice(0,idx).flatMap(p=>[...(p.replanReason?[`步 ${p.k}：${reasons[p.replanReason]}`]:[]),...p.events.map(e=>`步 ${p.k}：${e}`)]).slice(-6).map(e=>`<li>${e}</li>`).join('')||'<li>尚无执行反馈。</li>';
+ $('comparison').replaceChildren();experiment.runs.forEach((run,i)=>{const tr=document.createElement('tr');tr.dataset.active=run.policy===active;tr.innerHTML=`<td><button type="button">${Advanced.policies[i].name}</button></td><td>${labels[run.status]}</td><td>${run.totalCost.toFixed(2)}</td><td>${run.steps}</td><td>${run.collisions}</td><td>${run.replans}</td>`;tr.querySelector('button').onclick=()=>select(run.policy);$('comparison').append(tr);});
+ const max=Math.max(...experiment.runs.map(r=>r.steps));$('next').disabled=cursor>=max;$('play').disabled=cursor>=max;
+}
+function advance(){cursor=Math.min(cursor+1,Math.max(...experiment.runs.map(r=>r.steps)));const rec=current().rec;if(rec)selectedAction=rec.action;render();if($('next').disabled)stop();}
+for(const s of Advanced.scenarios)$('scenario').add(new Option(s.name,s.id));$('scenario').value='gate';
+for(const p of Advanced.policies)$('policy').add(new Option(p.name,p.id));$('policy').value=active;
+$('legend').innerHTML=Advanced.policies.map((p,i)=>`<span><i class="swatch" style="border-color:${colors[i]}"></i>${p.name}</span>`).join('');
+for(const id of ['scenario','seed','riskWeight','noiseScale','replanThreshold','searchBudget'])$(id).addEventListener('change',update);
+$('policy').onchange=()=>select($('policy').value);$('next').onclick=()=>{stop();advance();};$('end').onclick=()=>{stop();cursor=Math.max(...experiment.runs.map(r=>r.steps));const rec=current().rec;if(rec)selectedAction=rec.action;render();};$('reset').onclick=()=>{stop();cursor=0;render();};$('play').onclick=()=>{if(timer){stop();return;}$('play').textContent='暂停';timer=setInterval(advance,280);};
+$('export').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(experiment,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='advanced-state-action-traces.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+new ResizeObserver(()=>render()).observe($('space'));update();
+</script></body></html>

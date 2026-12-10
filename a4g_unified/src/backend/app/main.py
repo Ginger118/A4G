@@ -93,7 +93,10 @@ async def validation_error(request: Request, exc: RequestValidationError):
     return await request_validation_exception_handler(request, exc)
 
 @app.get('/api/health')
-async def health(): return {'status':'ok','version':settings.version}
+async def health():
+    import os
+    return {'status':'ok','version':settings.version,'service':'a4g-unified',
+            'build':os.environ.get('A4G_SERVICE_BUILD','direct'),'live':settings.live}
 
 @app.get('/api/settings')
 async def configuration(user=Depends(actor)):
@@ -429,6 +432,29 @@ app.include_router(unified.build_router(actor))
 app.include_router(optimization.build_router(actor))
 app.include_router(local_demo.build_router(actor))
 app.include_router(reference.build_router(actor))
+from .workbench_assets import build_router as workbench_assets_router
+app.include_router(workbench_assets_router(actor))
+from .bos.installation import asset as bos_asset, sections_path
+from .section_trials import build_router as section_trials_router
+app.include_router(section_trials_router(actor))
+
+@app.get("/api/bos/sections")
+def bos_sections(user=Depends(actor)):
+    path = sections_path()
+    if not path.is_file():
+        raise HTTPException(404, "尚未导入本机断面")
+    return FileResponse(path, media_type="application/json", headers={"Cache-Control":"private, no-store"})
+
+@app.get("/api/bos/wave-catalogs/{name}")
+def bos_wave_catalog(name: str, user=Depends(actor)):
+    if name not in {"system-catalog", "modeling-catalog"}:
+        raise HTTPException(404, "目录不存在")
+    filename = name + ".json"
+    path = bos_asset(filename, "wave/" + filename)
+    if not path.is_file():
+        raise HTTPException(404, "本机 BOS 目录尚未安装")
+    return FileResponse(path, media_type="application/json", headers={"Cache-Control": "private, no-store"})
+
 app.mount("/wave", StaticFiles(directory=settings.root/"wave",html=True), name="unified-wave")
 
 dist=settings.root/'src/frontend/dist'

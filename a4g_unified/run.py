@@ -6,7 +6,7 @@ import sys
 
 ROOT=Path(__file__).resolve().parent
 parser=argparse.ArgumentParser(description='序流本地 Agent 工作空间')
-parser.add_argument('--port',type=int,default=8018)
+parser.add_argument('--port',type=int,default=53513)
 parser.add_argument('--use-authorized-deepseek-env',action='store_true',
                     help='明确授权后，复用环境中 ANTHROPIC_API_KEY；目的地址固定为 api.deepseek.com')
 parser.add_argument('--course',action='store_true',help='加载本机 .course.env，启用 MinIO、Milvus 和语义嵌入')

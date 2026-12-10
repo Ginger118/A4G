@@ -8,8 +8,8 @@
   "entry": "系统架构图.html",
   "evidence": "验证报告.pdf",
   "work": "@release_work/a4g/a4g_unified",
-  "command": "python3 start.py --port 53524",
-  "url": "http://127.0.0.1:53524/?view=harness",
+  "command": "python3 start.py --open",
+  "url": "http://127.0.0.1:53513/?view=harness",
   "reproduce_command": ".venv/bin/python verify_harness.py",
   "scope": "真实 ASGI、SQLite、MCP 子进程；模型及网页提供方替身；桌面原版补丁适配只读核对。"
 }
