@@ -74,6 +74,7 @@ class LayerScene {
     const svg = this.svg;
     let drag;
     const zoomAt = (factor, x, y) => {
+      this.stopTravel();
       const before = this.viewport();
       this.zoom = sceneClamp(this.zoom * factor, .78, 6);
       const after = this.viewport();
@@ -84,18 +85,16 @@ class LayerScene {
     svg.addEventListener('wheel', e => {
       e.preventDefault();
       const rect = svg.getBoundingClientRect();
-      if (this.mode === 'wave' && !this.focusId && !e.ctrlKey && (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY))) {
+      if (this.mode === 'wave' && !e.ctrlKey && !e.metaKey) {
         const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? rect.width : 1;
-        const delta = e.deltaX || e.deltaY;
-        this.pan[0] += delta * unit * this.viewport().w / rect.width;
-        this.draw();
+        this.travel(e.shiftKey ? e.deltaY : e.deltaX, e.shiftKey ? 0 : e.deltaY, unit * this.viewport().w / rect.width);
         return;
       }
       zoomAt(Math.exp(-e.deltaY * (e.deltaMode === 1 ? .035 : .002)), (e.clientX - rect.x) / rect.width, (e.clientY - rect.y) / rect.height);
     }, {passive:false});
     svg.addEventListener('pointerdown', e => {
       if (e.button !== 0 || !e.isPrimary) return;
-      this.suppressClick = false;
+      this.stopTravel();this.suppressClick = false;
       drag = {id:e.pointerId, x:e.clientX, y:e.clientY, pan:[...this.pan], yaw:this.yaw, pitch:this.pitch, rotate:this.mode === 'stack' && !e.shiftKey};
     });
     svg.addEventListener('pointermove', e => {
@@ -146,6 +145,7 @@ class LayerScene {
   }
 
   reset() {
+    this.stopTravel();
     this.zoom = 1;
     this.pan = [0, 0];
     this.yaw = stackHome.yaw;
@@ -155,7 +155,7 @@ class LayerScene {
 
   setMode(mode) {
     if (this.mode === mode) return;
-    this.mode = mode;
+    this.stopTravel();this.mode = mode;
     cancelAnimationFrame(this.frame);
     const start = performance.now(), from = this.mix, to = mode === 'stack' ? 1 : 0;
     this.zoom = 1;
@@ -169,18 +169,31 @@ class LayerScene {
     step(start);
   }
 
+  travel(dx, dy, unit) {
+    const view = this.viewport();
+    const widest = Math.max(1,...this.levels.map(row=>row.length));
+    const target = this.travelTarget || [...this.pan];
+    target[0] = sceneClamp(target[0]+dx*unit,-widest*75,widest*75);
+    target[1] = sceneClamp(target[1]+dy*unit,-view.h*.45,view.h*.45);
+    this.travelTarget = target;
+    if(this.travelFrame)return;
+    const step = () => {
+      const t = this.reduced.matches ? 1 : .19;
+      this.pan = this.pan.map((value,i)=>value+(target[i]-value)*t);
+      this.draw();
+      if(Math.hypot(target[0]-this.pan[0],target[1]-this.pan[1])>.1)
+        this.travelFrame=requestAnimationFrame(step);
+      else {this.travelFrame=null;this.travelTarget=null}
+    };
+    step();
+  }
+  stopTravel() {
+    cancelAnimationFrame(this.travelFrame);this.travelFrame=null;this.travelTarget=null;
+  }
   set(data) {
     const focusId = data.selected === 'grid' ? 'grid/' + data.station?.id : data.selected || null;
     if (focusId !== this.focusId) {
-      if (!this.focusId && focusId) {
-        this.overviewCamera = {pan:[...this.pan], zoom:this.zoom, yaw:this.yaw, pitch:this.pitch, mode:this.mode};
-      }
-      if (!focusId && this.overviewCamera?.mode === this.mode) {
-        this.pan = this.overviewCamera.pan;
-        this.zoom = this.overviewCamera.zoom;
-        this.yaw = this.overviewCamera.yaw;
-        this.pitch = this.overviewCamera.pitch;
-      }
+      this.landOnSelection = Boolean(focusId);
       this.focusId = focusId;
       this.focusStarted = performance.now();
       this.radarStarted = null;
@@ -486,31 +499,34 @@ class LayerScene {
     if(active && this.data.chain){
       center=[view.x+view.w*.75, view.y+view.h*.27];
     } else if (active) {
-      const origin = locations.get(active.node.id);
-      // A far-away result enters through its nearest edge. The overview camera
-      // keeps its exact place on the strip while the selected node opens.
-      const originX = sceneClamp(origin[0], view.x + view.w * .04, view.x + view.w * .96);
-      const originY = sceneClamp(origin[1], view.y + view.h * .05, view.y + view.h * .95);
-      center = [originX + (view.x + view.w / 2 - originX) * timing.approach,
-        originY + (view.y + view.h * .53 - originY) * timing.approach];
-      locations.set(active.node.id, center);
+      center = locations.get(active.node.id);
+      if(this.landOnSelection){
+        this.stopTravel();
+        this.landOnSelection=false;
+        const delta=center[0]-(view.x+view.w*.55);
+        if(Math.abs(delta)>1)this.travel(delta,0,1);
+      }
+      if(radar){
+        const radius = Math.min(100,view.w*this.zoom*.17,view.h*this.zoom*.15)/this.zoom;
+        center = [center[0],sceneClamp(center[1],radius+24/this.zoom,this.height-radius-20/this.zoom)];
+        for(const [key,point] of locations){
+          if(key===active.node.id)continue;
+          const dx=point[0]-center[0],dy=point[1]-center[1];
+          const gap=radius+42/this.zoom;
+          if(Math.abs(dy)<gap && Math.abs(dx)<gap){
+            point[0]+=(dx<0?-1:1)*(gap-Math.abs(dx))*(1-Math.abs(dy)/gap)*timing.progress;
+          }
+        }
+        locations.set(active.node.id,center);
+      }
     }
     this.drawTerrain();
-    if (this.waveSurface && active) {
-      const baseline = this.wavePoint(active.waveU, active.node.layer)[1];
-      const space = 1 + .14 * timing.progress;
-      this.waveSurface.setAttribute('transform', 'translate(0 ' + baseline + ') scale(1 ' + space + ') translate(0 ' + -baseline + ')');
-    } else this.waveSurface?.removeAttribute('transform');
-    this.groups.terrain.setAttribute('opacity', focused && !this.data.chain ? (1 - .83 * timing.approach).toFixed(3) : '1');
-    this.drawGrid(locations, focused);
-    if (focused && !this.data.chain) {
-      this.previewId = null;
-      this.groups.edges.replaceChildren();
-    } else this.drawEdges(locations);
+    this.drawGrid(locations);
+    this.drawEdges(locations);
     this.positionPoints(locations, active, radar);
     if (radar) {
       const radius = Math.min(this.axes.length === 1 ? 55 : this.axes.length === 2 ? 86 : 133,
-        view.w * this.zoom * .22, view.h * this.zoom * .23);
+        100, view.w * this.zoom * .17, view.h * this.zoom * .15);
       this.drawRadar(center, this.data.chain ? Math.min(87,radius) : radius, active.node, this.axes, timing.axisAge);
       if(this.data.chain){
         const pt=locations.get(active.node.id);
@@ -533,7 +549,8 @@ class LayerScene {
     for (const [from, to] of this.data.edges) {
       const a = locations.get(from), b = locations.get(to);
       if (!a || !b) continue;
-      const hovered = this.previewId && (from === this.previewId || to === this.previewId);
+      const highlight=this.focusId||this.previewId;
+      const hovered = highlight && (from === highlight || to === highlight);
       // Each station also fans out to the same RPC entries. Draw these cross-tier
       // relations on demand; the quiet overview follows adjacent tiers.
       if (!this.data.chain && !hovered && (this.previewId || Math.abs(this.byId.get(from).node.layer - this.byId.get(to).node.layer) > 1)) continue;
@@ -551,7 +568,7 @@ class LayerScene {
     const view = this.viewport(), candidates = [];
     for (const entry of this.entries) {
       const [x, y] = locations.get(entry.node.id), selected = entry === active;
-      const visible = this.focusId && !this.data.chain ? selected : x >= view.x && x <= view.x + view.w && y >= view.y && y <= view.y + view.h;
+      const visible = x >= view.x && x <= view.x + view.w && y >= view.y && y <= view.y + view.h;
       entry.g.style.display = visible ? '' : 'none';
       entry.g.setAttribute('tabindex', visible ? '0' : '-1');
       entry.g.setAttribute('aria-hidden', String(!visible));

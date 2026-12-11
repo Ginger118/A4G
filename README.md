@@ -1,5 +1,8 @@
 # 序流 A4G
 
+**当前交付 · 全景 KES 与同类实例对照**　[本机操作与验证](a4g_unified/docs/panoramic-wave/操作手册.md)。上一版 ef174b7。
+
+
 **当前三维工作台 · 2026-12-11**　[统一真实浪潮、折叠链路、KES 复验](a4g_unified/docs/unified-wave/操作手册.md) · [数据对照](a4g_unified/docs/unified-wave/数据对照.md) · [项目交接](项目入口与交接.md)。
 
 **12 月 11 日 · 原始视图恢复。** [Mac 项目入口与验收文档](项目入口与交接.md)。

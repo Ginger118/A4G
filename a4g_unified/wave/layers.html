@@ -23,7 +23,7 @@
 <label>目标<select id="goal-task"><option value="goal">字段可观测度 ≥ 60%</option><option value="output_ratio">同步机有功出力比 ≥ 60%</option><option value="load_peak">负荷合计峰值</option></select></label>
 <button id="kes">运行断面 KES</button>
 </div>
-<main><svg id="scene" viewBox="0 0 1000 740" role="group" aria-label="交互三维分层模型"><g id="terrain"></g><g id="grid"></g><g id="edges"></g><g id="points"></g><g id="radar"></g></svg></main>
+<main><svg id="scene" viewBox="0 0 1000 740" role="group" aria-label="交互三维分层模型"><g id="terrain"></g><g id="grid"></g><g id="edges"></g><g id="points"></g><g id="radar"></g></svg><section id="peers" aria-label="同类实例对照" hidden></section></main>
 <footer><span id="gesture"></span><span id="batch" role="status">读取断面…</span><button id="reset">视角复位</button></footer><output id="feedback" role="status"></output>
 <script defer src="ocean-data.js"></script><script defer src="layer-source.js"></script><script defer src="layer-type-fields.js"></script><script defer src="layer-network.js"></script><script defer src="layer-scene.js"></script><script defer src="known-arrivals.js"></script><script defer src="layers.js"></script>
 </body></html>

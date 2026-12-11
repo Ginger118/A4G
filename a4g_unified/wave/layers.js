@@ -32,6 +32,57 @@
   const peakKey='result/load-peak';
   const peakNode={id:peakKey,label:'负荷合计峰值',kind:'peak',layer:7};
   network.byId.set(peakKey,peakNode);
+  const goalNode={id:'result/goal',layer:7,kind:'goal',label:'断面目标'};
+  network.byId.set(goalNode.id,goalNode);
+  let goalReading=null;
+  const comparisons=new Map();
+  function renderPeers(node){
+    const panel=$('peers');panel.replaceChildren();panel.hidden=true;
+    const choices=byFamily.get(node?.e?.family);
+    if(running||mode!=='wave'||!choices||choices.length<2)return;
+    panel.hidden=false;
+    const family=node.e.family;
+    const slots=comparisons.get(family)||[];
+    comparisons.set(family,slots);
+    function target(key){
+      if(node.kind==='module'||node.kind==='record'){
+        const e=network.byId.get(key).e;
+        const match=source.refs(e,[source.tables[node.ref.ti].source]).find(r=>r.ti===node.ref.ti);
+        if(match)return node.kind+'/'+match.ti+'/'+match.ri;
+      }
+      return key;
+    }
+    function picker(key,label,onchange){
+      const line=add(panel,'label',label+' '),select=add(line,'select');
+      select.setAttribute('aria-label',label);
+      for(const item of choices)select.add(new Option(item.e.name,item.id));
+      select.value=key;select.onchange=()=>onchange(select.value);
+      return line;
+    }
+    function activate(key){
+      const slot=slots.indexOf(key);
+      if(slot!==-1)slots[slot]=node.e.key;
+      selectNode(target(key));
+    }
+    picker(node.e.key,'当前实例',activate);
+    slots.forEach((key,i)=>{
+      const line=picker(key,'对照 '+(i+1),next=>{const other=slots.indexOf(next);if(next!==node.e.key){if(other!==-1)slots[other]=key;slots[i]=next}refresh()});
+      const peer=network.byId.get(target(key));
+      const ref=peer.ref||source.refs(peer.e,['state','system'])[0];
+      if(ref){
+        const summary=add(line,'small');
+        source.recordReading(ref,tick).then(data=>{
+          if(!summary.isConnected)return;
+          const a=data.axes.find(a=>a.label.trim()==='T_J')||data.axes[0];
+          if(a)summary.textContent=a.label.trim()+' '+display(a.value);
+        }).catch(()=>{summary.textContent='读数不可用'});
+      }
+      btn(line,'展开',()=>activate(slots[i]));
+      btn(line,'移除',()=>{slots.splice(i,1);refresh()});
+    });
+    const next=choices.find(n=>n.id!==node.e.key&&!slots.includes(n.id));
+    if(next)btn(panel,'＋ 创建同类实体',()=>{slots.push(next.id);refresh()});
+  }
   const scene=new LayerScene(next=>{stop();selectNode(next)},s=>chooseStation(s),i=>{
     const row=host.querySelector('[data-axis="'+i+'"]');if(row){notify(sheetsOpen?'sources':id,sheetsOpen?'源工作表':current?.label);const section=row.closest('details');if(section)section.open=true;row.focus();row.scrollIntoView({block:'nearest'})}
   });
@@ -81,14 +132,24 @@
     const focus=detail;
     const nodes=[...projection.nodes];
     if(focus&&!projection.ids.has(focus.id))nodes.push(focus);
+    if(running?.sourceId){
+      const input=network.byId.get(running.sourceId);
+      if(input&&!nodes.includes(input))nodes.push(input);
+    }
+    if(mode==='wave')for(const key of comparisons.get(context?.family)||[]){
+      const peer=network.byId.get(key);if(peer&&!nodes.includes(peer))nodes.push(peer);
+    }
     if(peakReading&&!nodes.includes(peakNode))nodes.push(peakNode);
     const edges=peakReading?[...projection.edges,['space',peakKey],['time',peakKey]]:projection.edges;
-    return {nodes,edges,stations:source.stations,lines:source.lines,station:site,
+    const goalEdges=running?.sourceId&&id===goalNode.id?
+      [...edges,[running.sourceId,running.role+'-api'],[running.role+'-api',goalNode.id]]:edges;
+    return {nodes,edges:goalEdges,stations:source.stations,lines:source.lines,station:site,
       chain:mode==='stack',selected:focus?.id||nodeId,axes:preview?preview.axes:current?.axes};
   }
   function refresh(){
     $('reset').textContent=id||sheetsOpen?'返回全景':'视角复位';
-    $('gesture').textContent=id?'Esc 返回全景':mode==='stack'?'拖动旋转 · Shift 拖动平移 · 滚轮缩放':'左右拖动浏览 · 点选节点展开';
+    renderPeers(network.byId.get(id));
+    $('gesture').textContent=mode==='stack'?'拖动旋转 · Shift 拖动平移 · 滚轮缩放':'拖动浏览 · 滚动换层 · 捏合缩放';
     scene.set(graph());
   }
   function send(type,props={}){
@@ -192,6 +253,7 @@
   }
   async function reading(){
     const n=network.byId.get(id),kind=n?.kind||'grid',ref=pickField();
+    if(id===goalNode.id&&goalReading)return goalReading;
     if(id===peakKey&&peakReading)return peakReading;
     return readSelected(n,kind,ref,device,station,tick,member,id);
   }
@@ -448,6 +510,9 @@
   $('device').onchange=()=>{stop();if($('device').value)selectNode($('device').value);else overview(true)};
   $('tick').onchange=()=>{stop();tick=Math.min(source.periods,Math.max(1,Math.floor(+$('tick').value)||1));$('tick').value=tick;clearStaleReceipt(device);if(sheetsOpen){browse(inspectedSheet.ti,inspectedSheet.ri)}else if(id)selectNode(id)};
   $('reset').onclick=()=>overview();
+  $('scene').addEventListener('click',event=>{
+    if(id&&!running&&!scene.suppressClick&&!event.target.closest('[data-node],[data-grid],[data-radar],[role=button]'))overview();
+  });
   function escapeFocus(event){
     if(event.key==='Escape'&&(id||sheetsOpen)&&!event.defaultPrevented){
       event.preventDefault();overview();$('scene').focus({preventScroll:true});
@@ -465,7 +530,7 @@
   }
   function clearStaleReceipt(context,force=false){
     if(!lastScope||running||(!force&&lastScope.entity===context?.key&&lastScope.tick===tick))return;
-    lastScope=null;peakReading=null;if(id===peakKey){id=null;current=null}
+    lastScope=null;peakReading=null;goalReading=null;if(id===peakKey||id===goalNode.id){id=null;current=null}
     resetLedger('已取得字段');
     $('score-note').textContent='运行断面 KES 后可查看本次采集的原值和出处。';$('feedback').textContent='';
   }
@@ -479,8 +544,15 @@
     const index=current?.axes?.findIndex(a=>a.ref?.ti===output.ti&&a.ref?.ri===output.ri&&a.ref?.fi===output.fi);
     const axis=radar&&index>=0?radar.parentNode.querySelector('[data-axis-index="'+index+'"] .reading'):null;
     const rect=(axis||radar||point)?.getBoundingClientRect(),sceneRect=$('scene').getBoundingClientRect();
-    if(rect?.width&&rect.right>0&&rect.left<innerWidth){
-      return {x:(rect.left+rect.right)/2,y:(rect.top+rect.bottom)/2};
+    if(rect?.width){
+      return {x:Math.max(sceneRect.left+8,Math.min(sceneRect.right-8,(rect.left+rect.right)/2)),
+        y:Math.max(sceneRect.top+8,Math.min(sceneRect.bottom-8,(rect.top+rect.bottom)/2))};
+    }
+    const pos=scene.edgeLocations?.get('record/'+output.ti+'/'+output.ri);
+    if(pos){
+      const projected=new DOMPoint(...pos).matrixTransform($('scene').getScreenCTM());
+      return {x:Math.max(sceneRect.left+8,Math.min(sceneRect.right-8,projected.x)),
+        y:Math.max(sceneRect.top+8,Math.min(sceneRect.bottom-8,projected.y))};
     }
     return {x:sceneRect.left+sceneRect.width/2,y:sceneRect.top+sceneRect.height/2};
   }
@@ -525,25 +597,27 @@
     const breakdown=physical?'':result.axes.map(a=>a.label+' '+percent(100*a.weight)+'（'+a.fields.map(f=>f.label).join('、')+'）').join('；');
     $('score-note').textContent=formula+breakdown;
     eventMessage(run,result.name+' · 时点 '+at+' · 目标 '+result.goal+' ≥ '+percent(result.threshold)+'。'+formula);
+    goalNode.label=result.goal;
+    const observed=new Set();
+    function updateGoal(){
+      const axes=physical?[{label:'有功出力比',value:null,unit:'%',r:null}]:result.axes.map(a=>{
+        const count=a.fields.filter(f=>observed.has(f.key)).length;
+        const fraction=count/a.fields.length;
+        return {label:a.label,value:Number((fraction*100).toFixed(2)),unit:'%',r:fraction};
+      });
+      goalReading={label:result.goal,notes:[formula],axes,rows:[]};
+      id=goalNode.id;current=goalReading;refresh();
+    }
+    updateGoal();
     for(const event of result.events){
       if(running!==run)return;
-      const actionId=event.role+'-api';
-      if(!sheetsOpen&&network.byId.has(actionId)){
-        await selectNode(actionId,false);
-        $('feedback').textContent=event.label+' · '+event.method+'（本机取数）';
-        if(!matchMedia('(prefers-reduced-motion: reduce)').matches)await new Promise(resolve=>setTimeout(resolve,340));
-      }
+      $('feedback').textContent=event.label+' · '+event.method+'（本机取数）';
       const readings=[];
       for(const output of event.outputs){
         if(running!==run)return;
-        const ref='record/'+output.ti+'/'+output.ri;
-        if(id!==ref){
-          if(sheetsOpen){
-            id=ref;current=await source.recordReading({ti:output.ti,ri:output.ri},tick);
-            if(running!==run)return;refresh();
-          }else await selectNode(ref,false);
-        }
+        run.role=event.role;run.sourceId='record/'+output.ti+'/'+output.ri;refresh();
         if(!await flyReading(run,output))return;
+        observed.add(output.key);updateGoal();
         // Reference the full source in the ledger; keep the event text compact.
         readings.push(output.label+' = '+display(output.value));
       }
@@ -556,7 +630,9 @@
       key+' = '+display(r?.value)+(r?.unit?' '+r.unit:'')+(r?.sheet?'（'+r.sheet+' · 行 '+r.row+'）':'')).join('，'):
       result.axes.map(a=>a.label+' '+a.observed+'/'+a.fields.length+' × '+percent(100*a.weight)).join('，');
     const status=result.reached===true?'已达到':result.reached===false?'未达到':'待核';
-    if(running===run&&!sheetsOpen)await selectNode(run.prior||selected,false);
+    goalReading.notes.push(evidence,result.reason);
+    if(physical){const a=goalReading.axes[0];a.value=result.score;a.r=result.score==null?null:Math.max(0,Math.min(1,result.score/100))}
+    if(running===run&&!sheetsOpen)await render(false);
     return result.name+' · 时点 '+at+' · '+result.goal+' '+percent(result.score)+' / 目标 '+percent(result.threshold)+
       '（'+status+'）。'+formula+evidence+'。'+result.reason;
   }
@@ -623,6 +699,7 @@
     task=['load_peak','output_ratio'].includes(task)?task:'goal';
     $('goal-task').value=task;
     if(sheetsOpen&&inspectedSheet?.node)await selectNode(inspectedSheet.node.id,false);
+    sheetsOpen=false;id=null;current=null;revision++;refresh();
     const run={id:runId,task,prior:id,controller:new AbortController()};
     running=run;lastScope={entity:device?.key,tick};resetLedger('已取得字段');$('kes').textContent='停止 KES';$('feedback').textContent='正在读取本机断面…';
     try{

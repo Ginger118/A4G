@@ -1,0 +1,56 @@
+{
+  "sameFrame": true,
+  "tables": 47,
+  "sql": true,
+  "syn1": "100000",
+  "syn2": "6060",
+  "tiers": [
+    "7",
+    "6",
+    "5",
+    "4",
+    "3",
+    "2",
+    "1",
+    "0"
+  ],
+  "entity": "syn2",
+  "tick": 1,
+  "goal": "断面字段可观测度",
+  "threshold": 60,
+  "score": 60,
+  "events": [
+    {
+      "role": "identity",
+      "method": "GetBasicElement",
+      "known": 2,
+      "score": 20
+    },
+    {
+      "role": "state",
+      "method": "QueryElementState",
+      "known": 4,
+      "score": 40
+    },
+    {
+      "role": "dynamic",
+      "method": "QueryDeviceDynamicEquation",
+      "known": 7,
+      "score": 60
+    }
+  ],
+  "aggregateAxes": [
+    "最大限值比",
+    "平均限值比",
+    "越限占比"
+  ],
+  "ratioStatus": "unverified",
+  "peakContributors": 19,
+  "peak": 4375.634838854,
+  "peakTick": 19,
+  "framesWithFlights": 231,
+  "prematureArrivals": 0,
+  "intermediateRadars": 0,
+  "minimumVisibleNodes": 29,
+  "errors": []
+}

@@ -44,6 +44,36 @@ async function main(){
       await frame.locator('#scene[data-focus-phase="focused"]').waitFor();
       if(name==='syn2')await capture('radar');
     }
+    await frame.getByRole('button',{name:'＋ 创建同类实体'}).click();
+    await frame.locator('#peers small').filter({hasText:/T_J.*100000/}).waitFor();
+    await capture('peers');
+    const scene=frame.locator('#scene');
+    const viewport=()=>scene.evaluate(e=>[e.viewBox.baseVal.x,e.viewBox.baseVal.y,e.viewBox.baseVal.width]);
+    const bounds=await scene.boundingBox();
+    await p.mouse.move(bounds.x+bounds.width*.42,bounds.y+bounds.height*.45);
+    const startView=await viewport();
+    await p.mouse.wheel(240,0);
+    await p.waitForTimeout(450);
+    const scrolled=await viewport();
+    assert(scrolled[0]>startView[0]+20,'horizontal travel with an open radar');
+    await p.mouse.wheel(0,100);
+    await p.waitForTimeout(450);
+    assert((await viewport())[1]>scrolled[1]+10,'vertical layer travel');
+    await p.keyboard.down('Control');
+    await p.mouse.wheel(0,-100);
+    await p.keyboard.up('Control');
+    await p.waitForTimeout(150);
+    assert((await viewport())[2]<scrolled[2],'zoom at pointer');
+    await p.mouse.down();
+    const beforeDrag=await viewport();
+    await p.mouse.move(bounds.x+bounds.width*.48,bounds.y+bounds.height*.45,{steps:5});
+    await p.mouse.up();
+    assert((await viewport())[0]<beforeDrag[0]-5,'drag with an open radar');
+    await frame.getByRole('button',{name:'展开',exact:true}).click();
+    await frame.locator('.radar-axis[aria-label*="T_J"][aria-label*="100000"]').waitFor();
+    await frame.getByRole('button',{name:'展开',exact:true}).click();
+    await frame.locator('.radar-axis[aria-label*="T_J"][aria-label*="6060"]').waitFor();
+    await frame.getByRole('button',{name:'移除',exact:true}).click();
     const chosen=await state();
     await frame.getByRole('button',{name:'折叠链路'}).click();
     await frame.locator('html[data-model=stack]').waitFor();
@@ -68,10 +98,14 @@ async function main(){
     await frame.locator('html[data-model=wave]').waitFor();
     await button('对话').click();
     await frame.locator('#scene').evaluate(()=>{
-      window.flyFrames=0;window.early=0;
+      window.flyFrames=0;window.early=0;window.wrongRadar=0;window.minContext=Infinity;
       const observe=()=>{
         const flying=[...document.querySelectorAll('.known-field-flight')];
-        if(flying.length)window.flyFrames++;
+        if(flying.length){
+          window.flyFrames++;
+          if(document.querySelector('[data-radar]')?.dataset.radar!=='result/goal')window.wrongRadar++;
+          window.minContext=Math.min(window.minContext,document.querySelectorAll('[data-node][aria-hidden=false]').length);
+        }
         const arrived=new Set([...document.querySelectorAll('#known-list li')].map(e=>e.dataset.fieldKey));
         window.early+=flying.filter(e=>arrived.has(e.dataset.fieldKey)).length;
         if(!window.sampleDone)requestAnimationFrame(observe);
@@ -84,8 +118,8 @@ async function main(){
     await frame.locator('.known-field-flight').first().waitFor({state:'attached'});await capture('flight');
     await frame.locator('#known-count').filter({hasText:/K = 7.*60%/}).waitFor();
     await p.locator('.side-msg.event').filter({hasText:/syn2.*60%.*已达到/}).last().waitFor();
-    const samples=await frame.locator('#scene').evaluate(()=>{window.sampleDone=true;return [window.flyFrames,window.early]});
-    assert(samples[0]>0&&samples[1]===0);
+    const samples=await frame.locator('#scene').evaluate(()=>{window.sampleDone=true;return [window.flyFrames,window.early,window.wrongRadar,window.minContext]});
+    assert(samples[0]>0&&samples[1]===0&&samples[2]===0&&samples[3]>4,JSON.stringify(samples));
     assert.equal(await frame.locator('#known-list li').count(),7);
     assert.equal((await state()).stamp,before.stamp);
     await frame.locator('#known-count').click();await capture('score');
@@ -116,7 +150,7 @@ async function main(){
     fs.writeFileSync(path.join(out,'acceptance.json'),JSON.stringify({sameFrame:true,tables:data.tables.length,sql:true,
       syn1:'100000',syn2:'6060',tiers,entity:result.name,tick:result.tick,goal:result.goal,threshold:result.threshold,
       score:result.score,events:result.events.map(e=>({role:e.role,method:e.method,known:e.knownAfter,score:e.after})),
-      aggregateAxes,ratioStatus:ratio.status,peakContributors:19,peak:peak.result.value,peakTick:peak.result.period,framesWithFlights:samples[0],prematureArrivals:samples[1],errors},null,2));
+      aggregateAxes,ratioStatus:ratio.status,peakContributors:19,peak:peak.result.value,peakTick:peak.result.period,framesWithFlights:samples[0],prematureArrivals:samples[1],intermediateRadars:samples[2],minimumVisibleNodes:samples[3],errors},null,2));
     console.log('Passed unified workbook, entity radar, L0 projection, chat goal and arrivals.');
   }finally{await browser.close()}
 }
