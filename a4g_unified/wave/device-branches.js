@@ -96,7 +96,7 @@ function deviceBranchView(graph,changeFamily,onClose,focusRoot,animateMounts){
   if(!root.choices.length)el('p',card,'尚未取得此类设备的实例记录。');
   else button(card,'＋ 创建同类实体',()=>alter(root.slot,'add'),'add-peer');
   if(root.detail)el('p',card,root.detail,'source-note');
-  if(new URLSearchParams(location.search).get('toolbar')==='prototype')window.deviceWorkbookRows?.(card,root);
+  if(['prototype','original'].includes(new URLSearchParams(location.search).get('toolbar')))window.deviceWorkbookRows?.(card,root);
   const attrs=root.attributes&&graph.byId.get(root.attributes);
   if(attrs)table(disclosure(card,'L1 · 设备静态属性'),attrs.parameters);
   if(root.samples?.length)table(disclosure(card,'L1 · 有功观测（MW）'),root.samples);

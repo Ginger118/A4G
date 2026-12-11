@@ -13,6 +13,7 @@
     })().catch(error=>{loading=null;throw error});
     return loading;
   }
+  window.loadWaveSnapshot=load;
   // The historical topology has site labels but no export keys. Resolve only
   // a unique label; within the workbook all children join by stationId.
   window.stationExportLinks=async(parent,name)=>{
@@ -68,7 +69,11 @@
           }
         }
         const button=add(box,'button','查看该设备全部断面');
-        button.onclick=()=>window.parent.postMessage({type:'wave-inspect-exports',key:family[0].family+'/'+master.id},location.origin);
+        button.onclick=()=>{
+          if(window.originalSnapshot){
+            window.dispatchEvent(new CustomEvent('original-source-row',{detail:{table:family.find(t=>t.source==='identity').table,id:master.id}}));
+          }else window.parent.postMessage({type:'wave-inspect-exports',key:family[0].family+'/'+master.id},location.origin);
+        };
       }catch(error){caption.textContent='读取断面失败 · 再次展开可重试';delete box.dataset.loaded}
     });
   };

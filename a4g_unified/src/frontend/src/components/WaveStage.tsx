@@ -268,7 +268,7 @@ export default function WaveStage({sectionRequest,sectionTask,onSectionStart,onS
  const data=run||preview;
 
  const demo=displayDemo&&!!run;
- const src=modelView==='actions'?'/wave/model.html?embed=1&toolbar=actions&theme='+theme+(trace?'&run='+encodeURIComponent(trace):'')+'#actions':'/wave/layers.html?embed=1';
+ const src=modelView==='actions'?'/wave/model.html?embed=1&toolbar=actions&theme='+theme+(trace?'&run='+encodeURIComponent(trace):'')+'#actions' :'/wave/model.html?embed=1&toolbar=original&theme=light';
  useEffect(()=>{frame.current?.contentWindow?.postMessage({type:'layer-mode',mode:modelView},location.origin)},[ready,modelView]);
  useEffect(()=>{frame.current?.contentWindow?.postMessage({type:'layer-theme',theme},location.origin)},[ready,theme]);
  const previousTrace=useRef(trace);

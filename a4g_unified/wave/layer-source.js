@@ -140,7 +140,7 @@ class LayerSource extends OceanData {
     if(!ratios.length)return {...missing,rows,notes:[...notes,'无有效限值，保留观测原值。']};
     const sum=ratios.reduce((a,b)=>a+b,0);
     const values=[Math.max(...ratios),sum/ratios.length,100*ratios.filter(v=>v>100).length/ratios.length];
-    const axes=values.map((value,i)=>({label:labels[i],qualifier:'原值试算 · 单位待核',value:Number(value.toFixed(6)),unit:'%',max:i===2?100:Math.max(100,values[0]),
+    const axes=values.map((value,i)=>({label:labels[i],qualifier:'原值试算 · 单位待核',value:Number(value.toFixed(6)),rawValue:value,unit:'%',max:i===2?100:Math.max(100,values[0]),
       r:value/(i===2?100:Math.max(100,values[0])),note:'原值试算 · 假设状态和限值同单位 · 有效样本 '+ratios.length}));
     return {axes,rows,notes};
   }

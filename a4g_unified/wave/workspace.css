@@ -99,3 +99,15 @@ html.dedicated-actions #model-bar{display:none}html.dedicated-actions #action-sp
 .prototype-host[data-model=stack] #play-k-demo { display:none }
 @media(max-width:620px){html.prototype-host.embedded .map-controls .top{display:flex}}
 html.prototype-host.embedded #device-branch { top:calc(var(--work-bar) + 46px) }
+html.original-frame {--work-bar:0px}
+.original-frame[data-model=wave] #model-bar {display:none}
+.original-frame:is([data-model=stack],[data-model=sections]) {--work-bar:46px}
+.original-frame .original-modes {display:flex;gap:3px;order:0}
+.original-frame .original-modes button {font:inherit;border:1px solid #c9c3d6;background:white;color:#594573;border-radius:5px;padding:5px 9px}
+.original-frame .original-modes button[aria-pressed=true] {background:#594573;color:white}
+.original-frame .node .name,.original-frame .node>span {color:#60467e}
+.original-frame #map-instance .state-pick[aria-pressed=true] {background:#58439b;color:white}
+html.original-frame.embedded #device-branch {top:46px}
+.original-frame .map-controls {overflow-x:auto}
+.original-frame .map-controls>output {font-size:12px;white-space:nowrap}
+.original-frame #model-bar .wave-values-link {display:none}

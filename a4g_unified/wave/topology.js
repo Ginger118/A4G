@@ -259,6 +259,26 @@ window.addEventListener('a4g-catalog',({detail:{space,catalog}})=>{
  const modelBar=document.querySelector('#model-bar');
  if(new URLSearchParams(location.search).get('toolbar')==='actions')document.documentElement.classList.add('dedicated-actions');
  const prototype=new URLSearchParams(location.search).get('toolbar')==='prototype'&&parent!==window;
+ if(new URLSearchParams(location.search).get('toolbar')==='original'){
+   document.documentElement.classList.add('original-frame');
+   const controls=document.querySelector('.map-controls');
+   const modes=document.createElement('nav');modes.className='original-modes';
+   for(const mode of ['wave','stack']){
+     const button=modelBar.querySelector('[data-model="'+mode+'"]').cloneNode(true);
+     button.disabled=false;button.onclick=()=>parent.postMessage({type:'layer-select-mode',mode},location.origin);
+     modes.append(button);
+   }
+   controls.prepend(modes);
+   window.addEventListener('original-open-sheets',()=>showModel('sections'));
+   const sheets=document.createElement('button');sheets.textContent='源工作表';sheets.style.order='3';
+   sheets.onclick=()=>showModel('sections');controls.append(sheets);
+   window.addEventListener('message',event=>{
+     if(event.source===parent&&event.origin===location.origin&&event.data?.type==='layer-mode'&&['wave','stack'].includes(event.data.mode)){
+       showModel(event.data.mode);
+       for(const b of modes.children)b.setAttribute('aria-pressed',String(b.dataset.model===event.data.mode));
+     }
+   });
+ }
  if(prototype){
    document.documentElement.classList.add('prototype-host');
    document.getElementById('inspect-exports').onclick=()=>parent.postMessage({type:'wave-inspect-exports'},location.origin);
@@ -296,6 +316,7 @@ window.addEventListener('a4g-catalog',({detail:{space,catalog}})=>{
    button.onclick=()=>{
      const mode=button.dataset.model;
      if(parent===window && mode!==document.documentElement.dataset.model)history.pushState(null,'',hashes[mode]);
+     if(document.documentElement.classList.contains("original-frame")&&["wave","stack"].includes(mode))parent.postMessage({type:"layer-select-mode",mode},location.origin);
      showModel(mode);
    };
  }

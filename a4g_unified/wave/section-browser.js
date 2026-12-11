@@ -210,7 +210,7 @@
       const index=data.tables.findIndex(t=>t.table===field.table && t.records.length && (!field.column||t.fields.some(f=>f.column===field.column)));
       if(index>=0){
         const next=data.tables[index],prior=data.tables[tableIndex];
-        const ri=prior?.family===next.family?next.records.findIndex(r=>r.id===prior.records[recordIndex]?.id):-1;
+        const ri=field.id?next.records.findIndex(r=>r.id===field.id):prior?.family===next.family?next.records.findIndex(r=>r.id===prior.records[recordIndex]?.id):-1;
         if(Number.isInteger(field.period) && next.periods)period=Math.max(1,Math.min(field.period,next.periods));
         chooseTable(index,Math.max(0,ri),field.member||field.column);return;
       }
@@ -243,6 +243,7 @@
     }catch(e){data=null;root.textContent=e.message;button(root,'重新读取',load)}
     finally{loading=false}
   }
+  window.addEventListener('original-source-row',e=>{pendingField=e.detail;window.dispatchEvent(new Event('original-open-sheets'))});
   window.addEventListener('section-field',async e=>{
     const target=document.querySelector('#model-bar [data-model=sections]');
     if(target){pendingField=e.detail;target.click();return}

@@ -140,6 +140,8 @@ async function start(){
  const demoNodes=()=>nodes.filter(n=>n.id.startsWith('metric:')||n.id==='indicator:interplantACLine'||n.id==='model:interplantACLine');
  // Chart axes carry their own drill-down rows, including nodes without field groups.
  function nodeChart(n){
+   if(window.originalSnapshot&&!activeDemo&&['metric:space','metric:time'].includes(n.id))return window.originalSnapshot.axes(n.id.slice(7));
+   if(window.originalSnapshot&&!activeDemo&&n.id==='metric:spacetime')return ['time','space'].flatMap(scope=>window.originalSnapshot.axes(scope).map(a=>({...a,label:(scope==='time'?'时间':'空间')+' · '+a.label})));
    if(n.exportAxes?.length)return n.exportAxes;
    const defined=radarAxes(n).map((axis,i)=>({...axis,items:n.groups[i][1]}));
    if(n.axisValues?.some(Number.isFinite))return defined.filter((_,i)=>Number.isFinite(n.axisValues[i]));
@@ -256,6 +258,7 @@ async function start(){
  }
 
  function focusRoot(root){
+   window.originalSnapshot?.setRoot(root);
   select(root,'out');targetX=root.world;
   branch.controls(root);schedule();
  }
@@ -996,11 +999,12 @@ async function start(){
    if(n){select(n);showObservation(f)}
   }
  });
+ if(window.originalSnapshot)window.addEventListener('original-run-start',()=>$('#reset').click());
  if(!offline&&parent!==window)parent.postMessage({type:'wave-ready'},location.origin);
- if(offline){
+ if(offline||window.originalSnapshot){
   const first=byId.get('model:syn');
   if(first)focusRoot(first);
-  return;
+  if(offline)return;
  }
  let polling=false;
  setInterval(async()=>{

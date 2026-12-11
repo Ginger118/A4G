@@ -1,5 +1,8 @@
 # 序流 A4G
 
+**当前框架 · 白色双模式原版**　[打开与复验](a4g_unified/docs/original-frame/操作手册.md)。断面目标为时间或空间任一有效聚合指标严格大于 60%。下文旧字段可观测度属于先前实验。
+
+
 **当前交付 · 全景 KES 与同类实例对照**　[本机操作与验证](a4g_unified/docs/panoramic-wave/操作手册.md)。上一版 ef174b7。
 
 

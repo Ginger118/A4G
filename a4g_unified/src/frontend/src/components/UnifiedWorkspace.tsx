@@ -47,7 +47,7 @@ function ToolDialog({panel,onClose,children}:{panel:ToolPanel;onClose:()=>void;c
 }
 function isSectionCommand(text:string){
  const input=text.trim().replace(/\s+/g,'');
- return /^(?:请)?(?:运行|开始|执行|演示|启动|用)?(?:断面KES|KES断面)(?:演示|计算)?(?:负荷(?:合计)?峰值|(?:字段)?可观测度(?:达到|≥)?60[%％]|(?:同步机)?(?:有功)?出力占比(?:达到|≥)?60[%％])?[。！!]?$/i.test(input);
+ return /^(?:请)?(?:运行|开始|执行|演示|启动|用)?(?:断面KES|KES断面)(?:演示|计算)?(?:负荷(?:合计)?峰值|(?:时间|空间|时空)(?:或空间)?聚合(?:任一)?指标(?:大于|>)60[%％]|(?:同步机)?(?:有功)?出力占比(?:达到|≥)?60[%％])?[。！!]?$/i.test(input);
 }
 function EventMessage({text}:{text:string}){
  const [heading,...details]=text.split('\n');
@@ -214,7 +214,7 @@ export default function UnifiedWorkspace({modelView,onSelectMode,onToggleTheme,g
  function command(q:string){
   if(isSectionCommand(q)){
    if(sectionRequest)receiveDemo('section-busy:'+Date.now(),['断面 KES 正在运行，字段和结果将在此逐项显示。']);
-   else if(sectionReady)startSection(q.includes('峰值')?'load_peak':q.includes('出力')?'output_ratio':q.includes('可观测度')?'goal':'current');
+   else if(sectionReady)startSection(q.includes('峰值')?'load_peak':q.includes('出力')?'output_ratio':'current');
    else receiveDemo('section-help:'+Date.now(),[modelView!=='actions'?'断面数据加载中，请稍后再执行。':'请打开三维浪潮后执行断面 KES。']);
    return;
   }
