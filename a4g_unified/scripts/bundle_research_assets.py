@@ -164,6 +164,13 @@ def build_comparisons(workspace):
 
 
 def build(workspace, include_project):
+    if include_project:
+        for name in ("bos_domain_dictionary/index.html", "bos_action_dictionary/index.html",
+                     "bos_dual_lens/reference/原协议图谱.html"):
+            target = APP / "data/private/dictionaries" / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(workspace / name, target)
+            target.chmod(0o600)
     build_comparisons(workspace)
     groups = {**RESEARCH, **(PROJECT if include_project else {})}
     for group, (base, files) in groups.items():

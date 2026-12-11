@@ -243,7 +243,26 @@
     }catch(e){data=null;root.textContent=e.message;button(root,'重新读取',load)}
     finally{loading=false}
   }
-  window.addEventListener('section-field',e=>{pendingField=e.detail;document.querySelector('#model-bar [data-model=sections]').click()});
+  window.addEventListener('section-field',async e=>{
+    const target=document.querySelector('#model-bar [data-model=sections]');
+    if(target){pendingField=e.detail;target.click();return}
+    const host=window.frameElement?.closest('.immersive')?.querySelector('[data-wave-details]');
+    if(!host)return;
+    host.replaceChildren();const box=el(host,'section');el(box,'h2','断面字段');
+    host.dispatchEvent(new CustomEvent('wave-node-selected',{detail:{id:'section-field',name:'断面字段',reveal:true}}));
+    try{
+      const res=await fetch('/api/bos/sections',{credentials:'same-origin'});if(!res.ok)throw Error('断面读取失败');
+      const data=new OceanData(await res.json()),f=e.detail;
+      if(!box.isConnected)return;
+      const ti=data.tables.findIndex(t=>t.table===f.table&&t.fields.some(col=>col.key===f.member||col.column===f.column));
+      if(ti<0){el(box,'p','当前导出没有对应工作表或字段。');return}
+      const t=data.tables[ti],fi=t.fields.findIndex(col=>col.key===f.member||col.column===f.column);
+      const at=Math.max(1,Math.min(t.periods||1,f.period||1));
+      el(box,'p',t.sheet+' / '+t.fields[fi].key+(t.periods?' / 时点 '+at:''));
+      const values=await Promise.all(t.records.map((_,ri)=>data.at({ti,ri,fi},at)));
+      const table=el(box,'table');t.records.forEach((r,i)=>{const row=el(table,'tr');el(row,'th',r.name);el(row,'td',display(values[i]))});
+    }catch(err){box.textContent=err.message}
+  });
   window.addEventListener('a4g-catalog',({detail:{catalog}})=>{
     const types=new Set(catalog.sectionTypes);
     window.addSectionTypeLink=(parent,deviceType)=>{

@@ -44,7 +44,7 @@ function DictionaryFrame({tab,theme}:{tab:number;theme:string}){
     // Move the original heading and controls so their listeners remain attached.
     if(brand&&heading){
      const title=heading.querySelector('h1');
-     if(title)title.textContent='接口目录';
+     if(title && doc.body?.dataset.mode==='rpc')title.textContent='接口目录';
      brand.replaceWith(heading);
     }
    }
@@ -86,7 +86,7 @@ function FieldIntake(){
  }
  const locked=field.read_only||field.value_type==='structured';
  return <section className="bos-intake">{error&&<p role="alert">{error}</p>}{status&&<p role="status">{status}</p>}
-   <form className="bos-card" onSubmit={saveField}><h2>{editing?'字段详情与元数据':'增加本地字段'}</h2>
+   <form className="bos-card" onSubmit={saveField}><a href="/api/reference/bos_domain_dictionary/index.html" target="_blank" rel="noreferrer">查原始分层字段 ↗</a><h2>{editing?'字段详情与元数据':'增加本地字段'}</h2>
     {editing&&<><div className="bos-meta"><strong>{classLabels[field.state_class||'pending']}</strong> · {field.metadata_status||'local'}<br/>{field.id}<br/>{field.schema} · {field.go_type}</div><small>结构化字段与派生指标只读。原始定义保持可追溯。</small></>}
     <label>字段键<input required value={field.key} readOnly={editing} maxLength={140} placeholder="类型.State.字段名" onChange={e=>setField({...field,key:e.target.value})}/></label>
     <label>字段名称<input required value={field.label} disabled={locked} maxLength={100} onChange={e=>setField({...field,label:e.target.value})}/></label>

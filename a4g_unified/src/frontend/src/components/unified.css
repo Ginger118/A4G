@@ -318,3 +318,33 @@
 .wave-goal label { display: block; font-size: 11px; margin-top: 6px; }
 .wave-goal input { width: 76px; padding: 4px 6px; }
 .stage-optimization { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); font-size: 12px; }
+
+.workspace-chat-page { height: 100%; }
+.workspace-chat-page .side-messages { min-height: 4rem; }
+.workspace-chat-page .side-chat-empty { padding: 12px; }
+.side-tabs button:disabled { opacity: .45; cursor: default; }
+.conversation-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.conversation-tools button, .conversation-tools summary {
+  font: inherit;
+  font-size: 12px;
+  min-height: 30px;
+}
+.conversation-tools summary { cursor: pointer; padding: 6px; color: var(--fg-soft); }
+.conversation-tools details[open] { flex: 1 0 100%; }
+.conversation-tool-options { display: flex; flex-wrap: wrap; gap: 4px; }
+.conversation-tool-options button {
+  padding: 4px 8px;
+  cursor: pointer;
+  color: var(--fg);
+  background: var(--surface-raised);
+  border: 1px solid var(--stroke);
+  border-radius: var(--ef-radius-control);
+}
+.workspace-tool-dialog { width: min(510px,calc(100vw - 32px)); }
+.workspace-tool-dialog header { margin-bottom: 14px; }
+.workspace-tool-dialog .unified-panel { margin: 0 0 12px; }
+.workspace-tool-dialog .unified-panel label { display: grid; gap: 5px; margin-bottom: 12px; color: var(--fg-muted); }
+.workspace-tool-dialog .unified-panel :is(textarea, select) {
+  width: 100%; padding: 8px; background: var(--surface-page); color: var(--fg); border: 1px solid var(--stroke); border-radius: var(--ef-radius-control); font: inherit;
+}
+.workspace-tool-dialog .unified-panel textarea { min-height: 4em; resize: vertical; }

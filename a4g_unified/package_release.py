@@ -76,6 +76,9 @@ PUBLIC_FILES = {
     ),
     "data/evaluation/portable": ("报告复核.md", "断面统计.md", "线路限值.md"),
     "wave": (
+        "model.html", "model-entry.js", "node-exports.js", "node-exports.css", "layers.html", "layers.css", "layers.js", "layer-source.js", "layer-scene.js",
+        "layer-network.js", "layer-type-fields.js",
+        "ocean.css", "ocean-data.js", "ocean-graph.js", "ocean.js",
         "index.html",
         "action-space.css",
         "action-space.js",

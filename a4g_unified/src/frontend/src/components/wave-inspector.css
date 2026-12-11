@@ -118,3 +118,7 @@
 
 .wave-event-log { color: var(--fg-soft); font-size: 12px; margin-top: 12px; }
 .wave-event-log:has(ol:empty) { display: none; }
+
+.rail-modeling{display:flex;flex-direction:column;align-items:center;gap:3px}.rail-orchestration{padding-block:3px;border-block:1px solid var(--border)}
+.layer-readings{width:100%;border-collapse:collapse;font-size:12px}.layer-readings th,.layer-readings td{text-align:left;vertical-align:top;padding:5px 3px;border-bottom:1px solid var(--border);overflow-wrap:anywhere}.layer-readings td:nth-child(2){font-variant-numeric:tabular-nums}.layer-readings tr:focus{outline:2px solid var(--accent)}
+.workspace-wave-inspector select,.workspace-wave-inspector input{max-width:100%;min-width:0}.workspace-wave-inspector .layer-readings td{font-variant-numeric:tabular-nums}

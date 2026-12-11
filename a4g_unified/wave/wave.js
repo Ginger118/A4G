@@ -48,9 +48,37 @@ async function start(){
    if(typeof indicator[key]==='string')indicator[key]=indicator[key].replaceAll('教学','演示');
  }
  const fieldsByKey=new Map(space.fields.map(f=>[f.key,f]));
+ // A storage column and its registered Go field describe the same property
+ // when family, table role and full member path agree. Keep nested members
+ // separate from their parent column and retain both sources for inspection.
+ for(const n of nodes.filter(node=>node.id.startsWith('base:'))){
+   const type=n.id.slice(5).replaceAll('_','').toLowerCase();
+   const schema=catalog.relationSchemas?.[type];
+   if(!schema)continue;
+   const sections=new Map(n.groups);
+   n.fieldDefinitions=new Map();
+   for(const [category,label,table] of [['Ontology','身份与归属',schema.identity?.table],['Para','静态参数',schema.static?.table]]){
+     const registered=sections.get(category);
+     if(!registered||!table)continue;
+     const normalize=s=>s.replaceAll('_','').toLowerCase();
+     const fields=new Map(registered.map(key=>[normalize(fieldsByKey.get(key)?.json_path||key),key]));
+     const merged=(sections.get(label)||[]).map(row=>{
+       const path=row.split(' · ',1)[0];
+       if(!path.startsWith(table+'.'))return row;
+       const key=fields.get(normalize(path.slice(table.length+1)));
+       if(!key)return row;
+       n.fieldDefinitions.set(key,row);
+       return key;
+     });
+     sections.set(label,[...new Set([...merged,...registered])]);
+     sections.delete(category);
+   }
+   n.groups=[...sections];
+ }
  let dataRevision=space.observation_revision, observationSelection=null, observationHost=null;
  const byId=graph.byId, sea=$('#sea'), ctx=$('canvas').getContext('2d');
  const graphInk={surface:ink('relief'),grid:ink('muted'),edge:ink('edge'),pending:ink('pending'),active:ink('primary'),field:ink('field'),label:ink('muted')};
+ let activeDemo=null;
  let overview=true;
  let selected=null, focus=0, targetZ=(layers.length-1)/2, z=targetZ, targetX=0, x=0, frame=0, width,height, dragging;
  const axisEls=[],paths=[];
@@ -110,11 +138,34 @@ async function start(){
    ['circle',{r:4.5}]
  ];
  const demoNodes=()=>nodes.filter(n=>n.id.startsWith('metric:')||n.id==='indicator:interplantACLine'||n.id==='model:interplantACLine');
- function radarGroups(n){
-  // Only measured quantities and the three baseline metrics have numeric axes.
-  const actual=n.axisValues?n.groups.map((_,i)=>i).filter(i=>Number.isFinite(n.axisValues[i])):
-    n.id.startsWith('metric:')&&catalog.baseline?n.groups.map((_,i)=>i):[];
-  return actual.length>=2?actual:[];
+ // Chart axes carry their own drill-down rows, including nodes without field groups.
+ function nodeChart(n){
+   if(n.exportAxes?.length)return n.exportAxes;
+   const defined=radarAxes(n).map((axis,i)=>({...axis,items:n.groups[i][1]}));
+   if(n.axisValues?.some(Number.isFinite))return defined.filter((_,i)=>Number.isFinite(n.axisValues[i]));
+   if(n.id.startsWith('metric:')&&activeDemo)return n.groups.map(([label,items])=>({label,items,text:'本轮待观测',r:0,pending:true}));
+   if(n.id.startsWith('metric:')&&catalog.baseline)return defined;
+   if(n.id==='indicator:interplantACLine'&&!activeDemo&&catalog.baseline){
+     return Object.entries(catalog.baseline.ratios).map(([label,v])=>({label,text:v+'% · 教学首断面',r:Math.min(1,v/150),items:['教学样本 '+label+' · 限值比 '+v+'%（图轴上限 150%）']}));
+   }
+   const parameters=n.parameters||byId.get(n.config)?.parameters||[];
+   if(parameters.length){
+     const peers=nodes.filter(peer=>peer.layer===(n.config?6:n.layer)&&peer.parameters);
+     const axes=parameters.filter(([,v])=>Number.isFinite(v)).map(([key,v])=>{
+       const same=peers.flatMap(peer=>peer.parameters.filter(([k,val])=>k===key&&Number.isFinite(val)).map(([,val])=>Math.abs(val)));
+       const max=Math.max(Math.abs(v),...same);
+       return {label:key,text:String(v),r:max?Math.abs(v)/max:0,items:[key+' = '+v,'同层同名参数最大绝对值 '+max,n.detail||'节点配置']};
+     });
+     if(axes.length>=2)return axes.slice(0,6);
+   }
+   const groups=n.groups.filter(([,items])=>items.length);
+   if(n.methods?.length)groups.push(['协议声明',n.methods.map(m=>m[0])]);
+   if(parameters.length)groups.push(['配置记录',parameters.map(([k,v])=>k+' = '+v)]);
+   if(groups.length<3&&!n.id.startsWith('base:'))for(const [side,title] of [['in','上游关系'],['out','下游关系']]){
+     groups.push([title,linksFor(n,side).map(e=>neighbor(e,side).name+' · '+e.kind)]);
+   }
+   const scale=Math.max(1,...groups.map(([,items])=>items.length));
+   return groups.slice(0,6).map(([label,items])=>({label,items,text:items.length+' 项 · 目录',r:items.length/scale}));
  }
  function geometry(n){
    const icon=svg('svg',n.el,{width:32,height:32,viewBox:'-16 -16 32 32','aria-hidden':true,class:'overview-glyph'});
@@ -131,7 +182,7 @@ async function start(){
  }
  function makePoint(n){
    n.el=element('button',$('#points'));n.el.className='node';n.el.dataset.id=n.id;
-   geometry(n);n.el.classList.toggle('has-radar',radarGroups(n).length>0);
+   geometry(n);n.el.classList.add('has-radar');
    element('span',n.el,n.name);n.el.onclick=()=>n.choices?focusRoot(n):select(n,'out');
  }
  // Keep the available computation and its source types in the initial camera window.
@@ -205,7 +256,7 @@ async function start(){
  }
 
  function focusRoot(root){
-  select(root,'out',false);targetX=root.world;fold($('.right'),true);
+  select(root,'out');targetX=root.world;
   branch.controls(root);schedule();
  }
  const contracts=nodes.filter(n=>n.methods);
@@ -237,7 +288,7 @@ async function start(){
       const parts=path.split(' · ');
       const label=element('span',li,parts.length>=3?parts[1]:path);label.title=path;continue
      }
-     const b=element('button',li,f.label||path);b.className='db-field-button';b.title=f.key;
+     const b=element('button',li,f.label||path);b.className='db-field-button';b.title=[f.key,n.fieldDefinitions?.get(f.key)].filter(Boolean).join('\n');
      b.onclick=()=>{fold($('.right'),false);showObservation(f);window.waveInspector?.selected(selected?.id,selected?.name)};
    }
  }
@@ -267,6 +318,8 @@ async function start(){
    const classification=['Dynamic','Trading'].includes(f.category)?catLabel(f.category):(f.state_class||'待核');
    element('small',section,'数据分类 '+classification+' · '+(f.unit||'单位待核/未定义'));
    element('p',section,f.description||'暂无字段说明');element('small',section,f.source||'本地定义');
+   const definition=selected?.fieldDefinitions?.get(f.key);
+   if(definition)element('small',section,definition);
    observationHost=element('div',section);observationHost.textContent='读取同源数据库观测…';
    refreshObservation();
  }
@@ -274,7 +327,12 @@ async function start(){
    observationSelection=null;observationHost=null;const box=$('#details');box.replaceChildren();element('small',box,n?layers[n.layer]:'BOS');element('h2',box,n?.name||'选择浪面上的节点');
    $('.right .handle').textContent=n?'详情 · 数据':'≡';
    if(!n)return;
-   window.addSectionTypeLink?.(box,n.deviceType);
+   delete n.exportAxes;
+   const family=n.deviceType||(/^(base|indicator):/.test(n.id)?n.id.split(':')[1]:null);
+   if(family)window.waveExportPanel?.(box,n,family,axes=>{
+     if(selected!==n||!box.isConnected)return;
+     n.exportAxes=axes;chartDetails();rebuildOverlay();schedule();
+   });
    if(n.choices||n.config){
     const button=element('button',box,'展开组件关系');button.className='branch-link';
     button.onclick=()=>branch.open(n.choices?n:byId.get(n.owner),n.config?n:null);
@@ -315,27 +373,40 @@ async function start(){
      const row=body.insertRow();element('td',row,key);element('td',row,value??'未提供');
     }
    }
-   if(radarGroups(n).length){
-    const axes=radarAxes(n);
-    const note=n.axisValues?'当前计算结果':'首断面参考 · '+catalog.baseline.at;
-    element('p',box,note);element('p',box,radarGroups(n).map(i=>catLabel(axes[i].label)+' '+axes[i].text).join(' ｜ '));
+   const chart=element('section',box);chart.className='node-chart';
+   function chartDetails(){
+     const open=new Set(Array.from(chart.querySelectorAll('details[open]'),el=>el.dataset.axis));
+     chart.replaceChildren();
+     const displayed=new Map();
+     for(const axis of nodeChart(n)){
+       const d=element('details',chart);d.dataset.chartAxis=d.dataset.axis=axis.label;
+       d.open=open.has(axis.label);
+       element('summary',d,catLabel(axis.label)+' · '+axis.text);
+       const list=element('ul',d);
+       fieldButtons(list,n,axis.label,axis.items);
+       displayed.set(axis.label,{list,seen:new Set(axis.items)});
+       if(window.waveInspector)d.ontoggle=()=>{
+         if(selected!==n)return;
+         const index=n.displayAxes.findIndex(a=>a.label===axis.label);
+         axisEls.find(el=>Number(el.dataset.group)===index)?.setAttribute('aria-expanded',String(d.open));
+       };
+     }
+     for(const [cat,fields] of [...n.groups,...(n.catalogGroups||[])]){
+       const prior=displayed.get(cat);
+       if(prior){
+         const extra=fields.filter(field=>!prior.seen.has(field));
+         fieldButtons(prior.list,n,cat,extra);
+         for(const field of extra)prior.seen.add(field);
+         continue;
+       }
+       const d=element('details',chart);d.dataset.axis=cat;d.open=open.has(cat);
+       element('summary',d,catLabel(cat)+' · '+fields.length+' 项');
+       const list=element('ul',d);
+       fieldButtons(list,n,cat,fields);
+       displayed.set(cat,{list,seen:new Set(fields)});
+     }
    }
-   for(const [i,[cat,fields]] of n.groups.entries()){
-     const d=element('details',box);d.dataset.axis=cat;
-     if(window.waveInspector)d.ontoggle=()=>{
-       const index=n.groups.findIndex(([label])=>label===cat);
-       if(selected===n)axisEls.find(el=>Number(el.dataset.group)===index)?.setAttribute('aria-expanded',String(d.open));
-     };
-     const axisNumber=n.axisValues?.[i];
-     const caption=Number.isFinite(axisNumber)?radarAxes(n)[i].text:fields.length+' 项';
-     element('summary',d,catLabel(cat)+' · '+caption);const ul=element('ul',d);fieldButtons(ul,n,cat,fields);
-   }
-   for(const [category,fields] of n.catalogGroups||[]){
-     const d=element('details',box);
-     element('summary',d,catLabel(category)+' · '+fields.length);
-
-     fieldButtons(element('ul',d),n,category,fields);
-   }
+   chartDetails();
    for(const way of ['out','in']){
      const links=linksFor(n,way);
      if(!links.length)continue;
@@ -359,7 +430,7 @@ async function start(){
    targetZ=n.layer;
    targetX=n.world-(landingX-width/2);
    const duration=reduce?0:clamp(Math.abs(z-targetZ)*110+Math.abs(x-targetX)*.12,0,390);
-   selected=n;openedAt=performance.now();focus=0;
+   delete n.exportAxes;selected=n;openedAt=performance.now();focus=0;
    approach={x,z,lift:cameraLift,duration};
    n.el.classList.add('selected');
    updateDirection();rebuildOverlay();details(n);fold($('.right'),false);window.waveInspector?.selected(n.id,n.name,reveal);schedule();
@@ -370,7 +441,7 @@ async function start(){
  function showFields(slot){
    const index=Number(axisEls[slot].dataset.group);
    if(window.waveInspector){
-     const group=Array.from($('#details').querySelectorAll('[data-axis]')).find(el=>el.dataset.axis===selected.groups[index][0]);
+     const group=Array.from($('#details').querySelectorAll('[data-chart-axis]')).find(el=>el.dataset.chartAxis===selected.displayAxes[index].label);
      if(!group)return;
      window.waveInspector.selected(selected.id,selected.name);
      group.open=!group.open;
@@ -382,7 +453,7 @@ async function start(){
    activeAxis=activeAxis===slot?-1:slot;
    axisEls.forEach((el,i)=>el.setAttribute('aria-expanded',String(i===activeAxis)));
    if(activeAxis<0)return;
-   const [cat,fields]=selected.groups[index];
+   const {label:cat,items:fields}=selected.displayAxes[index];
    fieldPanel=element('section',sea);fieldPanel.className='field-panel';
    fieldPanel.style.setProperty('--axis',catColor(cat));
    const head=element('header',fieldPanel);
@@ -397,19 +468,20 @@ async function start(){
    fieldPanel?.remove();fieldPanel=null;activeAxis=-1;profile=null;rays.length=0;rings.length=0;tips.length=0;
    flow.replaceChildren();axisEls.splice(0).forEach(v=>v.remove());paths.length=0;
    if(!selected)return;
-   const drawn=radarGroups(selected);
+   selected.displayAxes=nodeChart(selected);
+   const drawn=selected.displayAxes.map((_,i)=>i);
    selected.el.classList.toggle('has-radar',drawn.length>0);
    if(drawn.length){
      for(const fraction of [1,.66,.33])rings.push(svg('polygon',flow,{'data-fraction':fraction,fill:fraction===1?ink('radar-ground'):'none',stroke:fraction===1?ink('secondary'):ink('stratum'),'stroke-width':fraction===1?2:1}));
      profile=svg('polygon',flow,{fill:ink('profile-fill'),stroke:ink('primary'),'stroke-width':2.4});
    }
-   selected.displayAxes=radarAxes(selected);
+   if(profile&&selected.displayAxes.some(a=>a.pending))profile.style.display='none';
    drawn.forEach((index,slot)=>{
-     const [cat]=selected.groups[index];
+     const cat=selected.displayAxes[index].label;
      const el=element('button',$('#points')), axis=selected.displayAxes[index];
      const caption=catLabel(cat)+' · '+axis.text+(drawn.length===2?'（刻度 '+Number((axis.r*100).toFixed(1))+'%）':'');
      el.className='axis';el.dataset.group=String(index);el.style.color=catColor(cat);
-     el.textContent=selected.groups.length>10?(index+1)+' · '+axis.text.split(' · ')[0]:caption;
+     el.textContent=caption;
      el.title=caption;el.setAttribute('aria-label',caption);el.setAttribute('aria-expanded','false');
      el.onclick=()=>showFields(slot);
      axisEls.push(el);
@@ -753,7 +825,7 @@ async function start(){
  document.onkeydown=e=>{if((document.documentElement.dataset.model && document.documentElement.dataset.model!=='wave'))return;if(e.target.tagName==='INPUT')return;if(e.key==='Escape'){if(windowMode){exitWindowMode();return}if(!document.getElementById('device-branch').hidden){branch.close();return}if(fieldPanel){const i=activeAxis;showFields(i);axisEls[i].focus();return}clear();fold($('.right'),true)}};
  $('#search').oninput=directory;directory();details(null);resize();new ResizeObserver(resize).observe(sea);window.addEventListener('resize',resize);
  const traceId=params.get('run');
- let activeDemo=null, latestTrace=null, showingKnown=null;
+ let latestTrace=null, showingKnown=null;
  const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
  const counter=$('#known-count'),inventory=$('#known-list');
  counter.setAttribute('aria-live','polite');
@@ -855,7 +927,7 @@ async function start(){
     const metric=known[n.id];
     if(metric?.axes){
      n.axisValues=metric.axes.map(a=>a.value);n.axisScales=metric.axes.map(a=>a.scale);
-     n.groups=metric.axes.map(a=>[a.name,[a.formula,Number(a.value.toFixed(2))+' %',...metric.sources]]);
+     n.groups=metric.axes.map(a=>[a.name,[a.formula,Number.isFinite(a.value)?Number(a.value.toFixed(2))+' %':'待观测',...metric.sources]]);
      n.detail='当前聚合样本 '+metric.samples+' 个'+(metric.scope!==undefined?' · '+(n.id==='metric:space'?'断面序号 ':'线路 ')+metric.scope:'');
     }else if(n.id.startsWith('metric:')){
      n.groups=n.definitionGroups;n.detail='可展开聚合来源和统计口径，待获取线路样本。';
@@ -901,7 +973,7 @@ async function start(){
      for(const el of host.querySelectorAll('details'))el.open=open.has(disclosureKey(el));
      if(field)showObservation(field);
      if(panelAxis&&!window.waveInspector){
-       const index=axisEls.findIndex(el=>selected.groups[Number(el.dataset.group)][0]===panelAxis);
+       const index=axisEls.findIndex(el=>selected.displayAxes[Number(el.dataset.group)].label===panelAxis);
        if(index>=0)showFields(index);
      }
    }

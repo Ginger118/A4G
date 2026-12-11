@@ -88,3 +88,7 @@ html.embedded #map-instance{top:calc(var(--work-bar) + 54px)}
 .business-task{margin:8px 0;padding:8px 11px;border-left:2px solid #69a7a1;background:#f4f9f8}
 .business-task button{padding:4px 0;border:0;background:transparent;color:#096967;font:inherit;font-weight:600;cursor:pointer;text-align:left;text-decoration:underline;text-underline-offset:3px}
 .business-task p{font-size:13px;margin:3px 0}
+
+.wave-values-link{align-self:center;color:var(--work-accent);font:inherit;text-decoration:underline;white-space:nowrap} #model-bar nav{min-width:0;overflow-x:auto}
+
+html.dedicated-actions #model-bar{display:none}html.dedicated-actions #action-space{top:0}

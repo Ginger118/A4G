@@ -1,27 +1,14 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>A4G · 断面与建模</title><link rel="stylesheet" href="wave.css?v=white-stage-1"><link rel="stylesheet" href="inspector-host.css?v=map3">
-<link rel="stylesheet" href="map-controls.css?v=field-arrivals-1"><link rel="stylesheet" href="survey-theme.css?v=white-stage-1">
-<div id="model-bar"><strong class="workspace-brand">A4G</strong><nav aria-label="建模视图">
-<button disabled data-model="sections">断面数据</button><button disabled data-model="actions">指令编排</button><button disabled data-model="wave">三维浪潮</button><button disabled data-model="stack">三维链路</button>
-</nav></div><main id="sea" aria-label="三维依赖浪潮"><canvas></canvas><svg id="flow" aria-label="数据流向"></svg><div id="points"></div></main>
-<aside id="map-instance" aria-label="当前根实体" hidden></aside>
-<section id="device-branch" aria-label="实体与组件关系" hidden>
-<header class="branch-head"><div><small>设备关系 · L3 → L1</small><h1 id="family-title"></h1></div><button class="back-map" type="button">查看七层总览 ↗</button></header>
-<div class="branch-scroll"><div class="branch-grid"></div></div></section>
-<div class="map-controls"><header class="dock top"><button class="handle" aria-label="折叠标题">⌃</button><section><small>BOS / RADAR</small><details class="inventory"><summary id="known-count">已探索参数</summary><ol id="known-list"></ol></details></section></header>
-<div id="direction" hidden aria-label="箭头追踪方向"><button data-way="out">下游去向</button><button data-way="in">上游来源</button></div>
-<nav class="dock left"><button class="handle" aria-label="查找节点">查找节点</button><section><h2>定位节点</h2><input id="search" aria-label="搜索节点名称或标识" placeholder="搜索名称或标识"><div id="directory"></div></section></nav><select id="layer-picker" aria-label="定位图层"><option value="">全部图层</option></select><select id="device-instances" aria-label="查看设备组件关系"><option value="">设备关系</option></select><button id="full-view" type="button" aria-pressed="false">全屏</button><span id="view-status" role="status"></span><button id="home-view" type="button" title="返回七层总览并清除选择">复位视图</button></div>
-<aside class="dock right folded"><button class="handle" aria-label="切换节点详情">≡</button><section><div id="details"></div><details id="process"><summary>搜索与推进记录</summary><ol id="events" role="log" aria-live="polite"></ol></details></section></aside>
-<footer class="dock bottom"><button class="handle" aria-label="切换导航">⌄</button><section><button id="prev" aria-label="上一层">↑</button><span id="level"></span><button id="next" aria-label="下一层">↓</button><button id="reset">复位</button><label class="goal-label">目标 <select id="goal"></select></label><button id="search-api">搜索</button><button id="advance-api" disabled>推进一次</button></section></footer>
-<script src="exploration-ui.js?v=field-arrivals-1" defer></script><script src="system-graph.js?v=bos-align-1" defer></script><script src="inspector-host.js?v=kes-goal-1" defer></script><script src="known-arrivals.js?v=survey-1" defer></script><script src="device-branches.js" defer></script><link rel="stylesheet" href="topology.css"><section id="topology" hidden aria-label="网架建模规划">
-<header><div><small>A4G　/　建模规划</small><h1><span id="grid-title">网架</span> <em>八层拓扑</em></h1></div><button id="top-full">全屏</button></header>
-<div class="top-stage"><canvas tabindex="0" aria-label="八层拓扑，点击节点查看，拖动旋转，方向键调整视角"></canvas><details id="top-filter"><summary>图层筛选</summary><div id="filter-list"></div><button id="all-levels">显示八层</button></details><div id="radar-peek" hidden></div><span id="stage-status"></span></div>
-<aside><div class="side-tabs"><button id="station-tab">场站路径</button><button id="catalog-tab">层级目录</button></div><section id="station-pane"><small>网架图元</small><select id="site-index" aria-label="定位网架图元"></select><div class="site-heading"><h2></h2><button id="fold-site"></button></div><p id="top-neighbors"></p><div id="top-values"></div><div id="instance-box"></div></section><section id="catalog-pane" hidden><input id="node-search" type="search" placeholder="搜索节点、字段或接口" aria-label="搜索层级目录"><div id="node-list"></div></section><section id="detail-pane"></section></aside>
-<footer><button id="expand-all">全量展开</button><button id="fold-all">收起全部</button><label>层间距 <input type="range" min="80" max="280" value="155"></label><button id="top-minus" aria-label="缩小">−</button><button id="top-plus" aria-label="放大">＋</button><button id="top-reset">复位视角</button><span>拖动旋转 · Shift 拖动平移 · 滚轮缩放</span></footer></section><script src="layer-model.js" defer></script><script src="layer-inspector.js" defer></script><link rel="stylesheet" href="action-space.css">
-<section id="action-space" hidden aria-label="指令编排">
-<div class="as-toolbar"><div><h1>指令编排</h1><select id="as-view" aria-label="编排内容"><option value="play">动作回放</option><option value="study">业务策略实验</option></select><small id="as-source">线路负载 · 教学轨迹</small></div><div class="as-controls"><span id="as-progress" role="status"></span><button id="as-reset">复位</button><button id="as-next">单步</button><button id="as-play">连续回放</button></div></div>
-<div id="as-study" hidden></div><div class="as-layout"><section class="as-center"><div id="as-visual"></div></section>
-<aside class="as-inspector"><nav aria-label="编排详情"><button data-panel="events" aria-pressed="true">事件</button><button data-panel="actions">动作</button><button data-panel="tables">表目录</button></nav>
-<div id="as-log"></div><div id="as-actions" hidden></div><div id="as-tables" hidden><input type="search" aria-label="搜索表与字段" placeholder="搜索表或字段"><div id="as-table-list"></div></div></aside></div></section>
-<section id="sections-view" hidden aria-label="断面数据"><div id="sections-content" aria-live="polite">正在读取本地断面…</div></section>
-<link rel="stylesheet" href="workspace.css"><script src="section-browser.js" defer></script>
-<script src="strategy-view.js" defer></script><script src="action-space.js" defer></script><script src="topology.js" defer></script><script src="wave.js?v=white-stage-1" defer></script></html>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>A4G · 三维浪潮</title><link rel="stylesheet" href="ocean.css"></head>
+<body>
+<header class="mast"><div class="wordmark">A4G</div><h1>三维浪潮</h1><span id="source-status" role="status">正在读取数据…</span><a href="/wave/model.html#wave" class="original-wave">原版浪潮与雷达</a><button id="toggle-side" aria-controls="inspector" aria-expanded="true">收起侧栏</button></header>
+<main id="work">
+<section class="stage" aria-label="三维浪潮与数据链路">
+<div class="tools"><label>业务动作<select id="task"></select></label><label>观测时点<input id="tick" type="number" min="1" step="1" value="1"></label><button id="run" class="primary" disabled>运行编排</button><button id="step" disabled>单步</button><button id="reset-camera" title="复位视角">复位视角</button></div>
+<div id="water"><svg id="ocean" viewBox="0 0 1000 710" role="group" tabindex="0" aria-label="七层三维浪潮，节点可查看数值；拖动旋转，方向键调整视角"></svg></div>
+<div class="legend"><span class="read">读取原表</span><span class="write">实体派生值</span><span class="metric">上层指标</span><output id="caption">选择图中的节点查看原值</output></div></section>
+<aside id="inspector"><nav aria-label="侧栏"><button data-pane="events" aria-pressed="true">执行事件</button><button data-pane="values" aria-pressed="false">节点原值</button></nav>
+<section id="events-pane"><div id="event-heading"></div><details id="settings"><summary>编排设置与业务目录</summary><div id="options"></div></details><div id="conversation" role="log" aria-live="polite" aria-relevant="additions"></div></section>
+<section id="values-pane" hidden><div id="values"></div></section></aside>
+</main><div id="error" role="alert" hidden></div>
+<script src="ocean-data.js" defer></script><script src="ocean-graph.js" defer></script><script src="ocean.js" defer></script></body></html>

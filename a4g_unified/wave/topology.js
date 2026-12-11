@@ -256,12 +256,13 @@ window.addEventListener('a4g-catalog',({detail:{space,catalog}})=>{
  q('#top-reset').onclick=()=>{gap.value=155;view(false)};gap.oninput=schedule;
  q('#top-full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
  const modelBar=document.querySelector('#model-bar');
+ if(new URLSearchParams(location.search).get('toolbar')==='actions')document.documentElement.classList.add('dedicated-actions');
  const modes={stack:host, actions:document.querySelector('#action-space'), sections:document.querySelector('#sections-view')};
  const hashes={sections:'#sections',actions:'#actions',wave:'#wave',stack:'#topology'};
  function modeFromURL(){
    if(location.hash==='#experiments')return 'actions';
    return Object.keys(hashes).find(mode=>hashes[mode]===location.hash)
-     || (parent!==window||new URLSearchParams(location.search).has('run')?'wave':'sections');
+     || 'wave';
  }
  function showModel(mode){
    for(const [id,view] of Object.entries(modes)){
