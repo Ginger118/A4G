@@ -80,19 +80,24 @@ type StageProps={
 export default function WaveStage({sectionRequest,onSectionReady,onSectionResult,modelView,onToggleTheme,sessionId,selectedDemoId,controlsHost,field,confirmed,onConsumed,theme,trace,onEvent,onGuideEvent,guideRunId}:StageProps){
  const frame=useRef<HTMLIFrameElement>(null);
  const [ready,setReady]=useState(0);
- const [layersReady,setLayersReady]=useState(false);
+ const [viewReady,setViewReady]=useState(false);
+ const [showExports,setShowExports]=useState(false);
+ const exportView=showExports&&modelView!=='actions';
+ const exportKey=useRef('');
  const sentSection=useRef('');
- useEffect(()=>{onSectionReady(layersReady&&modelView==='wave')},[layersReady,modelView,onSectionReady]);
+ useEffect(()=>{onSectionReady(viewReady&&modelView==='wave')},[viewReady,modelView,onSectionReady]);
  useEffect(()=>{
   if(!sectionRequest){sentSection.current='';return}
   if(modelView!=='wave'){
    onSectionResult(sectionRequest,'已离开三维浪潮，断面 KES 演示已结束。');
    return;
   }
-  if(!layersReady||sentSection.current===sectionRequest)return;
+  if(sentSection.current===sectionRequest)return;
+  if(!exportView){setViewReady(false);setShowExports(true);return}
+  if(!viewReady)return;
   sentSection.current=sectionRequest;
   frame.current?.contentWindow?.postMessage({type:'layer-run-kes',runId:sectionRequest},location.origin);
- },[sectionRequest,layersReady,modelView,onSectionResult]);
+ },[sectionRequest,viewReady,exportView,modelView,onSectionResult]);
  const [displayDemo,setDisplayDemo]=useState(false);
  const [preview,setPreview]=useState<Run|null>(null);
  const [run,setRun]=useState<Run|null>(null);
@@ -263,7 +268,7 @@ export default function WaveStage({sectionRequest,onSectionReady,onSectionResult
  const data=run||preview;
 
  const demo=displayDemo&&!!run;
- const src=modelView==='actions'?'/wave/model.html?embed=1&toolbar=actions&theme='+theme+(trace?'&run='+encodeURIComponent(trace):'')+'#actions':'/wave/layers.html?embed=1';
+ const src=exportView?'/wave/layers.html?embed=1':'/wave/model.html?embed=1&toolbar='+(modelView==='actions'?'actions':'prototype')+'&theme='+theme+(trace?'&run='+encodeURIComponent(trace):'')+(modelView==='actions'?'#actions':'');
  useEffect(()=>{frame.current?.contentWindow?.postMessage({type:'layer-mode',mode:modelView},location.origin)},[ready,modelView]);
  useEffect(()=>{frame.current?.contentWindow?.postMessage({type:'layer-theme',theme},location.origin)},[ready,theme]);
  const previousTrace=useRef(trace);
@@ -274,12 +279,17 @@ export default function WaveStage({sectionRequest,onSectionReady,onSectionResult
   setDisplayDemo(false);
   player.pause();
  },[player,trace,guideRunId]);
- useEffect(()=>{player.frameLoading();setLayersReady(false)},[player,src]);
+ useEffect(()=>{player.frameLoading();setViewReady(false)},[player,src]);
  useEffect(()=>{
   function receive(event:MessageEvent){
    if(event.origin!==location.origin||event.source!==frame.current?.contentWindow)return;
+   if(event.data?.type==='wave-inspect-exports'&&!sectionRequest){exportKey.current=typeof event.data.key==='string'?event.data.key:'';setViewReady(false);setShowExports(true)}
+   if(event.data?.type==='wave-return-model'&&!sectionRequest){setViewReady(false);setShowExports(false)}
+   if(event.data?.type==='wave-play-demo'&&!busy&&!lock.current){
+    if(run?.status==='running'){setDisplayDemo(true);player.play()}else void start('all','manual');
+   }
    if(event.data?.type==='layer-theme-toggle')onToggleTheme();
-   if(event.data?.type==='wave-ready'){player.frameLoading();setReady(n=>n+1);setLayersReady(!src.startsWith('/wave/model.html'))}
+   if(event.data?.type==='wave-ready'){player.frameLoading();setReady(n=>n+1);setViewReady(true);if(exportView&&exportKey.current){frame.current?.contentWindow?.postMessage({type:'locate-export-node',id:exportKey.current},location.origin);exportKey.current=''}}
    if(event.data?.type==='layer-kes-result'){
     const {runId,text}=event.data;
     if(typeof runId==='string'&&typeof text==='string'&&runId===sentSection.current)onSectionResult(runId,text);
@@ -290,7 +300,7 @@ export default function WaveStage({sectionRequest,onSectionReady,onSectionResult
    }
   }
   window.addEventListener('message',receive);return ()=>window.removeEventListener('message',receive);
- },[player,onToggleTheme,onSectionResult,src]);
+ },[player,onToggleTheme,onSectionResult,src,exportView,sectionRequest,busy,run?.status,start]);
  useEffect(()=>{frame.current?.contentWindow?.postMessage({type:'demo-state',run:demo?run:null},location.origin)},[ready,run,demo,trace]);
  useEffect(()=>{if(ready&&field)frame.current?.contentWindow?.postMessage({type:'locate-field',field},location.origin)},[ready,field]);
  const focusGoal=demo&&run?.planner==='kes'&&run.origin!=='manual'?run.target:null;
@@ -341,6 +351,7 @@ export default function WaveStage({sectionRequest,onSectionReady,onSectionResult
  }
  return <>
  <iframe ref={frame} className="radar-frame visible" title="三维雷达海与数据流向" src={src}/>
+ {error&&!controlsHost&&<small role="alert">{error}</small>}
  {controlsHost&&createPortal(<div className="wave-playbar" tabIndex={-1} aria-label="演示控制与字段到达进度"><small>宿主教学回放</small><select aria-label="演示目标" value={target} disabled={running||busy} onChange={e=>setTarget(e.target.value as DemoTarget)}>{Object.entries(targetNames).map(([id,name])=><option key={id} value={id}>{name}</option>)}</select>
  <details className="wave-goal"><summary>{threshold?axis+' '+comparisonSymbol[op]+' '+threshold+'%':'目标条件'}</summary><label>指标轴<select value={axis} disabled={running} onChange={e=>setAxis(e.target.value as ConfirmedKesGoal['axis'])}>{['平均限值比','最大限值比','越限占比'].map(a=><option key={a}>{a}</option>)}</select></label><label>判断方向<select value={op} disabled={running} onChange={e=>setOp(e.target.value as ConfirmedKesGoal['op'])}>{Object.entries(comparisonSymbol).map(([value,symbol])=><option key={value} value={value}>{symbol}</option>)}</select></label><label>判定阈值（%）<input type="number" min="0" max="150" placeholder="仅计算" disabled={running} value={threshold} onChange={e=>setThreshold(e.target.value)}/></label>{axis==='越限占比'&&<small>占比越高，超过限值的样本越多。</small>}</details>
  {running?<button disabled={resetQueued} onClick={()=>{setDisplayDemo(true);if(player.automatic)player.pause();else player.play()}}>{player.automatic?'暂停':'继续演示'}</button>:<button disabled={busy||!data||presenting||resetQueued} onClick={()=>void start(target,'manual')}>连续演示</button>}

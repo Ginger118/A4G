@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>序流 · 分层建模</title><link rel="stylesheet" href="layers.css"></head><body>
-<header><div><small>序流　/　建模工作台</small><h1>三维浪潮</h1></div><div class="head-actions"><button id="sources">源工作表</button><button id="theme" aria-label="切换工作台明暗主题">明暗</button></div></header>
+<header><div><small>序流　/　建模工作台</small><h1>三维浪潮</h1></div><div class="head-actions"><button id="back-model">返回设备模型</button><button id="sources">源工作表</button><button id="theme" aria-label="切换工作台明暗主题">明暗</button></div></header>
 <div class="context"><label>定位厂站<select id="station"><option value="">全网厂站</option></select></label><label>定位设备<select id="device"><option value="">全网设备与类型</option></select></label><label>时点<input id="tick" type="number" min="1" value="1"></label><button id="kes">KES 连续演示</button></div>
 <main><svg id="scene" viewBox="0 0 1000 740" role="group" aria-label="交互三维分层模型"><g id="terrain"></g><g id="grid"></g><g id="edges"></g><g id="points"></g><g id="radar"></g></svg></main>
 <footer><span id="gesture"></span><span id="batch" role="status">正在读取断面…</span><button id="reset">视角复位</button></footer><output id="feedback" role="status"></output>

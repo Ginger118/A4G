@@ -11,6 +11,31 @@
     })().catch(error=>{loading=null;throw error});
     return loading;
   }
+  // The historical topology has site labels but no export keys. Resolve only
+  // a unique label; within the workbook all children join by stationId.
+  window.stationExportLinks=async(parent,name)=>{
+    const panel=document.createElement('details');parent.append(panel);
+    const title=document.createElement('summary');title.textContent='厂站与直属设备 · 本机断面';panel.append(title);
+    try{
+      const data=await load();if(!panel.isConnected)return;
+      const stations=[],children=[];
+      for(const t of data.tables.filter(t=>t.source==='identity')){
+        const station=t.fields.findIndex(f=>f.key==='stationId');
+        for(const row of t.records){
+          const entry={key:t.family+'/'+row.id,label:t.label.replace(/表$/,'')+' · '+row.name};
+          if(['power_station','sub_station'].includes(t.family)&&row.name===name)stations.push({...entry,id:row.id});
+          if(station>=0)children.push({...entry,parent:row.values[station]});
+        }
+      }
+      if(stations.length!==1){title.textContent+=' · 无唯一同名记录';return}
+      const site=stations[0],owned=children.filter(e=>e.parent===site.id);
+      title.textContent='同名厂站的断面 · '+owned.length+' 台直属设备';
+      for(const entry of [site,...owned]){
+        const b=document.createElement('button');b.textContent=entry.label;panel.append(b);
+        b.onclick=()=>window.parent.postMessage({type:'wave-inspect-exports',key:entry.key},location.origin);
+      }
+    }catch{title.textContent='本机厂站断面暂不可读'}
+  };
   window.waveExportPanel=async(parent,node,family,onAxes)=>{
     const doc=parent.ownerDocument;
     if(!doc.querySelector('link[data-node-exports]')){

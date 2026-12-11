@@ -41,6 +41,7 @@ async function enterWave(page) {
   await page.addLocatorHandler(skip, () => skip.click());
   await page.getByRole('button', {name:'三维浪潮', exact:true}).click();
   const frame = page.frameLocator('iframe.radar-frame');
+  await frame.getByRole('button',{name:'查看实际断面'}).click();
   await frame.locator('#scene[data-focus-phase=overview]').waitFor();
   return frame;
 }
@@ -120,7 +121,7 @@ async function verify() {
     assert(receipts.some(t => /3\/3.*目标计算完成/.test(t)));
     const final = (await feedback.textContent()).match(/峰值\s+([\d.]+).*时点\s+(\d+)/);
     assert(final && Math.abs(Number(final[1]) - expected.value) < 1e-8 && Number(final[2]) === expected.period);
-    await details.getByRole('heading', {name:'时空指标', exact:true}).waitFor();
+    await details.getByRole('heading', {name:'时空原值统计', exact:true}).waitFor();
     const maximum = await frame.locator('[data-radar="both"] .radar-axis[aria-label^="最大值"]').getAttribute('aria-label');
     assert(Math.abs(Number(maximum.split('·').at(-1).trim()) - expected.value) < 1e-8);
     const directories = await checkDirectories(frame, details);
@@ -129,7 +130,7 @@ async function verify() {
     const record = {verifiedAt:new Date().toISOString(), browser:await browser.version(),
       kes:{entry:'三维浪潮 / KES 连续演示', execution:'本机导出适配', httpStatus:response.status(),
         field:'pq_load_state.p', records:expected.rows, window:[start,start + length - 1], peak:expected.value,
-        peakPeriod:expected.period, independentlySummed:true, displayedMetric:'时空指标 / 最大值',
+        peakPeriod:expected.period, independentlySummed:true, displayedMetric:'时空原值统计 / 最大值',
         visibleSteps:['QueryDeviceOnDemand','QueryStateOnDemand','目标计算完成']},
       directories, pageErrors:errors, blockedWrites:blocked.length};
     fs.mkdirSync(evidence, {recursive:true});

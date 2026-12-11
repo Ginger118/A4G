@@ -121,7 +121,7 @@ async function start(){
    if(n.id.startsWith('metric:')&&catalog.baseline){
      const b=catalog.baseline, ratios=n.id==='metric:time'?[b.ratios[b.timeEntity]]:Object.values(b.ratios);
      const values=[Math.max(...ratios),ratios.reduce((a,v)=>a+v,0)/ratios.length,100*ratios.filter(v=>v>100).length/ratios.length];
-     return n.groups.map(([label],i)=>({label,text:number(values[i])+'% · 首断面参考',r:Math.min(1,values[i]/(i===2?100:150))}));
+     return n.groups.map(([label],i)=>({label,text:number(values[i])+'% · 教学首断面参考',r:Math.min(1,values[i]/(i===2?100:150))}));
    }
    const counts=n.groups.map(([,fields])=>fields.length);
    const max=Math.max(1,...counts);
@@ -143,7 +143,7 @@ async function start(){
    if(n.exportAxes?.length)return n.exportAxes;
    const defined=radarAxes(n).map((axis,i)=>({...axis,items:n.groups[i][1]}));
    if(n.axisValues?.some(Number.isFinite))return defined.filter((_,i)=>Number.isFinite(n.axisValues[i]));
-   if(n.id.startsWith('metric:')&&activeDemo)return n.groups.map(([label,items])=>({label,items,text:'本轮待观测',r:0,pending:true}));
+   if(n.id.startsWith('metric:')&&(activeDemo||!catalog.baseline))return n.groups.map(([label,items])=>({label,items,text:'本轮待观测',r:0,pending:true}));
    if(n.id.startsWith('metric:')&&catalog.baseline)return defined;
    if(n.id==='indicator:interplantACLine'&&!activeDemo&&catalog.baseline){
      return Object.entries(catalog.baseline.ratios).map(([label,v])=>({label,text:v+'% · 教学首断面',r:Math.min(1,v/150),items:['教学样本 '+label+' · 限值比 '+v+'%（图轴上限 150%）']}));

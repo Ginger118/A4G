@@ -42,7 +42,9 @@ class LayerNetwork {
       const site = source.stations.includes(e);
       const owners = this.owners.get(e.key) || [];
       const extra = {e, family:e.family, scope:site?e.key:owners[0]?.key || '全网'};
-      put(e.key,this.name(e),site?1:2,site?'station':'device',extra);
+      const stationKinds={'fire-plant':'火电厂','photovoltaic-plant':'光伏电站','wind-plant':'风电场','clean-energy':'清洁能源电站'};
+      const kind=stationKinds[e.props.stationType] || source.tables[e.ti].label.replace(/表$/,'');
+      put(e.key,kind+' · '+this.name(e),site?1:2,site?'station':'device',extra);
       const type = 'type/'+normalize(e.family);
       if (this.byId.has(type)) link(type,e.key);
       for (const owner of owners) link(owner.key,e.key);
@@ -70,7 +72,7 @@ class LayerNetwork {
       }
     }
     for (const [id,name] of [['static-api','静态参数查询'],['identity-api','实体定位'],['state-api','按需状态查询']]) put(id,name,4,id);
-    put('time','时间指标',6,'time');put('space','空间指标',6,'space');put('both','时空指标',7,'both');
+    put('time','时间原值统计',6,'time');put('space','空间原值统计',6,'space');put('both','时空原值统计',7,'both');
     link('time','both');link('space','both');
   }
 

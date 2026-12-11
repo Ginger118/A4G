@@ -147,6 +147,7 @@ function deviceBranchView(graph,changeFamily,onClose,focusRoot,animateMounts){
   switching=true;
   const map=panel.hidden,column=grid.children[slot];
   const stage=map?document.getElementById('map-instance'):panel;
+  panel.setAttribute('aria-busy','true');
   const focused=document.activeElement;
   // Keep focus and prevent conflicting navigation during the two short phases.
   const block=e=>{e.preventDefault();e.stopImmediatePropagation()};
@@ -159,6 +160,7 @@ function deviceBranchView(graph,changeFamily,onClose,focusRoot,animateMounts){
   }finally{
    for(const name of events)document.removeEventListener(name,block,true);
    switching=false;
+   panel.removeAttribute('aria-busy');
    if(!focused.isConnected)(map?stage:column).querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
   }
  }

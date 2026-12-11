@@ -1,0 +1,39 @@
+{
+  "choices": [
+    "syn1",
+    "syn2",
+    "syn6",
+    "syn8",
+    "syn9"
+  ],
+  "labels": [
+    "最大限值比",
+    "平均限值比",
+    "越限占比"
+  ],
+  "counts": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20
+  ],
+  "flightFrames": 261,
+  "prematureCounts": 0,
+  "station": "G1",
+  "device": "syn1",
+  "tables": 47,
+  "errors": []
+}

@@ -14,7 +14,7 @@ window.addEventListener('a4g-catalog',({detail:{space,catalog}})=>{
  const typeFor=kind=>({火:['syn'],风:['directDriveWindTurbine','doublyFedInductionGeneratorWindTurbine'],光:['photovoltaic']})[kind]||[];
  for(const [id,,,kind] of sites){
    picker.add(new Option(nodes.get('station:'+id).name,id));
-   const types=typeFor(kind).filter(t=>families.has(t));slots.set(id,id===initialSite&&types.length?[families.get(types[0])[0].id]:[]);
+   slots.set(id,[]);
    atlas.setStationSelection(id,slots.get(id));
  }
  let allRelations=false;
@@ -48,6 +48,7 @@ window.addEventListener('a4g-catalog',({detail:{space,catalog}})=>{
    q('aside h2').textContent=n.name;q('#fold-site').textContent=openSites.has(site)?'收起分支':'展开分支';
    const neighbors=nodes.get('neighbors:'+site);q('#top-neighbors').textContent='相邻　'+neighbors.parameters[1][1];
    const values=q('#top-values');values.replaceChildren();
+   if(new URLSearchParams(location.search).get('toolbar')==='prototype')window.stationExportLinks?.(values,site);
    const d=el(values,'details');el(d,'summary','图元成员与跨站接线');el(d,'p',n.parameters[0][1]);
    for(const e of links.get('grid:'+site)){if(e.to.startsWith('span:'))button(d,nodes.get(e.to).name,()=>focus(e.to))}
    const box=q('#instance-box');box.replaceChildren();if(!openSites.has(site))return;
@@ -257,6 +258,15 @@ window.addEventListener('a4g-catalog',({detail:{space,catalog}})=>{
  q('#top-full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
  const modelBar=document.querySelector('#model-bar');
  if(new URLSearchParams(location.search).get('toolbar')==='actions')document.documentElement.classList.add('dedicated-actions');
+ const prototype=new URLSearchParams(location.search).get('toolbar')==='prototype'&&parent!==window;
+ if(prototype){
+   document.documentElement.classList.add('prototype-host');
+   document.getElementById('inspect-exports').onclick=()=>parent.postMessage({type:'wave-inspect-exports'},location.origin);
+   document.getElementById('play-k-demo').onclick=()=>parent.postMessage({type:'wave-play-demo'},location.origin);
+   window.addEventListener('message',e=>{
+     if(e.source===parent&&e.origin===location.origin&&e.data?.type==='layer-mode'&&['wave','stack'].includes(e.data.mode))showModel(e.data.mode);
+   });
+ }
  const modes={stack:host, actions:document.querySelector('#action-space'), sections:document.querySelector('#sections-view')};
  const hashes={sections:'#sections',actions:'#actions',wave:'#wave',stack:'#topology'};
  function modeFromURL(){
@@ -273,7 +283,7 @@ window.addEventListener('a4g-catalog',({detail:{space,catalog}})=>{
      if(sibling===modelBar || Object.values(modes).includes(sibling) || ['STYLE','SCRIPT','LINK'].includes(sibling.tagName))continue;
      sibling.inert=mode!=='wave';
    }
-   for(const tab of modelBar.querySelectorAll('button'))tab.setAttribute('aria-pressed',String(tab.dataset.model===mode));
+   for(const tab of modelBar.querySelectorAll('[data-model]'))tab.setAttribute('aria-pressed',String(tab.dataset.model===mode));
    document.documentElement.dataset.model=mode;
    document.documentElement.classList.toggle('stack-active',mode==='stack');
    document.documentElement.classList.toggle('actions-active',mode==='actions');
@@ -281,7 +291,7 @@ window.addEventListener('a4g-catalog',({detail:{space,catalog}})=>{
    if(mode==='wave')window.dispatchEvent(new Event('wave-resume'));
    window.dispatchEvent(new CustomEvent('model-change',{detail:mode}));
  }
- for(const button of modelBar.querySelectorAll('button')){
+ for(const button of modelBar.querySelectorAll('[data-model]')){
    button.disabled=false;
    button.onclick=()=>{
      const mode=button.dataset.model;

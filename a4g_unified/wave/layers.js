@@ -86,7 +86,7 @@
     id=next;current=null;refresh();render(reveal).catch(fail);
   }
   function setMode(next){
-    mode=next;document.documentElement.dataset.model=mode;document.querySelector('h1').textContent=mode==='stack'?'三维链路':'三维浪潮';
+    mode=next;document.documentElement.dataset.model=mode;document.querySelector('h1').textContent=mode==='stack'?'实际断面 · 链路':'实际断面 · 原值';
     $('kes').hidden=mode!=='wave';if(mode==='stack')stop();
     if(id==='grid'&&mode==='wave')id=station?.key||device?.key;
     scene.setMode(next);refresh();if(id&&!sheetsOpen)render(false).catch(fail);
@@ -355,6 +355,7 @@
     notify('sources','源工作表');
   }
   function fail(e){$('feedback').textContent=e.message}
+  $('back-model').onclick=()=>parent.postMessage({type:'wave-return-model'},location.origin);
   $('sources').onclick=()=>browse();
   function overview(){
     const wasInspecting=Boolean(id)||sheetsOpen;
@@ -397,6 +398,7 @@
   window.addEventListener('message',e=>{
     if(e.source!==parent||e.origin!==location.origin)return;
     const m=e.data||{};
+    if(m.type==='locate-export-node'&&network.byId.has(m.id))selectNode(m.id);
     if(m.type==='layer-mode')setMode(m.mode==='stack'?'stack':'wave');
     if(m.type==='layer-run-kes'){
       if(!m.runId)return;

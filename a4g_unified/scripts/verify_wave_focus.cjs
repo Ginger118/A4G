@@ -118,6 +118,7 @@ async function verify() {
     const button = name => page.getByRole('button', {name, exact:true});
     await button('三维浪潮').click();
     const frame = page.frameLocator('iframe.radar-frame');
+    await frame.getByRole('button',{name:'查看实际断面'}).click();
     const scene = frame.locator('#scene');
     const details = page.locator('[data-wave-details]');
     const phase = value => frame.locator('#scene[data-focus-phase="' + value + '"]').waitFor();
@@ -172,7 +173,7 @@ async function verify() {
     assert(intermediate.length >= 2, 'Capture actual frames between overview and focus');
     const drawn = intermediate.map(s => s.width).filter(w => w > 0);
     assert(drawn.length > 1 && Math.max(...drawn) - Math.min(...drawn) > 5, 'The visible radar must grow between frames');
-    await details.getByRole('heading', {name:'L26', exact:true}).waitFor();
+    await details.getByRole('heading', {name:'PQ负荷 · L26', exact:true}).waitFor();
     await scene.screenshot({path:path.join(evidence, 'radar-focus.png')});
     const axisPanel = details.locator('details:has(tr[data-axis])').first();
     assert.equal(await axisPanel.getAttribute('open'), null, 'Details start folded');
