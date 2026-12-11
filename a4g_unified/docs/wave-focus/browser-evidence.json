@@ -1,0 +1,48 @@
+{
+  "verifiedAt": "2026-12-11T12:17:57.230Z",
+  "browser": "158.0.8127.108",
+  "viewport": {
+    "width": 1860,
+    "height": 1050
+  },
+  "darkCompactViewport": {
+    "width": 1180,
+    "height": 820
+  },
+  "darkCompactTwoAxisFan": true,
+  "hoverHighlightsNeighbours": true,
+  "horizontalWheelPanAndReturn": true,
+  "overviewVisible": 28,
+  "additionalNodesAfterDrag": 7,
+  "waveNodeMouseClick": true,
+  "radarAxisOpensSourceRow": true,
+  "gridStationMouseClick": true,
+  "objectsSelectable": 193,
+  "sourceTables": 47,
+  "focusedVisible": 1,
+  "radarIntermediateFrames": 49,
+  "radarWidthDuringOpeningPx": [
+    9,
+    289
+  ],
+  "reducedMotionIntermediateFrames": 0,
+  "restoredWaveCamera": true,
+  "stackVerticalRelativeDisplacementPx": 885,
+  "stackPanAndRestore": true,
+  "stackUndersideReversesFloorOrder": true,
+  "fieldReading": {
+    "object": "L26",
+    "field": "p",
+    "tick": 8760,
+    "value": 74.97414621
+  },
+  "unboundRowHasNoRadar": true,
+  "registeredFieldOptions": 60,
+  "pageErrors": [],
+  "images": [
+    "overview.png",
+    "radar-focus.png",
+    "stack-pitch.png",
+    "dark-compact.png"
+  ]
+}

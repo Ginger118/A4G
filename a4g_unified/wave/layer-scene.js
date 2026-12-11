@@ -2,6 +2,8 @@
 const tierNames = ['网架', '厂架', '设备', '动态数据', '业务接口', '字段与实体指标', '时间 / 空间指标', '时空指标'];
 const sceneClamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const scenePath = points => 'M' + points.map(p => p.map(v => v.toFixed(1)).join(' ')).join('L');
+const stackHome = {yaw: -.15, pitch: .12};
+const clampPitch = pitch => sceneClamp(pitch, -1.30, 1.35);
 
 class LayerScene {
   constructor(select, gridSelect, axisSelect) {
@@ -16,10 +18,20 @@ class LayerScene {
     this.height = 740;
     this.zoom = 1;
     this.pan = [0, 0];
-    this.yaw = -.15;
+    this.yaw = stackHome.yaw;
+    this.pitch = stackHome.pitch;
     this.reduced = matchMedia('(prefers-reduced-motion: reduce)');
     this.svg.setAttribute('tabindex', '0');
     this.bindNavigation();
+    // Inspect a connection in place before opening the node's own readings.
+    const preview = target => {
+      const id = target?.closest?.('[data-node]')?.dataset.node;
+      if (this.focusId || this.previewId === id) return;
+      this.previewId = id;
+      if (this.edgeLocations) this.drawEdges(this.edgeLocations);
+    };
+    for (const event of ['pointerover','focusin']) this.groups.points.addEventListener(event, e => preview(e.target));
+    for (const event of ['pointerout','focusout']) this.groups.points.addEventListener(event, e => preview(e.relatedTarget));
     this.resize = new ResizeObserver(() => {
       const {width, height} = this.svg.getBoundingClientRect();
       if (!width || !height) return;
@@ -72,12 +84,19 @@ class LayerScene {
     svg.addEventListener('wheel', e => {
       e.preventDefault();
       const rect = svg.getBoundingClientRect();
+      if (this.mode === 'wave' && !this.focusId && !e.ctrlKey && (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY))) {
+        const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? rect.width : 1;
+        const delta = e.deltaX || e.deltaY;
+        this.pan[0] += delta * unit * this.viewport().w / rect.width;
+        this.draw();
+        return;
+      }
       zoomAt(Math.exp(-e.deltaY * (e.deltaMode === 1 ? .035 : .002)), (e.clientX - rect.x) / rect.width, (e.clientY - rect.y) / rect.height);
     }, {passive:false});
     svg.addEventListener('pointerdown', e => {
       if (e.button !== 0 || !e.isPrimary) return;
       this.suppressClick = false;
-      drag = {id:e.pointerId, x:e.clientX, y:e.clientY, pan:[...this.pan], yaw:this.yaw, rotate:this.mode === 'stack' && !e.shiftKey};
+      drag = {id:e.pointerId, x:e.clientX, y:e.clientY, pan:[...this.pan], yaw:this.yaw, pitch:this.pitch, rotate:this.mode === 'stack' && !e.shiftKey};
     });
     svg.addEventListener('pointermove', e => {
       if (!drag || drag.id !== e.pointerId) return;
@@ -86,10 +105,13 @@ class LayerScene {
       this.suppressClick = true;
       svg.setPointerCapture(e.pointerId);
       svg.classList.add('dragging');
-      const s = this.viewport().w / svg.getBoundingClientRect().width;
-      if (drag.rotate) this.yaw = drag.yaw + dx * .006;
-      else this.pan[0] = drag.pan[0] - dx * s;
-      this.pan[1] = drag.pan[1] - dy * s;
+      if (drag.rotate) {
+        this.yaw = drag.yaw + dx * .006;
+        this.pitch = clampPitch(drag.pitch + dy * .005);
+      } else {
+        const s = this.viewport().w / svg.getBoundingClientRect().width;
+        this.pan = [drag.pan[0] - dx * s, drag.pan[1] - dy * s];
+      }
       this.draw();
     });
     const finish = e => {
@@ -108,8 +130,15 @@ class LayerScene {
       else if (e.key === '-') zoomAt(1 / 1.35, .5, .5);
       else if (e.key === 'Home') this.reset();
       else if (e.key.startsWith('Arrow')) {
-        this.pan[0] += ({ArrowLeft:-delta, ArrowRight:delta})[e.key] || 0;
-        this.pan[1] += ({ArrowUp:-delta, ArrowDown:delta})[e.key] || 0;
+        const x = ({ArrowLeft:-1, ArrowRight:1})[e.key] || 0;
+        const y = ({ArrowUp:-1, ArrowDown:1})[e.key] || 0;
+        if (this.mode === 'stack' && !e.shiftKey) {
+          this.yaw += x * .15;
+          this.pitch = clampPitch(this.pitch - y * .10);
+        } else {
+          this.pan[0] += x * delta;
+          this.pan[1] += y * delta;
+        }
         this.draw();
       } else return;
       e.preventDefault();
@@ -119,7 +148,8 @@ class LayerScene {
   reset() {
     this.zoom = 1;
     this.pan = [0, 0];
-    this.yaw = -.15;
+    this.yaw = stackHome.yaw;
+    this.pitch = stackHome.pitch;
     this.draw();
   }
 
@@ -140,14 +170,35 @@ class LayerScene {
   }
 
   set(data) {
-    const selectionChanged = data.selected !== this.data?.selected;
+    const focusId = data.selected === 'grid' ? 'grid/' + data.station?.id : data.selected || null;
+    if (focusId !== this.focusId) {
+      if (!this.focusId && focusId) {
+        this.overviewCamera = {pan:[...this.pan], zoom:this.zoom, yaw:this.yaw, pitch:this.pitch, mode:this.mode};
+      }
+      if (!focusId && this.overviewCamera?.mode === this.mode) {
+        this.pan = this.overviewCamera.pan;
+        this.zoom = this.overviewCamera.zoom;
+        this.yaw = this.overviewCamera.yaw;
+        this.pitch = this.overviewCamera.pitch;
+      }
+      this.focusId = focusId;
+      this.focusStarted = performance.now();
+      this.radarStarted = null;
+      this.axes = [];
+      if (!focusId) this.overviewCamera = null;
+    }
+    if (Array.isArray(data.axes)) this.axes = data.axes;
+    if (focusId && this.axes?.length && this.radarStarted == null) {
+      const layer = data.nodes.find(n => n.id === data.selected)?.layer;
+      this.radarStarted = Math.max(performance.now(), this.focusStarted + 320 + (layer >= 2 ? 400 : 0));
+    }
     this.data = data;
     const signature = JSON.stringify(data.nodes.map(n => [n.id, n.label, n.layer, n.scope, n.family]));
     if (signature !== this.signature) {
       this.signature = signature;
       this.buildPoints(data.nodes);
     }
-    this.draw(selectionChanged);
+    this.draw();
   }
 
   buildPoints(nodes) {
@@ -157,15 +208,13 @@ class LayerScene {
     this.byId = new Map();
     this.levels = Array.from({length:8}, () => []);
     for (const node of nodes) this.levels[node.layer]?.push(node);
+    const names = new Intl.Collator('zh-CN', {numeric:true});
     for (const [layer, row] of this.levels.entries()) {
       if (!row.length) continue;
       const n = row.length;
-      row.sort((a, b) => String(a.scope || '').localeCompare(String(b.scope || '')) || String(a.family || '').localeCompare(String(b.family || '')));
-      const tracks = Math.min(7, Math.ceil(n / 30)), columns = Math.ceil(n / tracks);
+      row.sort((a, b) => names.compare(a.family || '', b.family || '') || names.compare(a.label, b.label));
       row.forEach((node, index) => {
-        const col = Math.floor(index / tracks), track = index % tracks;
-        const horizontal = columns === 1 ? 0 : (col - (columns - 1) / 2 + ((track % 2) - .5) * (tracks > 1 ? .35 : 0)) / ((columns - 1) / 2);
-        const entry = {node, index, waveU:horizontal * Math.min(1, (n - 1) * .26), waveV:tracks === 1 ? 0 : (2 * track / (tracks - 1) - 1) * .35};
+        const entry = {node, index, waveU:(index - (n - 1) / 2) * 150};
         // A sunflower disk keeps the sparse layers central and distributes dense rows over the whole floor.
         const angle = index * Math.PI * (3 - Math.sqrt(5)), radius = n === 1 ? 0 : .91 * Math.sqrt((index + .55) / n);
         entry.disk = [Math.cos(angle) * radius, Math.sin(angle) * radius];
@@ -186,17 +235,30 @@ class LayerScene {
   }
 
   // A single continuous height field runs through all seven wave levels.
-  wavePoint(u, depth, phase = 0) {
-    const x = .555 + u * .395;
+  wavePoint(offset, depth, phase = 0) {
+    const x = this.width * .555 + offset, u = offset / 360;
     const crease = Math.cos(depth * Math.PI) ** 2;
     const rise = 9 * Math.cos(u * 3.3 + depth * .85) + 4.6 * Math.sin(u * 6.7 + depth) - 2.5 * crease * Math.cos(u * 13 + depth);
-    return [this.width * x, this.height * (.099 + (7 - depth) * .133) + rise + 2.5 * Math.sin(u * 4.6 + depth * .8 + phase)];
+    return [x, this.height * (.099 + (7 - depth) * .133) + rise + 2.5 * Math.sin(u * 4.6 + depth * .8 + phase)];
+  }
+
+  stackCamera() {
+    const {width, height, pitch, yaw} = this, camera = this.camera;
+    if (camera && camera.width === width && camera.height === height && camera.pitch === pitch && camera.yaw === yaw) return camera;
+    const radius = width * .365, step = height * .118;
+    const rise = radius * Math.sin(pitch), separation = step * Math.cos(pitch);
+    // Fit the projected cylinder at every angle, then apply the user's pan/zoom.
+    const fit = Math.min(1, height * .47 / (Math.abs(rise) + 3.5 * separation));
+    this.camera = {width, height, yaw, pitch, cos: Math.cos(yaw), sin: Math.sin(yaw),
+      centerX: width * .56, centerY: height * .492, radius: radius * fit,
+      rise: rise * fit, separation: separation * fit};
+    return this.camera;
   }
 
   diskPoint(layer, u, v) {
-    const cos = Math.cos(this.yaw), sin = Math.sin(this.yaw);
-    const x = u * cos - v * sin, z = u * sin + v * cos;
-    return [this.width * (.56 + x * .365), this.height * (.079 + (7 - layer) * .118 + z * .056)];
+    const camera = this.stackCamera();
+    const x = u * camera.cos - v * camera.sin, depth = u * camera.sin + v * camera.cos;
+    return [camera.centerX + x * camera.radius, camera.centerY + (3.5 - layer) * camera.separation + depth * camera.rise];
   }
 
   packFloors() {
@@ -234,20 +296,27 @@ class LayerScene {
   }
 
   project(entry) {
-    const a = this.wavePoint(entry.waveU, entry.node.layer + entry.waveV);
+    const a = this.wavePoint(entry.waveU, entry.node.layer);
     const b = this.diskPoint(entry.node.layer, ...entry.disk);
     return a.map((v, i) => v + (b[i] - v) * this.mix);
   }
 
   drawTerrain() {
-    const key = [this.width, this.height, this.mix, this.yaw, this.signature, this.reduced.matches].join('|');
-    if (key === this.terrainKey) return;
+    const view = this.viewport(), offset = view.x - this.width * .555;
+    const first = Math.floor(offset / 300) * 300, last = Math.ceil((offset + view.w) / 300) * 300;
+    const key = [this.width, this.height, this.mix, this.yaw, this.pitch, this.signature, this.reduced.matches, first, last].join('|');
+    if (key === this.terrainKey) {
+      this.placeTierLabels();
+      return;
+    }
     this.terrainKey = key;
     const g = this.groups.terrain;
     g.replaceChildren();
+    this.waveSurface = null;
     if (this.mix < 1) {
       const wave = this.el('g', g, {class:'wave-surface', opacity:1 - this.mix});
-      const cols = Array.from({length:45}, (_, i) => -1.42 + i * .061);
+      this.waveSurface = wave;
+      const cols = Array.from({length:1 + (last - first) / 30}, (_, i) => first + i * 30);
       const depths = Array.from({length:31}, (_, i) => .25 + i * .25);
       const ripple = (pathAt, attrs) => {
         const d = pathAt(0), line = this.el('path', wave, {...attrs, d});
@@ -264,38 +333,68 @@ class LayerScene {
     }
     if (this.mix > 0) {
       const stack = this.el('g', g, {class:'stack-surface', opacity:this.mix});
-      const c = this.width * .56, rx = this.width * .365, ry = this.height * .056;
+      const camera = this.stackCamera(), c = camera.centerX, rx = camera.radius, ry = Math.abs(camera.rise);
+      const sweep = camera.rise < 0 ? 1 : 0;
       const top = this.diskPoint(7, 0, 0)[1], base = this.diskPoint(0, 0, 0)[1];
-      this.el('path', stack, {d:'M' + (c - rx) + ' ' + top + ' a' + rx + ' ' + ry + ' 0 0 0 ' + (rx * 2) + ' 0 V' + base + ' a' + rx + ' ' + ry + ' 0 0 1 ' + (-rx * 2) + ' 0 Z', class:'cylinder-wall'});
-      for (const angle of [0, Math.PI / 4, Math.PI / 2, 3 * Math.PI / 4, Math.PI]) {
-        const u = Math.cos(angle - this.yaw), v = Math.sin(angle - this.yaw);
+      const rim = y => 'M' + (c - rx) + ' ' + y + ' a' + rx + ' ' + ry + ' 0 0 ' + sweep + ' ' + (rx * 2) + ' 0';
+      this.el('path', stack, {d:rim(top) + ' V' + base + ' a' + rx + ' ' + ry + ' 0 0 ' + (1 - sweep) + ' ' + (-rx * 2) + ' 0 Z', class:'cylinder-wall'});
+      for (let i = 0; i < 8; i++) {
+        const angle = i * Math.PI / 4;
+        if (Math.sin(angle + this.yaw) < 0) continue;
+        const u = Math.cos(angle), v = Math.sin(angle);
         this.el('path', stack, {d:scenePath([this.diskPoint(7, u, v), this.diskPoint(0, u, v)]), class:'seam'});
       }
-      for (let l = 0; l <= 7; l++) {
+      for (let i = 0; i <= 7; i++) {
+        const l = camera.rise < 0 ? 7 - i : i;
         const cy = this.diskPoint(l, 0, 0)[1];
         this.el('ellipse', stack, {cx:c, cy, rx, ry, class:'floor', style:'--tier:var(--tier-' + l + ')'});
-        this.el('path', stack, {d:'M' + (c - rx) + ' ' + cy + ' a' + rx + ' ' + ry + ' 0 0 0 ' + (rx * 2) + ' 0', class:'floor-rim', stroke:'var(--tier-' + l + ')'});
+        this.el('path', stack, {d:rim(cy), class:'floor-rim', stroke:'var(--tier-' + l + ')'});
       }
     }
     for (let l = 7; l >= 1; l--) this.tierLabel(g, l, this.levels[l].length);
   }
 
   tierLabel(parent, layer, count) {
-    const a = this.wavePoint(-1.28, layer)[1], b = this.diskPoint(layer, 0, 0)[1];
-    const y = a + (b - a) * this.mix;
-    const g = this.el('g', parent, {class:'tier-key', transform:'translate(17 ' + y + ')', style:'--tier:var(--tier-' + layer + ')'});
+    const g = this.el('g', parent, {class:'tier-key', 'data-tier':layer, style:'--tier:var(--tier-' + layer + ')'});
+    this.placeTierLabel(g, layer, this.viewport());
     this.el('path', g, {d:'M0 0H15'});
     this.el('text', g, {x:21, y:4, class:'tier'}, 'L' + layer + '  ' + tierNames[layer]);
-    if (count) this.el('text', g, {x:21, y:21, class:'tier-count'}, count + (layer === 0 ? ' 座厂站' : ' 个节点'));
+    if (count && (this.mix < 1 || this.stackCamera().separation * this.zoom >= 31)) {
+      this.el('text', g, {x:21, y:21, class:'tier-count'}, count + (layer === 0 ? ' 座厂站' : ' 个节点'));
+    }
   }
 
-  drawGrid(locations) {
+  placeTierLabels() {
+    const view = this.viewport();
+    for (const label of this.groups.terrain.querySelectorAll('.tier-key')) {
+      this.placeTierLabel(label, Number(label.dataset.tier), view);
+    }
+  }
+
+  placeTierLabel(label, layer, view) {
+    const x = view.x + 17 / this.zoom;
+    const waveY = this.wavePoint(x - this.width * .555, layer)[1];
+    const camera = this.stackCamera(), minimumGap = 20 / this.zoom;
+    let diskY = this.diskPoint(layer, 0, 0)[1];
+    if (camera.separation < minimumGap) {
+      const inset = 3.5 * minimumGap + 11 / this.zoom;
+      const middle = sceneClamp(camera.centerY, view.y + inset, view.y + view.h - inset);
+      diskY = middle + (3.5 - layer) * minimumGap;
+    }
+    const y = waveY + (diskY - waveY) * this.mix;
+    label.setAttribute('transform', 'translate(' + x + ' ' + y + ') scale(' + 1 / this.zoom + ')');
+  }
+
+  drawGrid(locations, focused = false) {
     const g = this.groups.grid;
     g.replaceChildren();
     g.setAttribute('opacity', this.mix);
     g.style.pointerEvents = this.mode === 'stack' ? '' : 'none';
     if (!this.mix && this.mode !== 'stack') return;
     const {stations = [], lines = [], station} = this.data;
+    const selectedGrid = this.data.selected === 'grid' && station;
+    if (focused && !selectedGrid) return;
+    const visibleStations = selectedGrid ? stations.filter(s => s.id === station.id) : stations;
     const located = stations.filter(s => Number.isFinite(s.props.x) && Number.isFinite(s.props.y));
     const extent = key => {
       const vs = located.map(s => s.props[key]);
@@ -315,17 +414,17 @@ class LayerScene {
       occupied.add(p.map(n => Math.round(n / 5)).join(','));
       positions.set(s.id, p);
     });
-    for (const line of lines) {
+    for (const line of selectedGrid ? [] : lines) {
       const a = positions.get(line.props.station1Id), b = positions.get(line.props.station2Id);
       if (a && b) this.el('path', g, {d:scenePath([a,b]), class:'grid-line'});
     }
-    for (const s of stations) {
+    for (const s of selectedGrid ? [] : visibleStations) {
       const a = positions.get(s.id), b = locations.get(s.key);
       if (a && b) this.el('path', g, {d:scenePath([a,b]), class:'grid-feed'});
     }
-    this.tierLabel(g, 0, stations.length);
+    this.tierLabel(g, 0, visibleStations.length);
     const labels = [];
-    for (const s of stations) {
+    for (const s of visibleStations) {
       const [x, y] = positions.get(s.id), chosen = this.data.selected === 'grid' && s.id === station?.id;
       const group = this.el('g', g, {class:'point grid-point' + (chosen ? ' chosen' : ''), 'data-grid':s.name, 'aria-label':'网架 ' + s.name, transform:'translate(' + x + ' ' + y + ') scale(' + (1 / this.zoom) + ')'});
       const caption = s.name + ' · ' + (s.family === 'power_station' ? '发电厂' : '变电站');
@@ -333,66 +432,93 @@ class LayerScene {
       this.el('circle', group, {class:'hit', r:6});
       this.el('circle', group, {class:'pin', r:chosen ? 5 : 3.5});
       const labelWidth = Math.min(170, caption.length * 10 + 8) / this.zoom;
-      const visible = !labels.some(([px, py, w]) => Math.abs(y - py) < 15 / this.zoom && Math.abs(x - px) < (w + labelWidth) / 2);
+      const visible = chosen || (Math.abs(this.pitch) < .98 &&
+        !labels.some(([px, py, w]) => Math.abs(y - py) < 15 / this.zoom && Math.abs(x - px) < (w + labelWidth) / 2));
       if (visible) labels.push([x, y, labelWidth]);
       this.el('text', group, {y:15, 'text-anchor':'middle', class:'node-name' + (visible ? ' labelled' : '')}, caption);
       this.action(group, () => this.gridSelect(s));
     }
   }
 
-  draw(reveal = false) {
-    this.applyViewport();
-    if (!this.entries) return;
-    this.packFloors();
-    const active = this.byId.get(this.data.selected);
-    const locations = new Map(this.entries.map(e => [e.node.id, this.project(e)]));
-    let view = this.viewport();
-    if (active && reveal && (this.zoom !== 1 || this.pan.some(Boolean))) {
-      const [x, y] = locations.get(active.node.id);
-      if (x < view.x || x > view.x + view.w || y < view.y || y > view.y + view.h) {
-        this.pan = [x - this.width / 2, y - this.height / 2];
-        this.applyViewport();
-        view = this.viewport();
-      }
-    }
-    const radar = this.mode === 'wave' && this.mix < .02 && active && this.data.axes?.length;
-    const radius = Math.min(147, view.w * .20, view.h * .17, 147 / this.zoom);
-    let center;
-    if (radar) {
-      const origin = locations.get(active.node.id);
-      const visible = origin[0] >= view.x - radius && origin[0] <= view.x + view.w + radius && origin[1] >= view.y - radius && origin[1] <= view.y + view.h + radius;
-      center = visible ? [
-        sceneClamp(origin[0], view.x + radius + Math.min(90 / this.zoom, view.w * .13), view.x + view.w - radius - Math.min(90 / this.zoom, view.w * .13)),
-        sceneClamp(origin[1], view.y + radius + 57 / this.zoom, view.y + view.h - radius - 32 / this.zoom)
-      ] : origin;
-      locations.set(active.node.id, center);
-      for (const entry of this.entries) {
-        if (entry === active) continue;
-        const p = locations.get(entry.node.id);
-        let dx = p[0] - center[0], dy = p[1] - center[1];
-        const d = Math.hypot(dx, dy * 1.12), gap = radius + 37 / this.zoom;
-        if (d >= gap) continue;
-        if (d < .001) { dx = .4; dy = .5; }
-        const shift = 1 + (gap - d) * .97 / Math.max(.5, d);
-        locations.set(entry.node.id, [center[0] + dx * shift, center[1] + dy * shift]);
-      }
-    }
-    this.drawTerrain();
-    this.drawGrid(locations);
-    this.drawEdges(locations, active);
-    this.positionPoints(locations, active, center, radius);
-    const box = this.groups.radar;
-    box.replaceChildren();
-    if (radar) this.drawRadar(box, center, radius, active.node, this.data.axes);
+  focusTiming(now, hasRadar) {
+    if (!this.focusId) return {approach:0, progress:0, axisAge:0, advancing:false};
+    if (this.reduced.matches) return {approach:1, progress:1, axisAge:1000, advancing:false};
+    const elapsed = now - this.focusStarted;
+    const approach = sceneClamp(elapsed / 320, 0, 1);
+    const axisAge = hasRadar ? now - this.radarStarted : 0;
+    const pending = !hasRadar && this.mode === 'wave' && this.data.axes == null;
+    const progress = hasRadar ? .28 * approach + .72 * sceneClamp(axisAge / 870, 0, 1) : approach * (pending ? .28 : 1);
+    return {approach:approach * approach * (3 - 2 * approach), progress, axisAge,
+      advancing:approach < 1 || (hasRadar && axisAge < 870)};
   }
 
-  drawEdges(locations, active) {
+  draw() {
+    if (!this.entries) return;
+    if (!this.focusId && this.mix === 0) {
+      const widest = Math.max(...this.levels.map(row => row.length)) - 1;
+      const limit = Math.max(0, widest) * 75 + this.width * .18;
+      this.pan[0] = sceneClamp(this.pan[0], -limit, limit);
+    }
+    this.applyViewport();
+    this.packFloors();
+    const active = this.byId.get(this.data.selected), focused = Boolean(this.focusId);
+    const locations = new Map(this.entries.map(e => [e.node.id, this.project(e)]));
+    const radar = active && this.axes?.length > 0;
+    const timing = this.focusTiming(performance.now(), radar);
+    this.svg.dataset.focusPhase = !focused ? 'overview' : timing.progress < 1 ? 'opening' : 'focused';
+    this.svg.dataset.focusProgress = timing.progress.toFixed(3);
+    const view = this.viewport();
+    let center;
+    if (active) {
+      const origin = locations.get(active.node.id);
+      // A far-away result enters through its nearest edge. The overview camera
+      // keeps its exact place on the strip while the selected node opens.
+      const originX = sceneClamp(origin[0], view.x + view.w * .04, view.x + view.w * .96);
+      const originY = sceneClamp(origin[1], view.y + view.h * .05, view.y + view.h * .95);
+      center = [originX + (view.x + view.w / 2 - originX) * timing.approach,
+        originY + (view.y + view.h * .53 - originY) * timing.approach];
+      locations.set(active.node.id, center);
+    }
+    this.drawTerrain();
+    if (this.waveSurface && active) {
+      const baseline = this.wavePoint(active.waveU, active.node.layer)[1];
+      const space = 1 + .14 * timing.progress;
+      this.waveSurface.setAttribute('transform', 'translate(0 ' + baseline + ') scale(1 ' + space + ') translate(0 ' + -baseline + ')');
+    } else this.waveSurface?.removeAttribute('transform');
+    this.groups.terrain.setAttribute('opacity', focused ? (1 - .83 * timing.approach).toFixed(3) : '1');
+    this.drawGrid(locations, focused);
+    if (focused) {
+      this.previewId = null;
+      this.groups.edges.replaceChildren();
+    } else this.drawEdges(locations);
+    this.positionPoints(locations, active, radar);
+    if (radar) {
+      const radius = Math.min(this.axes.length === 1 ? 55 : this.axes.length === 2 ? 86 : 133,
+        view.w * this.zoom * .22, view.h * this.zoom * .23);
+      this.drawRadar(center, radius, active.node, this.axes, timing.axisAge);
+    } else {
+      this.groups.radar.replaceChildren();
+      this.radar = null;
+    }
+    // A mode morph and a focus animation can overlap. Keep at most one
+    // outstanding focus frame even when an input event requests a redraw.
+    if (timing.advancing && this.focusFrame == null) {
+      this.focusFrame = requestAnimationFrame(() => { this.focusFrame = null; this.draw(); });
+    }
+  }
+
+  drawEdges(locations) {
+    this.edgeLocations = locations;
     const all = [], picked = [];
     for (const [from, to] of this.data.edges) {
       const a = locations.get(from), b = locations.get(to);
       if (!a || !b) continue;
+      const hovered = this.previewId && (from === this.previewId || to === this.previewId);
+      // Each station also fans out to the same RPC entries. Draw these cross-tier
+      // relations on demand; the quiet overview follows adjacent tiers.
+      if (!hovered && (this.previewId || Math.abs(this.byId.get(from).node.layer - this.byId.get(to).node.layer) > 1)) continue;
       const path = 'M' + a.join(' ') + 'C' + a[0] + ' ' + (a[1] * .45 + b[1] * .55) + ' ' + b[0] + ' ' + (b[1] * .45 + a[1] * .55) + ' ' + b.join(' ');
-      if (active && (from === active.node.id || to === active.node.id)) picked.push(path);
+      if (hovered) picked.push(path);
       else all.push(path);
     }
     const g = this.groups.edges;
@@ -401,101 +527,137 @@ class LayerScene {
     this.el('path', g, {d:picked.join(' '), class:'selected-connection', opacity:Math.min(.88, 1.65 / Math.sqrt(picked.length || 1))});
   }
 
-  positionPoints(locations, active, center, radius) {
-    const labelled = [], view = this.viewport();
-    const candidates = [];
-    // Shrink only overlapping hit targets. A nearer node keeps its click even
-    // when the cylinder is rotated edge-on or a radar displaces neighbours.
-    const buckets = new Map(), cell = 13 / this.zoom;
-    const bucketKey = (a,b) => a + ',' + b;
-    for (const e of this.entries) {
-      const [x,y] = locations.get(e.node.id), key = bucketKey(Math.floor(x/cell), Math.floor(y/cell));
-      if (!buckets.has(key)) buckets.set(key, []);
-      buckets.get(key).push(e);
-    }
+  positionPoints(locations, active, hasRadar) {
+    const view = this.viewport(), candidates = [];
     for (const entry of this.entries) {
-      const [x,y] = locations.get(entry.node.id), selected = entry === active;
-      const col = Math.floor(x/cell), row = Math.floor(y/cell);
-      let space = entry.hitSize;
-      for (let a=col-1; a<=col+1; a++) for (let b=row-1; b<=row+1; b++) {
-        for (const near of buckets.get(bucketKey(a,b)) || []) {
-          if (near === entry) continue;
-          const [nx,ny] = locations.get(near.node.id);
-          space = Math.min(space, Math.hypot(x-nx,y-ny) * this.zoom * .79);
-        }
-      }
-      const hit = Math.max(.15, space).toFixed(1);
-      if (entry.lastHit !== hit) {
-        entry.lastHit = hit;
-        entry.hit.setAttribute('r', hit);
-        entry.pin.setAttribute('r', Math.min(entry.pinSize, space * .82).toFixed(1));
-      }
-      const g = entry.g;
-      g.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') scale(' + (1 / this.zoom) + ')');
-      g.classList.toggle('chosen', selected);
-      g.classList.toggle('radar-owner', !!center && selected);
+      const [x, y] = locations.get(entry.node.id), selected = entry === active;
+      const visible = this.focusId ? selected : x >= view.x && x <= view.x + view.w && y >= view.y && y <= view.y + view.h;
+      entry.g.style.display = visible ? '' : 'none';
+      entry.g.setAttribute('tabindex', visible ? '0' : '-1');
+      entry.g.setAttribute('aria-hidden', String(!visible));
+      if (!visible) continue;
+      entry.g.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') scale(' + (1 / this.zoom) + ')');
+      entry.g.classList.toggle('chosen', selected);
+      entry.g.classList.toggle('radar-owner', Boolean(selected && hasRadar));
       entry.text.classList.remove('labelled');
-      if (x < view.x || x > view.x + view.w || y < view.y + 15 / this.zoom || y > view.y + view.h) continue;
-      if (center && Math.abs(x - center[0]) < radius * 1.7 && Math.abs(y - center[1]) < radius * 1.4 + 14 / this.zoom) continue;
-      candidates.push(entry);
+      if (!(selected && hasRadar)) candidates.push(entry);
     }
-    // Sparse tiers and the active node get first choice of label space.
-    candidates.sort((a, b) => Number(b === active) - Number(a === active) || this.levels[a.node.layer].length - this.levels[b.node.layer].length);
+    const labelled = [];
+    candidates.sort((a, b) => this.levels[a.node.layer].length - this.levels[b.node.layer].length);
     for (const entry of candidates) {
       const [x,y] = locations.get(entry.node.id);
       const w = Math.min(180, Math.max(36, entry.shortLabel.length * 10)) / this.zoom;
-      const n = this.levels[entry.node.layer].length;
-      const stride = Math.max(1, Math.floor(n / (5 * this.zoom ** 1.8)));
-      if (entry !== active && (x - w / 2 < 158 || entry.index % stride || labelled.some(([a,b,s]) => Math.abs(y-b) < 29 / this.zoom && Math.abs(x-a) < (s+w) / 2 + 12 / this.zoom))) continue;
+      if (entry !== active && (x - w / 2 < view.x + 135 / this.zoom || labelled.some(([a,b,s]) =>
+        Math.abs(y - b) < 21 / this.zoom && Math.abs(x - a) < (s + w) / 2 + 10 / this.zoom))) continue;
       entry.text.classList.add('labelled');
       labelled.push([x, y, w]);
     }
   }
 
-  drawRadar(parent, center, radius, node, axes) {
-    // Scale the instrument in screen units, keeping its centre on the selected point.
-    const box = this.el('g', parent, {transform:'translate(' + center.join(' ') + ') scale(' + (1 / this.zoom) + ')', 'data-radar':node.id});
-    const r = radius * this.zoom, count = axes.length;
-    const pt = (i, distance) => {
-      const angle = count === 2 ? (i ? 0 : Math.PI) : i * Math.PI * 2 / count - Math.PI / 2;
-      return [Math.cos(angle) * distance, Math.sin(angle) * distance];
-    };
-    const mesh = (size, cls) => count < 3 ? this.el('circle', box, {r:size, class:cls}) :
-      this.el('path', box, {d:scenePath(axes.map((_, i) => pt(i, size))) + 'Z', class:cls});
-    mesh(r, 'radar-face');
-    mesh(r * 2 / 3, 'radar-mesh');
-    mesh(r / 3, 'radar-mesh');
-    const axisPaths = axes.map((_, i) => scenePath([[0,0], pt(i,r)]));
-    this.el('path', box, {d:axisPaths.join(' '), class:'radar-spoke'});
-    const points = axes.map((axis, i) => Number.isFinite(axis.r) ? pt(i, r * sceneClamp(axis.r, 0, 1)) : null);
-    if (points.every(Boolean) && count > 2) this.el('path', box, {d:scenePath(points) + 'Z', class:'profile'});
-    else {
-      points.forEach((p,i) => {
-        if (p) this.el('path', box, {d:scenePath([count > 2 && points[(i + count - 1) % count] || [0,0], p]), class:'profile-segment'});
-      });
-    }
-    const title = this.el('text', box, {class:'radar-title', y:-r-38, 'text-anchor':'middle'}, node.label);
-    if (node.label.length * 15 > r * 3.2) { title.setAttribute('textLength', r * 3.2); title.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
-    const labelStride = Math.max(1, Math.ceil(count / 12));
-    axes.forEach((axis,i) => {
-      const value = axis.value ?? '未提供', full = axis.label + ' · ' + value;
-      const p = points[i] || pt(i, r);
-      const axisEl = this.el('g', box, {class:'radar-axis', 'data-axis-index':i, 'aria-label':full});
-      this.el('title', axisEl, {}, full);
-      this.el('circle', axisEl, {cx:p[0], cy:p[1], r:7, class:'hit'});
-      this.el('circle', axisEl, {cx:p[0], cy:p[1], r:3.2, class:points[i] ? 'reading' : 'unobserved'});
-      if (i % labelStride === 0) {
-        const [tx,ty] = pt(i, r + 13);
-        const anchor = Math.abs(tx) < 10 ? 'middle' : tx > 0 ? 'start' : 'end';
-        const maxChars = count <= 5 ? 12 : 7;
-        const text = axis.label.length > maxChars ? axis.label.slice(0,maxChars - 1) + '…' : axis.label;
-        const width = Math.ceil([...text].reduce((n,c) => n + (c.charCodeAt(0) < 128 ? 6.5 : 11.5), 0)) + 12;
-        const left = anchor === 'middle' ? -width/2 : anchor === 'end' ? -width : 0;
-        const label = this.el('g', axisEl, {class:'axis-tag', transform:'translate(' + tx + ' ' + ty + ')'});
-        this.el('rect', label, {x:left, y:-10, width, height:20, rx:4});
-        this.el('text', label, {x:left + width / 2, y:4, 'text-anchor':'middle'}, text);
-      }
-      this.action(axisEl, () => this.axisSelect(i));
+  buildRadar(node, axes) {
+    const host = this.groups.radar;
+    host.replaceChildren();
+    const box = this.el('g', host, {'data-radar':node.id});
+    const mesh = ['radar-face', 'radar-mesh', 'radar-mesh'].map(cls =>
+      this.el(axes.length === 1 ? 'circle' : 'path', box, {class:cls}));
+    const spokes = this.el('path', box, {class:'radar-spoke'});
+    const profile = this.el('path', box);
+    const title = this.el('text', box, {class:'radar-title', 'text-anchor':'middle'}, node.label);
+    const stride = Math.max(1, Math.ceil(axes.length / 8));
+    const entries = axes.map((axis, i) => {
+      const angle = axes.length === 2 ? (i ? -Math.PI / 4 : -3 * Math.PI / 4) : i * Math.PI * 2 / axes.length - Math.PI / 2;
+      const direction = [Math.cos(angle), Math.sin(angle)];
+      const value = String(axis.value ?? '未提供'), full = axis.label + ' · ' + value;
+      const group = this.el('g', box, {class:'radar-axis', 'data-axis-index':i, 'aria-label':full});
+      this.el('title', group, {}, full);
+      const pin = this.el('g', group);
+      this.el('circle', pin, {r:8, class:'hit'});
+      this.el('circle', pin, {r:3.2, class:Number.isFinite(axis.r) ? 'reading' : 'unobserved'});
+      const name = axis.label.length > 10 ? axis.label.slice(0, 9) + '…' : axis.label;
+      const shownValue = value.length > 14 ? value.slice(0, 13) + '…' : value;
+      const caption = name + ' · ' + shownValue;
+      const width = Math.ceil([...caption].reduce((n,c) => n + (c.charCodeAt(0) < 128 ? 6.8 : 11.5), 0)) + 12;
+      const tag = this.el('g', group, {class:'axis-tag'});
+      this.el('rect', tag, {x:-width/2, y:-10, width, height:20, rx:4});
+      this.el('text', tag, {y:4, 'text-anchor':'middle'}, caption);
+      const mark = (key, index) => {
+        if (this.radar?.box === box && this.radar[key] !== index) {
+          this.radar[key] = index;
+          this.draw();
+        }
+      };
+      group.addEventListener('pointerenter', () => mark('hover', i));
+      group.addEventListener('pointerleave', () => mark('hover', null));
+      group.addEventListener('focus', () => mark('keyboard', i));
+      group.addEventListener('blur', () => mark('keyboard', null));
+      this.action(group, () => this.axisSelect(i));
+      return {direction, pin, tag, width, regular:i % stride === 0};
     });
+    this.radar = {nodeId:node.id, axes, box, mesh, spokes, profile, title, entries};
+  }
+
+  drawRadar(center, radius, node, axes, age) {
+    if (this.radar?.nodeId !== node.id || this.radar.axes !== axes) this.buildRadar(node, axes);
+    const {box, mesh, spokes, profile, title, entries} = this.radar;
+    const ease = t => 1 - (1 - sceneClamp(t, 0, 1)) ** 3;
+    const opening = ease(age / 720), r = 4 + (radius - 4) * opening;
+    const pt = (i, distance) => entries[i].direction.map(v => v * distance);
+    const view = this.viewport(), scale = this.zoom;
+    box.setAttribute('transform', 'translate(' + center.join(' ') + ') scale(' + 1 / scale + ')');
+    mesh.forEach((ring, i) => {
+      const size = r * (3 - i) / 3;
+      if (axes.length === 1) ring.setAttribute('r', size);
+      else {
+        const vertices = entries.map((_, i) => pt(i, size));
+        if (axes.length === 2) vertices.unshift([0, 0]);
+        ring.setAttribute('d', scenePath(vertices) + 'Z');
+      }
+    });
+    spokes.setAttribute('d', entries.map((_, i) => scenePath([[0,0], pt(i,r)])).join(' '));
+    const points = [], tags = [];
+    const inspected = this.radar.keyboard ?? this.radar.hover;
+    entries.forEach(({pin, tag, width, regular}, i) => {
+      const elapsed = sceneClamp((age - i * 220 / Math.max(1, entries.length - 1)) / 650, 0, 1);
+      const fraction = axes[i].r;
+      const point = Number.isFinite(fraction) ? pt(i, r * sceneClamp(fraction, 0, 1) * ease(elapsed)) : null;
+      points.push(point);
+      const pinPoint = point || pt(i,r);
+      pin.setAttribute('transform', 'translate(' + pinPoint.join(' ') + ')');
+      pin.setAttribute('opacity', elapsed);
+      if (!regular && i !== inspected) { tag.setAttribute('display', 'none'); return; }
+      const [tx,y] = pt(i,r + 15), dx = entries[i].direction[0];
+      const edge = Math.abs(dx) < .2 ? tx : tx + Math.sign(dx) * width / 2;
+      const left = (view.x - center[0]) * scale + width / 2 + 4;
+      const right = (view.x + view.w - center[0]) * scale - width / 2 - 4;
+      tags.push({i, tag, x:sceneClamp(edge, left, right), y, width, elapsed});
+    });
+    // Prioritise the inspected axis when two annotations would occupy the same space.
+    tags.sort((a,b) => Number(b.i === inspected) - Number(a.i === inspected));
+    const visible = [];
+    for (const label of tags) {
+      const {tag, x, y, width, elapsed} = label;
+      if (visible.some(p => Math.abs(p.y - y) < 23 && Math.abs(p.x - x) < (p.width + width) / 2 + 4)) {
+        tag.setAttribute('display', 'none');
+        continue;
+      }
+      visible.push(label);
+      tag.removeAttribute('display');
+      tag.setAttribute('transform', 'translate(' + x + ' ' + y + ')');
+      tag.setAttribute('opacity', sceneClamp((elapsed - .3) / .7, 0, 1));
+    }
+    if (points.length >= 2 && points.every(Boolean)) {
+      profile.setAttribute('class','profile');
+      profile.setAttribute('d', scenePath(points.length === 2 ? [[0,0], ...points] : points) + 'Z');
+    } else {
+      const segments = points.map((p,i) => p ? scenePath([points.length > 2 && points[(i + points.length - 1) % points.length] || [0,0], p]) : '');
+      profile.setAttribute('class','profile-segment');
+      profile.setAttribute('d',segments.join(' '));
+    }
+    title.setAttribute('y', -r - 38);
+    const available = Math.min(view.w * scale * .85, 320);
+    if (node.label.length * 15 > available) {
+      title.setAttribute('textLength', available);
+      title.setAttribute('lengthAdjust','spacingAndGlyphs');
+    } else title.removeAttribute('textLength');
   }
 }

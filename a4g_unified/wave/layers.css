@@ -105,6 +105,14 @@ main { min-height: 0; flex: 1; position: relative; overflow: hidden; }
 .axis-tag text { font-size: 11px; font-weight: 600; }
 .radar-axis:focus-visible .axis-tag rect, .radar-axis:hover .axis-tag rect { stroke: var(--trace); }
 footer { border-top: 1px solid var(--edge); justify-content: space-between; }
+#gesture { color: var(--fg); }
+#batch { margin-left: auto; text-align: right; }
+#reset { min-width: 5.5em; flex: none; }
+@media (max-width: 760px) {
+  footer { flex-wrap: wrap; gap: 4px 10px; }
+  #batch { order: 3; flex-basis: 100%; text-align: left; font-size: 10px; }
+  #reset { margin-left: auto; }
+}
 #feedback { font-size: 12px; color: var(--muted); padding: 0 17px 5px; }
 #feedback:empty { display: none; }
 @media (max-width: 680px) {

@@ -16,6 +16,7 @@
   const source=new LayerSource(JSON.parse(raw),catalog);
   const network=new LayerNetwork(source,catalog,model,space);
   const mainLoad=source.entities.find(e=>e.family==='pq_load'&&e.name==='L26')||source.entities.find(e=>e.family==='pq_load');
+  const overviewGraph=network.overview(mainLoad||source.entities.find(e=>source.refs(e,['state']).length));
   let station=source.stations.find(s=>s.id===mainLoad?.props.stationId)||source.stations[0];
   let device=mainLoad,mode=params.get('model')==='stack'?'stack':'wave',tick=1,id=null,member='',revision=0,current=null,sheetsOpen=false;
   let timer=null,kesEpoch=0,resumeKes=null,sourceRevision=0,chatRun=null;
@@ -52,10 +53,17 @@
     member=field.key;return {...base,fi:field.fi};
   }
   function graph(){
-    return {nodes:network.nodes,edges:network.edges,stations:source.stations,lines:source.lines,
-      station:id?station:null,selected:id,axes:mode==='wave'?current?.axes:[]};
+    const detail=network.byId.get(id);
+    const focus=detail?.kind==='fields'?network.byId.get(detail.e.key):detail;
+    const nodes=focus&&!overviewGraph.ids.has(focus.id)?[...overviewGraph.nodes,focus]:overviewGraph.nodes;
+    return {nodes,edges:overviewGraph.edges,stations:source.stations,lines:source.lines,
+      station:id?station:null,selected:focus?.id||id,axes:mode==='wave'?current?.axes:[]};
   }
-  function refresh(){scene.set(graph())}
+  function refresh(){
+    $('reset').textContent=id||sheetsOpen?'返回全景':'视角复位';
+    $('gesture').textContent=id?'Esc 返回全景':mode==='stack'?'拖动旋转 · Shift 拖动平移 · 滚轮缩放':'左右拖动浏览 · 点选节点展开';
+    scene.set(graph());
+  }
   function reportChat(text){
     if(chatRun!=null)parent.postMessage({type:'layer-kes-result',text,runId:chatRun},location.origin);
     chatRun=null;
@@ -218,21 +226,44 @@
     const data=await reading();if(token!==revision||sheetsOpen)return;current=data;
     const layer=id==='grid'?0:network.byId.get(id)?.layer;
     host.replaceChildren();add(host,'small','L'+layer+'　'+tierNames[layer]+'　/　'+batch);add(host,'h2',data.label);
-    for(const note of data.notes)add(host,'p',note);
     const kind=network.byId.get(id)?.kind;
+    const summarize=['device','station'].includes(kind)&&data.axes.length>0;
+    if(summarize){
+      const top=data.axes.slice(0,2).map(a=>(a.description||a.label)+' '+display(a.value));
+      add(host,'p',top.join('　·　'));
+    }else for(const note of data.notes)add(host,'p',note);
     if(['fields','entity','time','space','both','state-api'].includes(kind))fieldPicker(host,stateRef());
     const rows=data.type?[]:detailRows(data,kind);
     if(rows.length){
-      const section=add(host,'details');section.open=true;
-      add(section,'summary',layer===4?'接口输入与输出':'数据明细 · '+rows.length);fieldTable(section,rows);
+      const section=add(host,'details');section.open=!summarize;
+      add(section,'summary',layer===4?'接口输入与输出':'数据明细 · '+rows.length);
+      if(summarize)for(const note of data.notes)add(section,'p',note);
+      fieldTable(section,rows);
     }
     if(data.type)typeDirectory(host,data);
     const entity=network.byId.get(id)?.e;
-    if(entity&&['station','device','module','dynamic'].includes(kind)){
+    if(entity){
       const paths=[['field/'+entity.key,'查看字段'],['metric/'+entity.key,'查看实体指标']];
       if(kind==='station')paths.push(['dynamic/'+entity.key,'查看联合动态']);
+      if(!['station','device'].includes(kind))paths.unshift([entity.key,'返回实体']);
+      if(kind==='device'){
+        for(const ref of source.refs(entity,['dynamic']))paths.push(['module/'+ref.ti+'/'+ref.ri,source.tables[ref.ti].label]);
+      }
       const nav=add(host,'nav');nav.setAttribute('aria-label','关联节点');
-      for(const [key,title] of paths)if(network.byId.has(key))btn(nav,title,()=>selectNode(key));
+      for(const [key,title] of paths)if(key!==id&&network.byId.has(key))btn(nav,title,()=>selectNode(key));
+      if(kind==='device'||kind==='station'){
+        const local=kind==='station';
+        const peers=local?source.byStation.get(entity.id):source.entities.filter(e=>e.family===entity.family);
+        if(peers?.length>(local?0:1)){
+          const title=local?'关联设备':'同类设备';
+          const group=add(host,'details');
+          add(group,'summary',title+' · '+peers.length);
+          const list=add(group,'select');list.setAttribute('aria-label','定位'+title);
+          if(local)list.add(new Option('选择设备',''));
+          for(const peer of peers)list.add(new Option(deviceName(peer),peer.key));
+          list.value=local?'':entity.key;list.onchange=()=>{if(list.value){stop();selectNode(list.value)}};
+        }
+      }
     }
     if(layer===4){
       const directory=add(host,'details');add(directory,'summary','查阅业务接口目录');
@@ -326,16 +357,26 @@
   function fail(e){$('feedback').textContent=e.message}
   $('sources').onclick=()=>browse();
   function overview(){
+    const wasInspecting=Boolean(id)||sheetsOpen;
     stop();id=null;current=null;sheetsOpen=false;revision++;sourceRevision++;
     device=mainLoad;station=source.stations.find(s=>s.id===device?.props.stationId);member='';
     $('device').value=$('station').value='';$('feedback').textContent='';
     host.replaceChildren();add(host,'p','点选图上的节点查看详情。');notify('','',false);
-    scene.reset();refresh();
+    if(!wasInspecting)scene.reset();
+    refresh();
   }
   $('station').onchange=()=>{stop();const site=source.stations.find(s=>s.id===$('station').value);if(site)selectNode(site.key);else overview()};
   $('device').onchange=()=>{stop();if($('device').value)selectNode($('device').value);else overview()};
   $('tick').onchange=()=>{stop();tick=Math.min(source.periods,Math.max(1,Math.floor(+$('tick').value)||1));$('tick').value=tick;if(sheetsOpen){const selects=host.querySelectorAll('select');browse(+selects[0].value,+selects[1].value||0)}else if(id)selectNode(id)};
   $('reset').onclick=overview;
+  function escapeFocus(event){
+    if(event.key==='Escape'&&(id||sheetsOpen)&&!event.defaultPrevented){
+      event.preventDefault();overview();$('scene').focus({preventScroll:true});
+    }
+  }
+  document.addEventListener('keydown',escapeFocus);
+  parent.document.addEventListener('keydown',escapeFocus);
+  window.addEventListener('pagehide',()=>parent.document.removeEventListener('keydown',escapeFocus),{once:true});
   $('theme').onclick=()=>parent.postMessage({type:'layer-theme-toggle'},location.origin);
   async function kes(){
     if(resumeKes&&timer!==null){clearTimeout(timer);timer=null;$('kes').textContent='继续 KES';return}

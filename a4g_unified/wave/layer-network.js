@@ -73,4 +73,27 @@ class LayerNetwork {
     put('time','时间指标',6,'time');put('space','空间指标',6,'space');put('both','时空指标',7,'both');
     link('time','both');link('space','both');
   }
+
+  // Place real records on the overview; the complete index still drives lookup,
+  // field reads and navigation. An edge always retains its original endpoints.
+  overview(preferredDevice) {
+    const representatives = new Map();
+    const stationId = preferredDevice?.props.stationId;
+    for (const node of this.nodes) {
+      let group = node.id;
+      if (node.kind === 'type' || node.kind === 'fields') continue;
+      if (node.kind === 'entity' && node.e !== preferredDevice) continue;
+      if (node.kind === 'device' || node.kind === 'dynamic') group = node.kind + '/' + node.family;
+      if (node.kind === 'module') group = 'module-table/' + node.ref.ti;
+      const previous = representatives.get(group);
+      if (!previous || node.e === preferredDevice ||
+          (node.kind === 'dynamic' && node.e.id === stationId) ||
+          (previous.e?.unmatched && node.e && !node.e.unmatched)) {
+        representatives.set(group, node);
+      }
+    }
+    const nodes = [...representatives.values()];
+    const ids = new Set(nodes.map(node => node.id));
+    return {nodes, ids, edges:this.edges.filter(([from,to]) => ids.has(from) && ids.has(to))};
+  }
 }
