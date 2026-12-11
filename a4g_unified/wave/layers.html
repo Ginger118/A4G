@@ -1,6 +1,29 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>序流 · 分层建模</title><link rel="stylesheet" href="layers.css"></head><body>
-<header><div><small>序流　/　建模工作台</small><h1>三维浪潮</h1></div><div class="head-actions"><button id="back-model">返回设备模型</button><button id="sources">源工作表</button><button id="theme" aria-label="切换工作台明暗主题">明暗</button></div></header>
-<div class="context"><label>定位厂站<select id="station"><option value="">全网厂站</option></select></label><label>定位设备<select id="device"><option value="">全网设备与类型</option></select></label><label>时点<input id="tick" type="number" min="1" value="1"></label><button id="kes">KES 连续演示</button></div>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A4G · 三维浪潮</title><link rel="stylesheet" href="layers.css">
+</head>
+<body>
+<header>
+  <nav class="projection" aria-label="图形投影">
+    <button data-mode="wave" aria-pressed="true">三维浪潮</button><button data-mode="stack" aria-pressed="false">折叠链路</button>
+  </nav>
+  <div class="head-actions">
+    <details id="ledger"><summary id="known-count" title="已抵达的真实字段">K = 0</summary>
+      <div class="ledger-body"><strong id="score-title">已取得字段</strong><p id="score-note">运行断面 KES 后可查看本次采集的原值和出处。</p><ol id="known-list"></ol></div>
+    </details>
+    <button id="sources">源工作表</button><button id="theme" aria-label="切换工作台明暗主题">明暗</button>
+  </div>
+</header>
+<div class="context">
+<label>厂站<select id="station" aria-label="定位厂站"><option value="">全部</option></select></label>
+<label>实体<select id="device" aria-label="定位设备"><option value="">全部</option></select></label>
+<label>时点<input id="tick" type="number" min="1" value="1"></label>
+<label>目标<select id="goal-task"><option value="goal">字段可观测度 ≥ 60%</option><option value="output_ratio">同步机有功出力比 ≥ 60%</option><option value="load_peak">负荷合计峰值</option></select></label>
+<button id="kes">运行断面 KES</button>
+</div>
 <main><svg id="scene" viewBox="0 0 1000 740" role="group" aria-label="交互三维分层模型"><g id="terrain"></g><g id="grid"></g><g id="edges"></g><g id="points"></g><g id="radar"></g></svg></main>
-<footer><span id="gesture"></span><span id="batch" role="status">正在读取断面…</span><button id="reset">视角复位</button></footer><output id="feedback" role="status"></output>
-<script defer src="ocean-data.js"></script><script defer src="layer-source.js"></script><script defer src="layer-type-fields.js"></script><script defer src="layer-network.js"></script><script defer src="layer-scene.js"></script><script defer src="layers.js"></script></body></html>
+<footer><span id="gesture"></span><span id="batch" role="status">读取断面…</span><button id="reset">视角复位</button></footer><output id="feedback" role="status"></output>
+<script defer src="ocean-data.js"></script><script defer src="layer-source.js"></script><script defer src="layer-type-fields.js"></script><script defer src="layer-network.js"></script><script defer src="layer-scene.js"></script><script defer src="known-arrivals.js"></script><script defer src="layers.js"></script>
+</body></html>

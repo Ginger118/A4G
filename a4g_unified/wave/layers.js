@@ -7,7 +7,14 @@
   const add=(p,t,s)=>{const e=p.ownerDocument.createElement(t);if(s!=null)e.textContent=s;p.append(e);return e};
   const btn=(p,label,fn)=>{const b=add(p,'button',label);b.type='button';b.onclick=fn;return b};
   function notify(id,name,reveal=true){host.dispatchEvent(new CustomEvent('wave-node-selected',{detail:{id,name,reveal}}))}
-  async function request(url,opts){const r=await fetch(url,opts);if(!r.ok)throw Error('读取失败 HTTP '+r.status);return r}
+  async function request(url,opts){
+    const r=await fetch(url,opts);
+    if(!r.ok){
+      const error=await r.json().catch(()=>null);
+      throw Error(typeof error?.detail==='string'?error.detail:'读取失败 HTTP '+r.status);
+    }
+    return r;
+  }
   const [response,catalog,model,space]=await Promise.all([
     request('/api/bos/sections'),
     ...['wave-catalogs/system-catalog','wave-catalogs/modeling-catalog','space'].map(path=>request('/api/bos/'+path).then(r=>r.json()))
@@ -18,12 +25,15 @@
   const source=new LayerSource(JSON.parse(raw),catalog);
   const network=new LayerNetwork(source,catalog,model,space);
   const mainLoad=source.entities.find(e=>e.family==='pq_load'&&e.name==='L26')||source.entities.find(e=>e.family==='pq_load');
-  const overviewGraph=network.overview(mainLoad||source.entities.find(e=>source.refs(e,['state']).length));
-  let station=source.stations.find(s=>s.id===mainLoad?.props.stationId)||source.stations[0];
-  let device=mainLoad,mode=params.get('model')==='stack'?'stack':'wave',tick=1,id=null,member='',revision=0,current=null,sheetsOpen=false;
-  let timer=null,kesEpoch=0,resumeKes=null,sourceRevision=0,chatRun=null;
-  const scene=new LayerScene(next=>{stop();selectNode(next)},s=>{stop();setStation(s);selectNode('grid')},i=>{
-    const row=host.querySelector('[data-axis="'+i+'"]');if(row){notify(id,current?.label);const section=row.closest('details');if(section)section.open=true;row.focus();row.scrollIntoView({block:'nearest'})}
+  const initial=source.entities.find(e=>e.family==='syn'&&e.name==='syn1')||mainLoad||source.entities[0];
+  let station=network.owners.get(initial?.key)?.[0];
+  let device=initial,mode=params.get('model')==='stack'?'stack':'wave',tick=1,id=null,member='',revision=0,current=null,sheetsOpen=false;
+  let sourceRevision=0,running=null,inspectedSheet=null,lastScope=null,peakReading=null;
+  const peakKey='result/load-peak';
+  const peakNode={id:peakKey,label:'负荷合计峰值',kind:'peak',layer:7};
+  network.byId.set(peakKey,peakNode);
+  const scene=new LayerScene(next=>{stop();selectNode(next)},s=>chooseStation(s),i=>{
+    const row=host.querySelector('[data-axis="'+i+'"]');if(row){notify(sheetsOpen?'sources':id,sheetsOpen?'源工作表':current?.label);const section=row.closest('details');if(section)section.open=true;row.focus();row.scrollIntoView({block:'nearest'})}
   });
   function setTheme(theme){document.documentElement.dataset.theme=theme==='dark'?'dark':'light'}
   setTheme(params.get('theme')||parent.document.documentElement.dataset.theme);
@@ -34,17 +44,24 @@
     $('device').value=device&&!source.stations.includes(device)?device.key:'';
   }
   for(const site of source.stations)$('station').add(new Option(site.name+' · '+source.tables[site.ti].label,site.id));
-  for(const kind of ['device','type']){
-    const options=add($('device'),'optgroup');options.label=kind==='type'?'设备与业务类型目录':'导出实例';
-    for(const n of network.nodes.filter(n=>n.kind===kind).sort((a,b)=>a.label.localeCompare(b.label,'zh-CN'))){
-      options.append(new Option(n.label+(kind==='device'?' · '+source.tables[n.e.ti].label:''),n.id));
-    }
+  const byFamily=new Map();
+  for(const n of network.nodes.filter(n=>n.kind==='device').sort((a,b)=>a.label.localeCompare(b.label,'zh-CN',{numeric:true}))){
+    if(!byFamily.has(n.family))byFamily.set(n.family,[]);
+    byFamily.get(n.family).push(n);
   }
+  for(const group of byFamily.values()){
+    const options=add($('device'),'optgroup');
+    options.label=source.tables[group[0].e.ti].label.replace(/表$/,'')+' · '+group.length;
+    for(const n of group)options.append(new Option(n.label,n.id));
+  }
+  const typesGroup=add($('device'),'optgroup');typesGroup.label='类型定义';
+  for(const n of network.nodes.filter(n=>n.kind==='type'))typesGroup.append(new Option(n.label,n.id));
+  setStation(station,true);
   $('tick').max=source.periods;
   const batch=source.data.dataMode==='demo'?'教学导出':'本机导出';
   const types=network.nodes.filter(n=>n.kind==='type').length;
   $('batch').textContent='全网 · '+source.stations.length+' 个厂站 · '+source.entities.length+' 个导出对象 · '+types+' 个类型 · '+source.tables.length+' 张表';
-  const stateRef=()=>source.refs(device,['state'])[0];
+  const stateRef=()=>source.refs(device,['state','system'])[0];
   function readable(ref){
     if(!ref)return [];
     return source.fields(ref.ti,ref.ri).map(fi=>({fi,key:source.tables[ref.ti].fields[fi].key}));
@@ -55,41 +72,73 @@
     member=field.key;return {...base,fi:field.fi};
   }
   function graph(){
-    const detail=network.byId.get(id);
-    const focus=detail?.kind==='fields'?network.byId.get(detail.e.key):detail;
-    const nodes=focus&&!overviewGraph.ids.has(focus.id)?[...overviewGraph.nodes,focus]:overviewGraph.nodes;
-    return {nodes,edges:overviewGraph.edges,stations:source.stations,lines:source.lines,
-      station:id?station:null,selected:focus?.id||id,axes:mode==='wave'?current?.axes:[]};
+    const preview=sheetsOpen&&!running?inspectedSheet:null;
+    const nodeId=preview?preview.node?.id:id;
+    const detail=network.byId.get(nodeId);
+    const context=preview?preview.node?.e:device;
+    const site=preview?network.owners.get(context?.key)?.[0]||((context&&source.stations.includes(context))?context:null):station;
+    const projection=mode==='stack'?network.branch(context,site):network.overview(context);
+    const focus=detail;
+    const nodes=[...projection.nodes];
+    if(focus&&!projection.ids.has(focus.id))nodes.push(focus);
+    if(peakReading&&!nodes.includes(peakNode))nodes.push(peakNode);
+    const edges=peakReading?[...projection.edges,['space',peakKey],['time',peakKey]]:projection.edges;
+    return {nodes,edges,stations:source.stations,lines:source.lines,station:site,
+      chain:mode==='stack',selected:focus?.id||nodeId,axes:preview?preview.axes:current?.axes};
   }
   function refresh(){
     $('reset').textContent=id||sheetsOpen?'返回全景':'视角复位';
     $('gesture').textContent=id?'Esc 返回全景':mode==='stack'?'拖动旋转 · Shift 拖动平移 · 滚轮缩放':'左右拖动浏览 · 点选节点展开';
     scene.set(graph());
   }
-  function reportChat(text){
-    if(chatRun!=null)parent.postMessage({type:'layer-kes-result',text,runId:chatRun},location.origin);
-    chatRun=null;
+  function send(type,props={}){
+    parent.postMessage({type,...props},location.origin);
   }
-  function stop(message='已停止本次断面 KES 演示。'){
-    reportChat(message);kesEpoch++;clearTimeout(timer);timer=null;resumeKes=null;$('kes').textContent='KES 连续演示'
+  function stop(message='已停止本次断面 KES。'){
+    if(!running)return;
+    running.controller.abort();
+    if(running.task==='load_peak'&&id===peakKey){peakReading=null;id=running.prior===peakKey?null:running.prior;current=null}
+    send('layer-kes-result',{runId:running.id,text:message});
+    running=null;$('kes').textContent='运行断面 KES';
+    $('feedback').textContent=message;
+  }
+  function chooseStation(site){
+    stop();if(!site){overview(true);return}
+    const owned=source.byStation.get(site.id)||[];
+    const local=owned.filter(e=>e.props.stationId===site.id);
+    if(!local.includes(device))device=local.find(e=>e.family==='syn')||local[0]||site;
+    setStation(site,true);member='';clearStaleReceipt(device);
+    if(mode==='stack'){
+      id=null;current=null;sheetsOpen=false;revision++;refresh();
+      host.replaceChildren();add(host,'h2',site.name+' · '+deviceName(device));
+      add(host,'p','从 L0 网架沿连线查看该实体，点击节点可展开本层读数。');
+      notify(site.key,site.name);
+    }else selectNode(site.key);
   }
   function selectNode(next,reveal=true){
     if(next==='fields')next='field/'+device?.key;
     const n=network.byId.get(next);
     if(!n&&next!=='grid')return;
+
     sheetsOpen=false;sourceRevision++;
     if(n?.e && (device!==n.e||n.kind==='station')){
       if(device!==n.e)member='';device=n.e;
       const owners=network.owners.get(device.key)||[];
       setStation(source.stations.includes(device)?device:owners.includes(station)?station:owners[0],true);
     }
-    if(n?.kind==='type'){$('device').value=next;$('station').value=''}
+    if(n?.kind==='type'||(n?.kind==='record'&&!n.e)){
+      device=null;station=null;member='';$('device').value=n.kind==='type'?next:'';$('station').value='';
+    }
     else if(n?.e){$('device').value=source.stations.includes(n.e)?'':n.e.key}
-    id=next;current=null;refresh();render(reveal).catch(fail);
+    clearStaleReceipt(device);
+    const physical=$('goal-task').querySelector('[value=output_ratio]');
+    physical.disabled=device?.family!=='syn';
+    if(physical.disabled&&$('goal-task').value==='output_ratio')$('goal-task').value='goal';
+    id=next;current=null;refresh();return render(reveal).catch(fail);
   }
   function setMode(next){
-    mode=next;document.documentElement.dataset.model=mode;document.querySelector('h1').textContent=mode==='stack'?'实际断面 · 链路':'实际断面 · 原值';
-    $('kes').hidden=mode!=='wave';if(mode==='stack')stop();
+    mode=next;document.documentElement.dataset.model=mode;
+    for(const button of document.querySelectorAll('[data-mode]'))button.setAttribute('aria-pressed',String(button.dataset.mode===mode));
     if(id==='grid'&&mode==='wave')id=station?.key||device?.key;
     scene.setMode(next);refresh();if(id&&!sheetsOpen)render(false).catch(fail);
   }
@@ -100,10 +149,11 @@
       const tr=add(table,'tr');
       if(a.axis!=null){tr.tabIndex=-1;tr.dataset.axis=a.axis}
       const owner=a.owner?[a.owner]:[],desc=a.description&&a.description!==a.label?[a.description]:[];
-      add(tr,'th',[...owner,...desc,a.label].join(' · '));add(tr,'td',display(a.value));
+      add(tr,'th',[...owner,...desc,a.label].join(' · '));add(tr,'td',display(a.value)+(a.value!=null&&a.unit?a.unit:''));
       if(a.note||a.sheet||a.axis!=null){
         const origin=a.origins?.join('、') || (a.sheet?a.sheet+' · 行 '+a.sourceRow:'');
         const c=add(tr,'td',[a.note,origin].filter(Boolean).join(' · '));c.title=[a.table,a.column].filter(Boolean).join('.');
+        if(a.inspectTick!=null&&a.ref)btn(c,'核对原值',()=>browse(a.ref.ti,a.ref.ri,a.inspectTick));
         if(a.axis!=null)tr.title='雷达轴 '+(a.axis+1)+' · 满刻度 '+display(a.max);
       }
     }
@@ -142,6 +192,7 @@
   }
   async function reading(){
     const n=network.byId.get(id),kind=n?.kind||'grid',ref=pickField();
+    if(id===peakKey&&peakReading)return peakReading;
     return readSelected(n,kind,ref,device,station,tick,member,id);
   }
   async function readSelected(n,kind,ref,device,station,tick,member,id){
@@ -158,14 +209,16 @@
       const sheets=source.tables.filter(t=>t.family.replaceAll('_','').toLowerCase()===n.family);
       if(sheets.length&&!n.exports.length)out.notes.push('源工作表：'+sheets.map(t=>t.sheet+'（'+t.records.length+' 行）').join('、'));
       out.type=n;out.groups=layerTypeFields(n);
-      const staticGroups=out.groups.filter(g=>['身份与归属','静态参数'].includes(g.label));
-      const max=Math.max(1,...staticGroups.map(g=>g.rows.length));
-      out.axes=staticGroups.map(g=>({label:g.label+' · 字段数',value:g.rows.length,max,r:g.rows.length/max}));
-      if(out.axes.length)out.notes.push('类型雷达显示已收录的字段数。每组的定义与来源可展开查阅。');
-    }else if(kind==='module'){
-      out.rows=await source.fieldRows(n.ref,tick);
-      out.axes=await source.moduleAxes(out.rows);
-      out.notes.push('设备 '+deviceName(device)+' · 导出模块参数。');
+      const e=n.exports.find(value=>!value.unmatched);
+      if(e){
+        const {axes}=await source.staticRows(e,tick);
+        out.axes=axes;out.rows=axes;
+        out.notes.push('雷达显示本批 '+e.name+' 的实际读数。其余实例可从下方列表定位。');
+      }
+    }else if(kind==='module'||kind==='record'){
+      Object.assign(out,await source.recordReading(n.ref,tick));
+      const t=source.tables[n.ref.ti],row=t.records[n.ref.ri],file=source.data.sources.find(s=>s.id===t.source)?.file;
+      out.notes.push([file,t.sheet,row.name,t.periods?'时点 '+tick:'第 '+row.row+' 行'].filter(Boolean).join(' / '));
     }else if(kind==='station'||kind==='device'){
       Object.assign(out,await source.staticRows(n.e,tick));
       if(n.e.unmatched){
@@ -175,26 +228,32 @@
       const owned=(source.byStation.get(station.id)||[]).filter(e=>e.props.stationId===station.id);
       Object.assign(out,await source.dynamic(station,owned,tick));
       out.notes.push('每个厂站、直属设备和已匹配的模块各占一轴。设备按 stationId 归属，模块按设备主键挂载。模块仅有固定配置时以空心点标记。');
-    }else if(id.endsWith('-api')){
-      const isStatic=id==='static-api',identity=id==='identity-api';
-      const method=isStatic?'OntologyEquipmentStaticParameterService.GetElementParam':identity?'GetDataOnDemandService.QueryDeviceOnDemand':'GetDataOnDemandService.QueryStateOnDemand';
-      const found=source.rpc.find(r=>r[0].endsWith(method));
-      const reads=isStatic?[...new Set([...source.refs(station,['static']),...source.refs(device,['static'])])]:identity?source.refs(device,['identity']):ref?[ref]:[];
-      out.notes.push('本地导出适配 · 协议声明 '+method);
-      for(const [direction,title] of [['input','协议输入'],['output','协议输出']])out.rows.push({label:title,value:found?found[4][direction].join('、'):'当前字典未提供'});
-      for(const read of reads){
-        const t=source.tables[read.ti],fields=await source.fieldRows(read,tick);
-        for(const a of (isStatic||identity?fields:fields.filter(f=>f.ref.fi===read.fi)))out.rows.push({...a,label:'取数 · '+a.label});
-        out.notes.push('读取 '+t.sheet+' → L5 '+(identity?'字段所属实体':isStatic?'实体字段明细':'实体观测及窗口指标'));
+    }else if(n?.layer===4){
+      const method=n.method;
+      const contract=source.rpc.find(row=>row[0]===method||row[0].endsWith('.'+method));
+      out.notes.push('协议声明 '+(contract?.[0]||method)+' · 本机导出适配');
+      for(const [direction,title] of [['input','协议输入'],['output','协议输出']]){
+        out.rows.push({label:title,value:contract?.[4]?.[direction]?.join('、')||'当前字典未提供'});
+      }
+      const refs=source.refs(device,[n.role]);
+      if(!refs.length)out.notes.push(device?'本批该实体在此类表中没有对应行。':'选择本批实体后可查看此接口对应的源行。');
+      for(const read of refs){
+        const t=source.tables[read.ti],file=source.data.sources.find(s=>s.id===t.source)?.file;
+        const part=await source.recordReading(read,tick);
+        out.notes.push([file,t.sheet,t.periods?'时点 '+tick:null].filter(Boolean).join(' / '));
+        out.rows.push(...part.rows);
+        // Include every installed module when a single RPC reads multiple model worksheets.
+        const limit=refs.length>1?Math.max(1,Math.floor(7/refs.length)):7;
+        const axes=part.axes.slice(0,limit);
+        if(n.role==='dynamic'){
+          const key=part.axes.find(a=>['T_J','{K_P}','{K_0}'].includes(a.label.trim()));
+          if(key&&!axes.includes(key))axes[0]=key;
+        }
+        for(const a of axes)out.axes.push(refs.length===1?a:{...a,field:a.label,label:t.label+' · '+a.label});
       }
     }else if(kind==='fields'){
-      out.rows=(await Promise.all(source.refs(device,['identity','static','state','trading','dynamic']).map(r=>source.fieldRows(r,tick)))).flat();
+      out.rows=(await Promise.all(source.refs(device,['identity','static','state','system','trading','dynamic']).map(r=>source.fieldRows(r,tick)))).flat();
 
-      if(device.family==='system'){
-        for(const [ti,t] of source.tables.entries())if(t.source==='system'&&t.family==='system'){
-          for(const [ri,row] of t.records.entries())out.rows.push(...(await source.fieldRows({ti,ri},tick)).map(a=>({...a,owner:row.name+' · 系统汇总'})));
-        }
-      }
       const fields=out.rows.filter(a=>(!ref||a.ref.ti===ref.ti)&&Number.isFinite(a.value));
       fields.sort((a,b)=>Number(b.label===member)-Number(a.label===member));
       out.axes=await source.axes(fields.slice(0,6).map(a=>({...a,tick})));
@@ -211,14 +270,12 @@
       }
     }else if(['time','space','both'].includes(id)){
       if(ref){
-        const v=await source.aggregate(ref,tick),t=source.tables[ref.ti],all=id==='space'||id==='both';
+        Object.assign(out,await source.limitReading(ref,tick,id));
+        const v=await source.aggregate(ref,tick);
         const vals=id==='space'?v.space:id==='both'?v.both:v.time;
-        out.axes=statsAxes(vals);
-        out.notes.push(t.sheet+' / '+member+' · '+(all?'同表 '+v.count+' 条记录':device.name)+' · 时点 '+tick+(id==='space'?'':'–'+v.end));
-        out.notes.push(id==='both'?'逐时点求同表字段的'+(v.sum?'合计':'均值')+'，再计算窗口内最小、均值和最大。':id==='space'?'在所选时点跨同表记录统计。':'按当前实体和字段，在最多 24 个连续时点内统计。');
-        out.rows.push(...out.axes);if(id==='space')out.rows.push({label:v.sum?'当前空间合计':'当前空间均值',value:v.endValue});
-        if(id==='time')out.rows.push(...(await source.fieldRows(ref,tick)).filter(a=>a.ref.fi===ref.fi));
-        if(id==='space')t.records.forEach((r,i)=>out.rows.push({label:r.name,value:v.at[i]}));
+        out.rawStats=statsAxes(vals);
+        if(id==='both')out.rawScope='逐时点取同表的'+(v.sum?'合计':'均值')+'，再统计时点 '+tick+'–'+v.end+'。';
+        else out.rawScope=id==='space'?'时点 '+tick+' 的同表记录。':device.name+' · 时点 '+tick+'–'+v.end+'。';
       }else out.notes.push('当前实例无可对齐的状态行。');
     }
     return out;
@@ -234,13 +291,17 @@
       const top=data.axes.slice(0,2).map(a=>(a.description||a.label)+' '+display(a.value));
       add(host,'p',top.join('　·　'));
     }else for(const note of data.notes)add(host,'p',note);
-    if(['fields','entity','time','space','both','state-api'].includes(kind))fieldPicker(host,stateRef());
-    const rows=data.type?[]:detailRows(data,kind);
+    if(['fields','entity','time','space','both'].includes(kind))fieldPicker(host,stateRef());
+    const rows=detailRows(data,kind);
     if(rows.length){
       const section=add(host,'details');section.open=!summarize;
       add(section,'summary',layer===4?'接口输入与输出':'数据明细 · '+rows.length);
       if(summarize)for(const note of data.notes)add(section,'p',note);
       fieldTable(section,rows);
+    }
+    if(data.rawStats){
+      const section=add(host,'details');add(section,'summary','原字段统计 · '+member);
+      add(section,'p',data.rawScope);fieldTable(section,data.rawStats);
     }
     if(data.type)typeDirectory(host,data);
     const entity=network.byId.get(id)?.e;
@@ -248,7 +309,11 @@
       const paths=[['field/'+entity.key,'查看字段'],['metric/'+entity.key,'查看实体指标']];
       if(kind==='station')paths.push(['dynamic/'+entity.key,'查看联合动态']);
       if(!['station','device'].includes(kind))paths.unshift([entity.key,'返回实体']);
-      if(kind==='device'){
+      if(kind==='device'||kind==='station'){
+        for(const ref of source.refs(entity,['identity','static','state','system','trading'])){
+          const t=source.tables[ref.ti];paths.push(['record/'+ref.ti+'/'+ref.ri,t.label]);
+        }
+
         for(const ref of source.refs(entity,['dynamic']))paths.push(['module/'+ref.ti+'/'+ref.ri,source.tables[ref.ti].label]);
       }
       const nav=add(host,'nav');nav.setAttribute('aria-label','关联节点');
@@ -346,32 +411,43 @@
       }catch(e){body.textContent=e.message}
     };
   }
-  function browse(ti=0,ri=0){
-    stop();sheetsOpen=true;revision++;const version=++sourceRevision;host.replaceChildren();
-    current=null;refresh();
+  function browse(ti=0,ri=0,at=tick){
+    sheetsOpen=true;inspectedSheet={ti,ri,at,node:network.byId.get('record/'+ti+'/'+ri),axes:null};
+    if(!(peakReading&&at===peakReading.period))clearStaleReceipt(inspectedSheet.node?.e);revision++;const version=++sourceRevision;host.replaceChildren();
+    refresh();
     const t=source.tables[ti],s=source.data.sources.find(s=>s.id===t.source);
-    add(host,'h2','源工作表');add(host,'p',(fromSql?'本机 SQLite · Excel 导出 / ':'')+(s?.file||t.source)+' / '+t.sheet);
+    add(host,'h2','源工作表');add(host,'p',(fromSql?'本机 SQLite · Excel 导出 / ':'')+(s?.file||t.source)+' / '+t.sheet+(t.periods?' / 时点 '+at:''));
     const sel=add(host,'select');sel.setAttribute('aria-label','源工作表');source.tables.forEach((v,i)=>sel.add(new Option(v.label+' / '+v.sheet,i)));sel.value=ti;sel.onchange=()=>browse(+sel.value);
-    const rec=add(host,'select');rec.setAttribute('aria-label','源记录');t.records.forEach((r,i)=>rec.add(new Option(r.name+' · '+(i+1),i)));rec.value=ri;rec.onchange=()=>browse(ti,+rec.value);
-    if(t.records.length)source.fieldRows({ti,ri},tick).then(rows=>{if(version===sourceRevision&&sheetsOpen)fieldTable(host,rows)}).catch(fail);else add(host,'p','只有表头，没有记录。');
+    const rec=add(host,'select');rec.setAttribute('aria-label','源记录');t.records.forEach((r,i)=>rec.add(new Option(r.name+' · '+(i+1),i)));rec.value=ri;rec.onchange=()=>browse(ti,+rec.value,at);
+    if(t.records.length)btn(host,'在图中定位这条记录',()=>{stop();tick=at;$('tick').value=tick;selectNode('record/'+ti+'/'+ri)});
+    if(t.records.length){
+      source.recordReading({ti,ri},at).then(data=>{
+        if(version!==sourceRevision||!sheetsOpen)return;
+        inspectedSheet.axes=data.axes;
+        fieldTable(host,detailRows(data,'record'));refresh();
+      }).catch(fail);
+    }else add(host,'p','只有表头，没有记录。');
     notify('sources','源工作表');
   }
   function fail(e){$('feedback').textContent=e.message}
-  $('back-model').onclick=()=>parent.postMessage({type:'wave-return-model'},location.origin);
-  $('sources').onclick=()=>browse();
-  function overview(){
+  for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>send('layer-select-mode',{mode:b.dataset.mode});
+  $('sources').onclick=()=>{
+    const focus=network.byId.get(id),ref=focus?.ref||source.refs(device,['identity','state'])[0];
+    browse(ref?.ti||0,ref?.ri||0);
+  };
+  function overview(clear=false){
     const wasInspecting=Boolean(id)||sheetsOpen;
-    stop();id=null;current=null;sheetsOpen=false;revision++;sourceRevision++;
-    device=mainLoad;station=source.stations.find(s=>s.id===device?.props.stationId);member='';
-    $('device').value=$('station').value='';$('feedback').textContent='';
+    stop();if(clear){device=null;station=null;member='';clearStaleReceipt(null)}
+    id=null;current=null;sheetsOpen=false;revision++;sourceRevision++;
+    setStation(station,true);$('feedback').textContent='';
     host.replaceChildren();add(host,'p','点选图上的节点查看详情。');notify('','',false);
     if(!wasInspecting)scene.reset();
     refresh();
   }
-  $('station').onchange=()=>{stop();const site=source.stations.find(s=>s.id===$('station').value);if(site)selectNode(site.key);else overview()};
-  $('device').onchange=()=>{stop();if($('device').value)selectNode($('device').value);else overview()};
-  $('tick').onchange=()=>{stop();tick=Math.min(source.periods,Math.max(1,Math.floor(+$('tick').value)||1));$('tick').value=tick;if(sheetsOpen){const selects=host.querySelectorAll('select');browse(+selects[0].value,+selects[1].value||0)}else if(id)selectNode(id)};
-  $('reset').onclick=overview;
+  $('station').onchange=()=>chooseStation(source.stations.find(s=>s.id===$('station').value));
+  $('device').onchange=()=>{stop();if($('device').value)selectNode($('device').value);else overview(true)};
+  $('tick').onchange=()=>{stop();tick=Math.min(source.periods,Math.max(1,Math.floor(+$('tick').value)||1));$('tick').value=tick;clearStaleReceipt(device);if(sheetsOpen){browse(inspectedSheet.ti,inspectedSheet.ri)}else if(id)selectNode(id)};
+  $('reset').onclick=()=>overview();
   function escapeFocus(event){
     if(event.key==='Escape'&&(id||sheetsOpen)&&!event.defaultPrevented){
       event.preventDefault();overview();$('scene').focus({preventScroll:true});
@@ -381,38 +457,195 @@
   parent.document.addEventListener('keydown',escapeFocus);
   window.addEventListener('pagehide',()=>parent.document.removeEventListener('keydown',escapeFocus),{once:true});
   $('theme').onclick=()=>parent.postMessage({type:'layer-theme-toggle'},location.origin);
-  async function kes(){
-    if(resumeKes&&timer!==null){clearTimeout(timer);timer=null;$('kes').textContent='继续 KES';return}
-    if(resumeKes){$('kes').textContent='暂停 KES';resumeKes();return}
-    if(timer!==null){stop();return}
-    const epoch=++kesEpoch;timer=-1;$('kes').textContent='暂停 KES';
-    const target=mainLoad;if(!target){stop();throw Error('本批次无可用 PQ 负荷')}
-    const group=source.stations.find(s=>s.id===target.props.stationId);device=target;setStation(group,true);member='p';
-    const result=await (await request('/api/bos/section-trials/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task:'load_peak',policy:'kes',condition:'normal',start:tick,length:Math.min(24,source.periods-tick+1)})})).json();
-    if(epoch!==kesEpoch)return;if(result.digest!==digest)throw Error('计算与当前导出批次不一致');
-    const steps=result.events.flatMap(e=>e.rpcs.length?e.rpcs.map(r=>({id:r.method.endsWith('QueryDeviceOnDemand')?'identity-api':'state-api',label:r.method+' · '+r.effect})): [{id:e.action==='compute'?'both':'fields',label:e.effect}]);
-    let i=0;
-    function step(){if(epoch!==kesEpoch)return;const s=steps[i++];if(s){selectNode(s.id,chatRun==null);$('feedback').textContent='KES '+i+'/'+steps.length+'　'+s.label;timer=setTimeout(step,900)}
-      else{const text='KES · '+result.reason+(result.result?'　负荷合计峰值 '+result.result.value+' · 时点 '+result.result.period:'');stop(text);$('feedback').textContent=text}}
-    resumeKes=step;step();
+  const percent=n=>Number.isFinite(n)?Number(n.toFixed(2))+'%':'待核';
+  function eventMessage(run,text){
+    if(running!==run)return;
+    $('feedback').textContent=text;
+    send('layer-kes-event',{runId:run.id,text});
   }
-  $('kes').onclick=()=>kes().catch(e=>{stop();fail(e)});
+  function clearStaleReceipt(context,force=false){
+    if(!lastScope||running||(!force&&lastScope.entity===context?.key&&lastScope.tick===tick))return;
+    lastScope=null;peakReading=null;if(id===peakKey){id=null;current=null}
+    resetLedger('已取得字段');
+    $('score-note').textContent='运行断面 KES 后可查看本次采集的原值和出处。';$('feedback').textContent='';
+  }
+  function resetLedger(name){
+    $('known-list').replaceChildren();$('known-count').textContent='K = 0';
+    $('score-title').textContent=name;$('score-note').textContent='等待读取本机断面。';
+  }
+  function sourcePoint(output){
+    const point=document.querySelector('[data-node="record/'+output.ti+'/'+output.ri+'"] .pin');
+    const radar=document.querySelector('[data-radar="'+(running?.task==='load_peak'?peakKey:'record/'+output.ti+'/'+output.ri)+'"] .radar-face');
+    const index=current?.axes?.findIndex(a=>a.ref?.ti===output.ti&&a.ref?.ri===output.ri&&a.ref?.fi===output.fi);
+    const axis=radar&&index>=0?radar.parentNode.querySelector('[data-axis-index="'+index+'"] .reading'):null;
+    const rect=(axis||radar||point)?.getBoundingClientRect(),sceneRect=$('scene').getBoundingClientRect();
+    if(rect?.width&&rect.right>0&&rect.left<innerWidth){
+      return {x:(rect.left+rect.right)/2,y:(rect.top+rect.bottom)/2};
+    }
+    return {x:sceneRect.left+sceneRect.width/2,y:sceneRect.top+sceneRect.height/2};
+  }
+  function flyReading(run,output,index=0){
+    return new Promise(resolve=>{
+      const {signal}=run.controller;
+      if(signal.aborted){resolve(false);return}
+      const arrived=()=>{
+        signal.removeEventListener('abort',cancel);
+        if(signal.aborted){resolve(false);return}
+        const row=add($('known-list'),'li');
+        row.dataset.fieldKey=output.key;
+        add(row,'strong',output.label+' = '+display(output.value));
+        add(row,'div',[output.source,output.sheet,'行 '+output.row,output.tick!=null?'时点 '+output.tick:null].filter(Boolean).join(' / '));
+        btn(row,'源行',()=>{$('ledger').open=false;browse(output.ti,output.ri,output.tick??tick)});
+        const reached=$('known-list').childElementCount;
+        $('known-count').textContent='K = '+reached+(run.task==='load_peak'?'':' · '+percent(output.scoreAfter));
+        resolve(true);
+      };
+      let cancelFlight;
+      function cancel(){cancelFlight?.();resolve(false)}
+      signal.addEventListener('abort',cancel,{once:true});
+      if(matchMedia('(prefers-reduced-motion: reduce)').matches){arrived();return}
+      const value=display(output.value);
+      cancelFlight=launchKnownField({key:output.key,label:output.label+' = '+(value.length>18?value.slice(0,16)+'…':value),
+        index,origin:sourcePoint(output),counter:$('known-count'),arrive:arrived});
+    });
+  }
+  async function postTrial(path,body,run){
+    const result=await request('/api/bos/section-trials/'+path,{method:'POST',
+      headers:{'Content-Type':'application/json'},signal:run.controller.signal,body:JSON.stringify(body)}).then(r=>r.json());
+    if(result.digest!==digest)throw Error('计算与页面的导出批次不一致，请刷新');
+    return result;
+  }
+  async function runGoal(run){
+    if(!device||network.byId.get(id)?.kind==='type')throw Error('请先选择本批导出的一个具体实体');
+    const selected=device.key,at=tick,physical=run.task==='output_ratio';
+    const result=await postTrial('goal',{entity:selected,tick:at,threshold:60,metric:physical?'output_ratio':'coverage'},run);
+    if(running!==run)return;
+    resetLedger(result.name+' · 时点 '+at+' · '+result.goal);
+    const formula=result.formula.replace(/[。]+$/,'')+'。';
+    const breakdown=physical?'':result.axes.map(a=>a.label+' '+percent(100*a.weight)+'（'+a.fields.map(f=>f.label).join('、')+'）').join('；');
+    $('score-note').textContent=formula+breakdown;
+    eventMessage(run,result.name+' · 时点 '+at+' · 目标 '+result.goal+' ≥ '+percent(result.threshold)+'。'+formula);
+    for(const event of result.events){
+      if(running!==run)return;
+      const actionId=event.role+'-api';
+      if(!sheetsOpen&&network.byId.has(actionId)){
+        await selectNode(actionId,false);
+        $('feedback').textContent=event.label+' · '+event.method+'（本机取数）';
+        if(!matchMedia('(prefers-reduced-motion: reduce)').matches)await new Promise(resolve=>setTimeout(resolve,340));
+      }
+      const readings=[];
+      for(const output of event.outputs){
+        if(running!==run)return;
+        const ref='record/'+output.ti+'/'+output.ri;
+        if(id!==ref){
+          if(sheetsOpen){
+            id=ref;current=await source.recordReading({ti:output.ti,ri:output.ri},tick);
+            if(running!==run)return;refresh();
+          }else await selectNode(ref,false);
+        }
+        if(!await flyReading(run,output))return;
+        // Reference the full source in the ledger; keep the event text compact.
+        readings.push(output.label+' = '+display(output.value));
+      }
+      const missing=event.missing.map(f=>f.label).join('、');
+      eventMessage(run,event.label+' · '+event.method+'（本机取数）　'+readings.join('，')+
+        (missing?'　空白 '+missing:'')+'　K '+event.knownBefore+' → '+event.knownAfter+
+        '，'+result.goal+' '+percent(event.before)+' → '+percent(event.after)+'。'+event.reason);
+    }
+    const evidence=physical?Object.entries(result.operands||{}).map(([key,r])=>
+      key+' = '+display(r?.value)+(r?.unit?' '+r.unit:'')+(r?.sheet?'（'+r.sheet+' · 行 '+r.row+'）':'')).join('，'):
+      result.axes.map(a=>a.label+' '+a.observed+'/'+a.fields.length+' × '+percent(100*a.weight)).join('，');
+    const status=result.reached===true?'已达到':result.reached===false?'未达到':'待核';
+    if(running===run&&!sheetsOpen)await selectNode(run.prior||selected,false);
+    return result.name+' · 时点 '+at+' · '+result.goal+' '+percent(result.score)+' / 目标 '+percent(result.threshold)+
+      '（'+status+'）。'+formula+evidence+'。'+result.reason;
+  }
+  async function runLoadPeak(run){
+    const at=tick,length=Math.min(24,source.periods-at+1);
+    if(!mainLoad)throw Error('本批次无可用 PQ 负荷');
+    resetLedger('全网 PQ 负荷 · 原值统计');
+    $('score-note').textContent='全窗口逐时求峰；K 记录峰值时点已复核的负荷原值。';
+    eventMessage(run,'全网 PQ 负荷 · 时点 '+at+'–'+(at+length-1)+' · 计算合计有功峰值');
+    const result=await postTrial('run',{task:'load_peak',policy:'kes',condition:'normal',start:at,length},run);
+    if(running!==run)return;
+    for(const event of result.events){
+      if(running!==run)return;
+      const methods=event.rpcs.map(r=>r.method).join('、');
+      eventMessage(run,[methods,event.effect].filter(Boolean).join(' · '));
+    }
+    if(!result.result)return '全网 PQ 负荷 · '+result.reason;
+    const {period,value}=result.result,ref=source.field('pq_load_state','p');
+    if(!ref)throw Error('当前工作簿缺少 PQ 负荷有功列');
+    const t=source.tables[ref.ti],file=source.data.sources.find(s=>s.id===t.source)?.file;
+    const rows=await Promise.all(t.records.map(async(record,ri)=>{
+      const address={...ref,ri},v=await source.at(address,period);
+      const row=record.series.find(entry=>entry[0]===address.fi)?.[1];
+      return {ref:address,label:record.name+' · p',value:v,sheet:t.sheet,sourceRow:row,inspectTick:period};
+    }));
+    if(running!==run)return;
+    const sum=rows.reduce((a,b)=>a+b.value,0);
+    if(rows.some(r=>!Number.isFinite(r.value))||Math.abs(sum-value)>1e-8*Math.max(1,Math.abs(value))){
+      throw Error('峰值时点的源行合计与计算结果未对齐');
+    }
+    const note='窗口 '+at+'–'+(at+length-1)+' 逐时合计 '+rows.length+' 条负荷的 p 后取最大值。';
+    const scale=values=>{
+      const max=Math.max(0,...values.map(r=>Math.abs(r.value)));
+      return values.map(r=>({...r,max,r:max?Math.abs(r.value)/max:0}));
+    };
+    peakReading={label:peakNode.label,notes:[note,'峰值时点 '+period+' · '+t.sheet+' · 各轴沿用源字段量纲。'],
+      axes:[],rows,period};
+    id=peakKey;
+    for(let first=0;first<rows.length;first+=4){
+      if(running!==run)return;
+      const part=rows.slice(first,first+4);
+      peakReading.axes=scale(part);current=peakReading;refresh();
+      // Let the result radar paint its four source axes before their values depart.
+      await new Promise(resolve=>requestAnimationFrame(resolve));
+      if(running!==run)return;
+      await Promise.all(part.map((r,i)=>flyReading(run,{...r.ref,key:r.ref.ti+'/'+r.ref.ri+'/'+r.ref.fi+'/'+period,
+        label:r.label,value:r.value,source:file,sheet:r.sheet,row:r.sourceRow,tick:period},i)));
+    }
+    if(running!==run)return;
+    const total={label:'负荷合计峰值',value,note:'峰值时点 '+period};
+    const largest=[...rows].sort((a,b)=>Math.abs(b.value)-Math.abs(a.value)).slice(0,5);
+    peakReading.axes=scale([total,...largest]);current=peakReading;
+    peakReading.notes.push('图上展示合计和绝对值最大的五项贡献。其余负荷可在明细与 K 清单中逐行核对。');
+    if(!sheetsOpen)await render(false);
+    refresh();
+    return '全网 PQ 负荷 · '+result.reason+'　负荷合计峰值 '+value+' · 时点 '+period+
+      '。'+note+'峰值时点复核 K = '+rows.length+'，源表 '+t.sheet+'。';
+  }
+  async function startKes(runId,task){
+    if(running){
+      if(running.id!==runId)send('layer-kes-result',{runId,text:'本图有正在执行的断面 KES。'});
+      return;
+    }
+    task=['load_peak','output_ratio'].includes(task)?task:'goal';
+    $('goal-task').value=task;
+    if(sheetsOpen&&inspectedSheet?.node)await selectNode(inspectedSheet.node.id,false);
+    const run={id:runId,task,prior:id,controller:new AbortController()};
+    running=run;lastScope={entity:device?.key,tick};resetLedger('已取得字段');$('kes').textContent='停止 KES';$('feedback').textContent='正在读取本机断面…';
+    try{
+      const text=await (task==='load_peak'?runLoadPeak(run):runGoal(run));
+      if(running===run){$('feedback').textContent=text;send('layer-kes-result',{runId,text})}
+    }catch(error){
+      if(running===run){fail(error);send('layer-kes-result',{runId,text:'断面 KES 未完成 · '+error.message})}
+    }finally{
+      if(running===run){running=null;$('kes').textContent='运行断面 KES';refresh()}
+    }
+  }
+  $('kes').onclick=()=>{if(running)stop();else send('layer-request-kes',{task:$('goal-task').value})};
+  $('goal-task').onchange=()=>{stop();clearStaleReceipt(device,true);send('layer-goal-task',{task:$('goal-task').value})};
   window.addEventListener('message',e=>{
     if(e.source!==parent||e.origin!==location.origin)return;
     const m=e.data||{};
     if(m.type==='locate-export-node'&&network.byId.has(m.id))selectNode(m.id);
     if(m.type==='layer-mode')setMode(m.mode==='stack'?'stack':'wave');
-    if(m.type==='layer-run-kes'){
-      if(!m.runId)return;
-      if(timer!==null||resumeKes){parent.postMessage({type:'layer-kes-result',text:'已有断面 KES 正在演示。',runId:m.runId},location.origin);return}
-      chatRun=m.runId;kes().catch(e=>{stop(e.message);fail(e)});
-    }
+    if(m.type==='layer-run-kes'&&m.runId)void startKes(m.runId,m.task||$('goal-task').value);
     if(m.type==='layer-theme')setTheme(m.theme);
-    if(m.type==='demo-state'){
-      const hostRun=m.run;if(hostRun){const n=hostRun.events?.length||0;
-        $('feedback').textContent='宿主教学回放 · 第 '+n+' 步　'+(hostRun.events?.at(-1)?.label||'等待推进');
-        parent.postMessage({type:'demo-field-progress',id:hostRun.id,revision:hostRun.revision,count:Object.keys(hostRun.known||{}).length},location.origin);
-      }
+    // Explicit teaching guidance still needs an acknowledgement to advance its own player.
+    if(m.type==='demo-state'&&m.run){
+      send('demo-field-progress',{id:m.run.id,revision:m.run.revision,count:Object.keys(m.run.known||{}).length});
     }
     if(m.type==='locate-metric')selectNode(['space','time'].includes(m.target)?m.target:'both',false);
     if(m.type==='locate-field'&&typeof m.field==='string'){
@@ -420,5 +653,6 @@
       const i=source.tables.findIndex(t=>t.source===role&&t.family.replaceAll('_','').toLowerCase()===family.replaceAll('_','').toLowerCase()&&t.fields.some(f=>f.key===key));if(i>=0)browse(i);
     }
   });
+  $('goal-task').querySelector('[value=output_ratio]').disabled=device?.family!=='syn';
   setMode(mode);refresh();parent.postMessage({type:'wave-ready'},location.origin);
 })().catch(e=>{document.querySelector('#feedback').textContent=e.message});

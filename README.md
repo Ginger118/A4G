@@ -1,6 +1,6 @@
 # 序流 A4G
 
-**当前三维工作台 · 2026-12-11**　[Excel 入表、设备原值与回退](a4g_unified/docs/section-tables/操作手册.md) ·　[运行、版本与交接](项目入口与交接.md) · [双模式原型、K 飞点与实际断面操作手册](a4g_unified/docs/dual-mode/操作手册.md)。
+**当前三维工作台 · 2026-12-11**　[统一真实浪潮、折叠链路、KES 复验](a4g_unified/docs/unified-wave/操作手册.md) · [数据对照](a4g_unified/docs/unified-wave/数据对照.md) · [项目交接](项目入口与交接.md)。
 
 **12 月 11 日 · 原始视图恢复。** [Mac 项目入口与验收文档](项目入口与交接.md)。
 

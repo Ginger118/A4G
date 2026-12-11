@@ -1,5 +1,5 @@
 // The two projections use the same nodes and relationships from the workbook index.
-const tierNames = ['网架', '厂架', '设备', '动态数据', '业务接口', '字段与实体指标', '时间 / 空间指标', '时空指标'];
+const tierNames = ['网架', '属性、配置与断面', '仿真组件实例', '业务实体与当前实例', '业务接口', '实体指标', '空间 / 时间聚合', '时空聚合'];
 const sceneClamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const scenePath = points => 'M' + points.map(p => p.map(v => v.toFixed(1)).join(' ')).join('L');
 const stackHome = {yaw: -.15, pitch: .12};
@@ -223,7 +223,11 @@ class LayerScene {
         entry.hitSize = n > 45 ? 7 : 11;
         entry.pinSize = n > 65 ? 3 : n > 25 ? 3.8 : 5;
         entry.hit = this.el('circle', entry.g, {class:'hit', r:entry.hitSize});
-        entry.pin = this.el('circle', entry.g, {class:'pin', r:entry.pinSize});
+        const glyph = {1:'M-4 -4H4V4H-4Z',2:'M0 -5L5 0L0 5L-5 0Z',
+          4:'M-6 -3.5H6V3.5H-6Z',5:'M0 -6L5.5 4H-5.5Z',
+          6:'M0 -5L5 0L0 5L-5 0Z',7:'M0 -6L5 -3V3L0 6L-5 3V-3Z'}[layer];
+        entry.pin = glyph ? this.el('path',entry.g,{class:'pin',d:glyph}) :
+          this.el('circle', entry.g, {class:'pin', r:entry.pinSize});
         const readable = node.label.replace(/([a-f0-9]{6})[a-f0-9]{12,}([a-f0-9]{4})/gi, '$1…$2');
         entry.shortLabel = readable.length > 21 ? readable.slice(0, 20) + '…' : readable;
         entry.text = this.el('text', entry.g, {class:'node-name', y:-10, 'text-anchor':'middle'}, entry.shortLabel);
@@ -359,7 +363,9 @@ class LayerScene {
     this.placeTierLabel(g, layer, this.viewport());
     this.el('path', g, {d:'M0 0H15'});
     this.el('text', g, {x:21, y:4, class:'tier'}, 'L' + layer + '  ' + tierNames[layer]);
-    if (count && (this.mix < 1 || this.stackCamera().separation * this.zoom >= 31)) {
+    if (this.data.chain && layer===2 && count===0 && this.stackCamera().separation*this.zoom>=31){
+      this.el('text',g,{x:21,y:21,class:'tier-count'},'本实体无组件导出');
+    } else if (count && (this.mix < 1 || this.stackCamera().separation * this.zoom >= 31)) {
       this.el('text', g, {x:21, y:21, class:'tier-count'}, count + (layer === 0 ? ' 座厂站' : ' 个节点'));
     }
   }
@@ -393,8 +399,8 @@ class LayerScene {
     if (!this.mix && this.mode !== 'stack') return;
     const {stations = [], lines = [], station} = this.data;
     const selectedGrid = this.data.selected === 'grid' && station;
-    if (focused && !selectedGrid) return;
-    const visibleStations = selectedGrid ? stations.filter(s => s.id === station.id) : stations;
+    if (focused && !selectedGrid && !this.data.chain) return;
+    const visibleStations = selectedGrid && !this.data.chain ? stations.filter(s => s.id === station.id) : stations;
     const located = stations.filter(s => Number.isFinite(s.props.x) && Number.isFinite(s.props.y));
     const extent = key => {
       const vs = located.map(s => s.props[key]);
@@ -402,7 +408,7 @@ class LayerScene {
     };
     const xs = extent('x'), ys = extent('y');
     const normal = (v, [min, max]) => min === max ? 0 : (2 * (v - min) / (max - min) - 1);
-    const positions = new Map(), occupied = new Set();
+    const positions = new Map(), stationNames = new Map(), occupied = new Set();
     stations.forEach((s, i) => {
       let u, v;
       if (Number.isFinite(s.props.x) && Number.isFinite(s.props.y)) {
@@ -412,20 +418,28 @@ class LayerScene {
       let p = this.diskPoint(0, u, v);
       while (occupied.has(p.map(n => Math.round(n / 5)).join(','))) p = [p[0] + 5, p[1] + 3];
       occupied.add(p.map(n => Math.round(n / 5)).join(','));
-      positions.set(s.id, p);
+      positions.set(s.id, p);stationNames.set(s.id,s.name);
     });
-    for (const line of selectedGrid ? [] : lines) {
+    for (const line of selectedGrid && !this.data.chain ? [] : lines) {
       const a = positions.get(line.props.station1Id), b = positions.get(line.props.station2Id);
-      if (a && b) this.el('path', g, {d:scenePath([a,b]), class:'grid-line'});
+      if (!a || !b) continue;
+      const d=scenePath([a,b]);
+      const path=this.el('path',g,{d,fill:'none',stroke:'transparent','stroke-width':8,'data-grid-line':line.key,
+        'aria-label':'网架线路 '+stationNames.get(line.props.station1Id)+' 至 '+stationNames.get(line.props.station2Id)});
+      this.action(path,()=>this.select(line.key));
+      const chosen=this.data.chain&&this.byId.has(line.key);
+      const nearby=[line.props.station1Id,line.props.station2Id].includes(station?.id);
+      const style=chosen?'stroke:var(--accent);stroke-width:2.2':this.data.chain&&!nearby?'opacity:.28':'';
+      this.el('path',g,{d,class:'grid-line','pointer-events':'none',style});
     }
-    for (const s of selectedGrid ? [] : visibleStations) {
+    for (const s of selectedGrid && !this.data.chain ? [] : visibleStations) {
       const a = positions.get(s.id), b = locations.get(s.key);
       if (a && b) this.el('path', g, {d:scenePath([a,b]), class:'grid-feed'});
     }
     this.tierLabel(g, 0, visibleStations.length);
     const labels = [];
     for (const s of visibleStations) {
-      const [x, y] = positions.get(s.id), chosen = this.data.selected === 'grid' && s.id === station?.id;
+      const [x, y] = positions.get(s.id), chosen = (this.data.chain || this.data.selected === 'grid') && s.id === station?.id;
       const group = this.el('g', g, {class:'point grid-point' + (chosen ? ' chosen' : ''), 'data-grid':s.name, 'aria-label':'网架 ' + s.name, transform:'translate(' + x + ' ' + y + ') scale(' + (1 / this.zoom) + ')'});
       const caption = s.name + ' · ' + (s.family === 'power_station' ? '发电厂' : '变电站');
       this.el('title', group, {}, caption);
@@ -469,7 +483,9 @@ class LayerScene {
     this.svg.dataset.focusProgress = timing.progress.toFixed(3);
     const view = this.viewport();
     let center;
-    if (active) {
+    if(active && this.data.chain){
+      center=[view.x+view.w*.75, view.y+view.h*.27];
+    } else if (active) {
       const origin = locations.get(active.node.id);
       // A far-away result enters through its nearest edge. The overview camera
       // keeps its exact place on the strip while the selected node opens.
@@ -485,9 +501,9 @@ class LayerScene {
       const space = 1 + .14 * timing.progress;
       this.waveSurface.setAttribute('transform', 'translate(0 ' + baseline + ') scale(1 ' + space + ') translate(0 ' + -baseline + ')');
     } else this.waveSurface?.removeAttribute('transform');
-    this.groups.terrain.setAttribute('opacity', focused ? (1 - .83 * timing.approach).toFixed(3) : '1');
+    this.groups.terrain.setAttribute('opacity', focused && !this.data.chain ? (1 - .83 * timing.approach).toFixed(3) : '1');
     this.drawGrid(locations, focused);
-    if (focused) {
+    if (focused && !this.data.chain) {
       this.previewId = null;
       this.groups.edges.replaceChildren();
     } else this.drawEdges(locations);
@@ -495,7 +511,11 @@ class LayerScene {
     if (radar) {
       const radius = Math.min(this.axes.length === 1 ? 55 : this.axes.length === 2 ? 86 : 133,
         view.w * this.zoom * .22, view.h * this.zoom * .23);
-      this.drawRadar(center, radius, active.node, this.axes, timing.axisAge);
+      this.drawRadar(center, this.data.chain ? Math.min(87,radius) : radius, active.node, this.axes, timing.axisAge);
+      if(this.data.chain){
+        const pt=locations.get(active.node.id);
+        this.el('path', this.groups.edges, {d:scenePath([pt,center]),class:'selected-connection'});
+      }
     } else {
       this.groups.radar.replaceChildren();
       this.radar = null;
@@ -516,7 +536,7 @@ class LayerScene {
       const hovered = this.previewId && (from === this.previewId || to === this.previewId);
       // Each station also fans out to the same RPC entries. Draw these cross-tier
       // relations on demand; the quiet overview follows adjacent tiers.
-      if (!hovered && (this.previewId || Math.abs(this.byId.get(from).node.layer - this.byId.get(to).node.layer) > 1)) continue;
+      if (!this.data.chain && !hovered && (this.previewId || Math.abs(this.byId.get(from).node.layer - this.byId.get(to).node.layer) > 1)) continue;
       const path = 'M' + a.join(' ') + 'C' + a[0] + ' ' + (a[1] * .45 + b[1] * .55) + ' ' + b[0] + ' ' + (b[1] * .45 + a[1] * .55) + ' ' + b.join(' ');
       if (hovered) picked.push(path);
       else all.push(path);
@@ -531,16 +551,16 @@ class LayerScene {
     const view = this.viewport(), candidates = [];
     for (const entry of this.entries) {
       const [x, y] = locations.get(entry.node.id), selected = entry === active;
-      const visible = this.focusId ? selected : x >= view.x && x <= view.x + view.w && y >= view.y && y <= view.y + view.h;
+      const visible = this.focusId && !this.data.chain ? selected : x >= view.x && x <= view.x + view.w && y >= view.y && y <= view.y + view.h;
       entry.g.style.display = visible ? '' : 'none';
       entry.g.setAttribute('tabindex', visible ? '0' : '-1');
       entry.g.setAttribute('aria-hidden', String(!visible));
       if (!visible) continue;
       entry.g.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') scale(' + (1 / this.zoom) + ')');
       entry.g.classList.toggle('chosen', selected);
-      entry.g.classList.toggle('radar-owner', Boolean(selected && hasRadar));
+      entry.g.classList.toggle('radar-owner', Boolean(selected && hasRadar && !this.data.chain));
       entry.text.classList.remove('labelled');
-      if (!(selected && hasRadar)) candidates.push(entry);
+      if (this.data.chain || !(selected && hasRadar)) candidates.push(entry);
     }
     const labelled = [];
     candidates.sort((a, b) => this.levels[a.node.layer].length - this.levels[b.node.layer].length);
@@ -562,12 +582,12 @@ class LayerScene {
       this.el(axes.length === 1 ? 'circle' : 'path', box, {class:cls}));
     const spokes = this.el('path', box, {class:'radar-spoke'});
     const profile = this.el('path', box);
-    const title = this.el('text', box, {class:'radar-title', 'text-anchor':'middle'}, node.label);
+    const title = this.el('text', box, {class:'radar-title', 'text-anchor':'middle'}, axes[0]?.qualifier ? node.label+' · '+axes[0].qualifier : node.label);
     const stride = Math.max(1, Math.ceil(axes.length / 8));
     const entries = axes.map((axis, i) => {
       const angle = axes.length === 2 ? (i ? -Math.PI / 4 : -3 * Math.PI / 4) : i * Math.PI * 2 / axes.length - Math.PI / 2;
       const direction = [Math.cos(angle), Math.sin(angle)];
-      const value = String(axis.value ?? '未提供'), full = axis.label + ' · ' + value;
+      const value = axis.value==null?'未提供':String(axis.value)+(axis.unit||''), full = axis.label + ' · ' + value;
       const group = this.el('g', box, {class:'radar-axis', 'data-axis-index':i, 'aria-label':full});
       this.el('title', group, {}, full);
       const pin = this.el('g', group);

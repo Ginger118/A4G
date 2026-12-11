@@ -46,7 +46,8 @@ function ToolDialog({panel,onClose,children}:{panel:ToolPanel;onClose:()=>void;c
  </dialog>;
 }
 function isSectionCommand(text:string){
- return /^(?:请\s*)?(?:(?:运行|开始|执行|演示|启动|用)\s*)?(?:断面\s*KES|KES\s*断面)(?:\s*(?:演示|计算)?(?:负荷(?:合计)?峰值)?)?[。！!]?$/i.test(text.trim());
+ const input=text.trim().replace(/\s+/g,'');
+ return /^(?:请)?(?:运行|开始|执行|演示|启动|用)?(?:断面KES|KES断面)(?:演示|计算)?(?:负荷(?:合计)?峰值|(?:字段)?可观测度(?:达到|≥)?60[%％]|(?:同步机)?(?:有功)?出力占比(?:达到|≥)?60[%％])?[。！!]?$/i.test(input);
 }
 function EventMessage({text}:{text:string}){
  const [heading,...details]=text.split('\n');
@@ -95,11 +96,12 @@ function SideConversation({mode,onGoal,onChanged,onDemo,demoLog,children,seed}:{
   </div>
  </div>
 }
-export default function UnifiedWorkspace({modelView,onToggleTheme,guided,csvTask,context,seed,selectedRunId,selectedDemoId,selectionEpoch,theme,mode,onChanged,confirmedKes,onKesConsumed,onGuideEvent,guideHistoryRequest=0,guideRunId}:{modelView:'wave'|'stack'|'actions';onToggleTheme:()=>void;onGuideEvent?:(event:GuideEvent)=>void;guideHistoryRequest?:number;guideRunId?:string|null;confirmedKes?:KesRequest|null;onKesConsumed?:(sequence:number)=>void;guided:boolean;csvTask:{id:string;session_id:string;prompt:string;status:string;state:Record<string,any>;events?:{seq:number;title:string}[]}|null;context:{answer:string;session:string;field:string};seed:string;selectedRunId:string;selectedDemoId?:string;selectionEpoch:number;theme:'dark'|'light';mode:'live'|'demo';onChanged:()=>void}){
+export default function UnifiedWorkspace({modelView,onSelectMode,onToggleTheme,guided,csvTask,context,seed,selectedRunId,selectedDemoId,selectionEpoch,theme,mode,onChanged,confirmedKes,onKesConsumed,onGuideEvent,guideHistoryRequest=0,guideRunId}:{modelView:'wave'|'stack'|'actions';onSelectMode:(mode:'wave'|'stack')=>void;onToggleTheme:()=>void;onGuideEvent?:(event:GuideEvent)=>void;guideHistoryRequest?:number;guideRunId?:string|null;confirmedKes?:KesRequest|null;onKesConsumed?:(sequence:number)=>void;guided:boolean;csvTask:{id:string;session_id:string;prompt:string;status:string;state:Record<string,any>;events?:{seq:number;title:string}[]}|null;context:{answer:string;session:string;field:string};seed:string;selectedRunId:string;selectedDemoId?:string;selectionEpoch:number;theme:'dark'|'light';mode:'live'|'demo';onChanged:()=>void}){
  const [tab,setTab]=useState<Tab>('chat'),[panelOpen,setPanelOpen]=useState(true);
  const [controlsHost,setControlsHost]=useState<HTMLDivElement|null>(null);
  const [tool,setTool]=useState<ToolPanel|null>(()=>new URLSearchParams(location.search).get('tab')==='optimization'?'optimization':null);
  const [sectionRequest,setSectionRequest]=useState('');
+ const [sectionTask,setSectionTask]=useState<'current'|'goal'|'load_peak'|'output_ratio'>('current');
  const [sectionReady,setSectionReady]=useState(false);
  const sessionGuideRun=useRef<string|null>(null);
  const handleGuideEvent=useCallback((event:GuideEvent)=>{
@@ -156,12 +158,12 @@ export default function UnifiedWorkspace({modelView,onToggleTheme,guided,csvTask
   setSectionRequest(current=>current===id?'':current);
   receiveDemo('section:'+id,[text]);
  },[receiveDemo]);
- function startSection(){
+ const startSection=useCallback((task:'current'|'goal'|'load_peak'|'output_ratio'='current')=>{
   if(!sectionReady||sectionRequest)return;
   const id=crypto.randomUUID();
-  setSectionRequest(id);
-  receiveDemo('command:'+id,['开始断面 KES · 计算本批导出的负荷峰值']);
- }
+  setSectionTask(task);setSectionRequest(id);
+  receiveDemo('command:'+id,[task==='load_peak'?'计算导出负荷合计峰值':'开始断面 KES · 读取图中选定的设备、时点和目标']);
+ },[sectionReady,sectionRequest,receiveDemo]);
  function startConfirmed(goal:ConfirmedKesGoal){
   setProposal(null);
   setDemoPrompt({...goal,sequence:--localSequence.current});
@@ -211,9 +213,9 @@ export default function UnifiedWorkspace({modelView,onToggleTheme,guided,csvTask
  }
  function command(q:string){
   if(isSectionCommand(q)){
-   if(sectionRequest)receiveDemo('section-busy:'+Date.now(),['断面 KES 正在运行，完成后将在此显示峰值和时点。']);
-   else if(sectionReady)startSection();
-   else receiveDemo('section-help:'+Date.now(),[modelView==='wave'?'断面数据加载中，请稍后再执行。':'请打开三维浪潮后执行断面 KES。']);
+   if(sectionRequest)receiveDemo('section-busy:'+Date.now(),['断面 KES 正在运行，字段和结果将在此逐项显示。']);
+   else if(sectionReady)startSection(q.includes('峰值')?'load_peak':q.includes('出力')?'output_ratio':q.includes('可观测度')?'goal':'current');
+   else receiveDemo('section-help:'+Date.now(),[modelView!=='actions'?'断面数据加载中，请稍后再执行。':'请打开三维浪潮后执行断面 KES。']);
    return;
   }
   const goal=parseKesGoal(q);if(goal){setProposal(goal);return}
@@ -243,7 +245,7 @@ export default function UnifiedWorkspace({modelView,onToggleTheme,guided,csvTask
   {proposal&&<KesConfirmation proposal={proposal} onCancel={()=>setProposal(null)} onConfirm={startConfirmed}/>}
   <div className="immersive-body">
    <section className="radar-stage" data-guide="playback" aria-label="左侧指标与状态空间">
-    <WaveStage sectionRequest={sectionRequest} onSectionReady={setSectionReady} onSectionResult={sectionResult} modelView={modelView} onToggleTheme={onToggleTheme} selectedDemoId={selectedDemoId} sessionId={context.session} controlsHost={controlsHost} field={context.field} confirmed={confirmedKes||demoPrompt} onConsumed={consumeGoal} theme={theme} trace={run?.id||''} onEvent={receiveDemo} onGuideEvent={handleGuideEvent} guideRunId={guideRunId}/>
+    <WaveStage onSelectMode={onSelectMode} sectionRequest={sectionRequest} sectionTask={sectionTask} onSectionStart={startSection} onSectionReady={setSectionReady} onSectionResult={sectionResult} modelView={modelView} onToggleTheme={onToggleTheme} selectedDemoId={selectedDemoId} sessionId={context.session} controlsHost={controlsHost} field={context.field} confirmed={confirmedKes||demoPrompt} onConsumed={consumeGoal} theme={theme} trace={run?.id||''} onEvent={receiveDemo} onGuideEvent={handleGuideEvent} guideRunId={guideRunId}/>
     {!panelOpen&&<button className="stage-toggle" title={panelOpen?'折叠右侧面板':'展开右侧面板'} aria-label={panelOpen?'折叠右侧面板':'展开右侧面板'} aria-expanded={panelOpen} onClick={()=>setPanelOpen(v=>!v)}>打开工作台</button>}
    </section>
    <aside className="immersive-side" aria-label="执行工作台" hidden={!panelOpen}>
@@ -256,7 +258,7 @@ export default function UnifiedWorkspace({modelView,onToggleTheme,guided,csvTask
       <div className="workspace-chat-page" hidden={tab!=='chat'}>
        <SideConversation demoLog={demoLog} seed={seed} mode={mode} onDemo={setProposal} onChanged={onChanged} onGoal={command}>
         <div className="conversation-tools">
-         {modelView==='wave'&&<button type="button" className="secondary" disabled={!sectionReady||!!sectionRequest} onClick={startSection}>{sectionRequest?'断面 KES 运行中…':'运行断面 KES'}</button>}
+         {modelView!=='actions'&&<button type="button" className="secondary" disabled={!sectionReady||!!sectionRequest} onClick={()=>startSection()}>{sectionRequest?'断面 KES 运行中…':'运行断面 KES'}</button>}
          <details><summary>更多指令</summary><div className="conversation-tool-options">
           <button type="button" onClick={()=>setTool('business')}>线路分析 · 教学快照</button>
           <button type="button" onClick={()=>setTool('playback')}>教学演示控制</button>

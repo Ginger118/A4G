@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field
 from .bos.installation import business_path, private_directory, sections_path
 from .bos.section_store import section_bytes
 from .local_demo import choose_kes
+from .section_goal import GoalRequest, run_goal
 
 # (source table, export member). Bid segments share a Domain container, so the
 # export member is part of a reading's identity.
@@ -82,7 +83,7 @@ class Export:
     def __init__(self, path):
         raw = section_bytes(path)
         self.digest = hashlib.sha256(raw).hexdigest()
-        data = json.loads(raw)
+        self.data = data = json.loads(raw)
         pool = data['series']
         self.columns = {}
         self.paths = {}
@@ -282,6 +283,16 @@ def build_router(actor):
         except FileNotFoundError:
             raise HTTPException(404,'尚未导入本地断面')
         return JSONResponse(data,headers={'Cache-Control':'private, no-store'})
+
+    @router.post('/goal')
+    def goal(req: GoalRequest):
+        try:
+            export = current_export()
+            return run_goal(export.data, export.digest, req)
+        except FileNotFoundError:
+            raise HTTPException(404,'尚未导入本地断面')
+        except ValueError as err:
+            raise HTTPException(422,str(err))
 
     @router.post('/run')
     def execute(req:Request):
