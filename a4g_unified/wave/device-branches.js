@@ -96,6 +96,7 @@ function deviceBranchView(graph,changeFamily,onClose,focusRoot,animateMounts){
   if(!root.choices.length)el('p',card,'尚未取得此类设备的实例记录。');
   else button(card,'＋ 创建同类实体',()=>alter(root.slot,'add'),'add-peer');
   if(root.detail)el('p',card,root.detail,'source-note');
+  if(new URLSearchParams(location.search).get('toolbar')==='prototype')window.deviceWorkbookRows?.(card,root);
   const attrs=root.attributes&&graph.byId.get(root.attributes);
   if(attrs)table(disclosure(card,'L1 · 设备静态属性'),attrs.parameters);
   if(root.samples?.length)table(disclosure(card,'L1 · 有功观测（MW）'),root.samples);
@@ -112,7 +113,7 @@ function deviceBranchView(graph,changeFamily,onClose,focusRoot,animateMounts){
    d.open=expand.has(d.dataset.model)||Boolean(filter);
    const caption=el('summary',d);el('small',caption,m.role);el('span',caption,m.modelName);
    const cfg=el('div',d,null,'branch-config'),rows=graph.byId.get(m.config).parameters;
-   el('small',cfg,root.deviceLabel+' / L1 · 本次挂载参数');
+   el('small',cfg,root.deviceLabel+' / L1 · 模型目录挂载参数');
    if(m.role==='汽轮机')turbineShares(cfg,rows);
    if(rows.length)table(cfg,rows);else el('p',cfg,'尚无配置值。');
   }

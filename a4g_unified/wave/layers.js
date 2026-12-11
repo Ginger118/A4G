@@ -8,10 +8,12 @@
   const btn=(p,label,fn)=>{const b=add(p,'button',label);b.type='button';b.onclick=fn;return b};
   function notify(id,name,reveal=true){host.dispatchEvent(new CustomEvent('wave-node-selected',{detail:{id,name,reveal}}))}
   async function request(url,opts){const r=await fetch(url,opts);if(!r.ok)throw Error('读取失败 HTTP '+r.status);return r}
-  const [raw,catalog,model,space]=await Promise.all([
-    request('/api/bos/sections').then(r=>r.text()),
+  const [response,catalog,model,space]=await Promise.all([
+    request('/api/bos/sections'),
     ...['wave-catalogs/system-catalog','wave-catalogs/modeling-catalog','space'].map(path=>request('/api/bos/'+path).then(r=>r.json()))
   ]);
+  const raw=await response.text();
+  const fromSql=response.headers.get('X-A4G-Section-Storage')==='sqlite';
   const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw))),b=>b.toString(16).padStart(2,'0')).join('');
   const source=new LayerSource(JSON.parse(raw),catalog);
   const network=new LayerNetwork(source,catalog,model,space);
@@ -348,7 +350,7 @@
     stop();sheetsOpen=true;revision++;const version=++sourceRevision;host.replaceChildren();
     current=null;refresh();
     const t=source.tables[ti],s=source.data.sources.find(s=>s.id===t.source);
-    add(host,'h2','源工作表');add(host,'p',(s?.file||t.source)+' / '+t.sheet);
+    add(host,'h2','源工作表');add(host,'p',(fromSql?'本机 SQLite · Excel 导出 / ':'')+(s?.file||t.source)+' / '+t.sheet);
     const sel=add(host,'select');sel.setAttribute('aria-label','源工作表');source.tables.forEach((v,i)=>sel.add(new Option(v.label+' / '+v.sheet,i)));sel.value=ti;sel.onchange=()=>browse(+sel.value);
     const rec=add(host,'select');rec.setAttribute('aria-label','源记录');t.records.forEach((r,i)=>rec.add(new Option(r.name+' · '+(i+1),i)));rec.value=ri;rec.onchange=()=>browse(ti,+rec.value);
     if(t.records.length)source.fieldRows({ti,ri},tick).then(rows=>{if(version===sourceRevision&&sheetsOpen)fieldTable(host,rows)}).catch(fail);else add(host,'p','只有表头，没有记录。');

@@ -17,6 +17,9 @@ def asset(name: str, teaching_path: str) -> Path:
 
 
 def sections_path() -> Path:
+    directory = private_directory()
+    if directory and (directory / "sections.sqlite3").is_file():
+        return directory / "sections.sqlite3"
     return asset("sections.json", "data/demo-sections/sections.json")
 
 

@@ -7,7 +7,9 @@
       if(embedded)return new OceanData(JSON.parse(embedded.textContent));
       const r=await fetch('/api/bos/sections',{credentials:'same-origin'});
       if(!r.ok)throw Error('断面数据读取失败（'+r.status+'）');
-      return new OceanData(await r.json());
+      const snapshot=new OceanData(await r.json());
+      snapshot.fromSql=r.headers.get('X-A4G-Section-Storage')==='sqlite';
+      return snapshot;
     })().catch(error=>{loading=null;throw error});
     return loading;
   }
@@ -35,6 +37,40 @@
         b.onclick=()=>window.parent.postMessage({type:'wave-inspect-exports',key:entry.key},location.origin);
       }
     }catch{title.textContent='本机厂站断面暂不可读'}
+  };
+  // Prototype labels and exported primary keys belong to different catalogs.
+  // Offer a cross-reference only for a unique same-family name. Join the workbooks by ID.
+  window.deviceWorkbookRows=(host,root)=>{
+    if(!root.deviceLabel)return;
+    const box=document.createElement('details'),caption=document.createElement('summary');
+    caption.textContent='查看同名设备的 Excel 原值';box.append(caption);host.append(box);
+    box.addEventListener('toggle',async()=>{
+      if(!box.open||box.dataset.loaded)return;
+      box.dataset.loaded='true';
+      const add=(parent,tag,text)=>{const el=document.createElement(tag);el.textContent=text;parent.append(el);return el};
+      try{
+        const data=await load();if(!box.isConnected)return;
+        const norm=s=>s.replaceAll('_','').toLowerCase();
+        const family=data.tables.filter(t=>norm(t.family)===norm(root.deviceType));
+        const masters=family.filter(t=>t.source==='identity').flatMap(t=>t.records.filter(r=>r.name===root.deviceLabel));
+        if(masters.length!==1){add(box,'p','该类型未找到唯一同名本体记录。');return}
+        const master=masters[0];
+        const batch=data.fromSql?'本机 SQLite':data.data.dataMode==='demo'?'教学样本':'断面文件';
+        caption.textContent=batch+' · '+master.name+(data.data.dataMode==='demo'?' 的示例值':' 的 Excel 原值');
+        for(const t of family.filter(t=>['static','dynamic'].includes(t.source))){
+          for(const r of t.records.filter(r=>r.id===master.id)){
+            const section=add(box,'details',''),source=data.data.sources.find(s=>s.id===t.source);
+            add(section,'summary',t.label+' · '+source.file+' · 第 '+r.row+' 行');
+            const list=add(section,'table','');list.className='component-values';
+            for(const [i,f] of t.fields.entries()){
+              const line=list.insertRow();add(line,'th',f.key);add(line,'td',r.values[i]??'空白');
+            }
+          }
+        }
+        const button=add(box,'button','查看该设备全部断面');
+        button.onclick=()=>window.parent.postMessage({type:'wave-inspect-exports',key:family[0].family+'/'+master.id},location.origin);
+      }catch(error){caption.textContent='读取断面失败 · 再次展开可重试';delete box.dataset.loaded}
+    });
   };
   window.waveExportPanel=async(parent,node,family,onAxes)=>{
     const doc=parent.ownerDocument;

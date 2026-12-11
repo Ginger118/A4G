@@ -435,6 +435,7 @@ app.include_router(reference.build_router(actor))
 from .workbench_assets import build_router as workbench_assets_router
 app.include_router(workbench_assets_router(actor))
 from .bos.installation import asset as bos_asset, sections_path
+from .bos.section_store import section_bytes
 from .section_trials import build_router as section_trials_router
 app.include_router(section_trials_router(actor))
 
@@ -443,6 +444,9 @@ def bos_sections(user=Depends(actor)):
     path = sections_path()
     if not path.is_file():
         raise HTTPException(404, "尚未导入本机断面")
+    if path.suffix == ".sqlite3":
+        return Response(section_bytes(path), media_type="application/json",
+                        headers={"Cache-Control": "private, no-store", "X-A4G-Section-Storage": "sqlite"})
     return FileResponse(path, media_type="application/json", headers={"Cache-Control":"private, no-store"})
 
 @app.get("/api/bos/wave-catalogs/{name}")

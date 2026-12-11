@@ -13,6 +13,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from .bos.installation import business_path, private_directory, sections_path
+from .bos.section_store import section_bytes
 from .local_demo import choose_kes
 
 # (source table, export member). Bid segments share a Domain container, so the
@@ -79,7 +80,7 @@ class Request(BaseModel):
 
 class Export:
     def __init__(self, path):
-        raw = Path(path).read_bytes()
+        raw = section_bytes(path)
         self.digest = hashlib.sha256(raw).hexdigest()
         data = json.loads(raw)
         pool = data['series']
