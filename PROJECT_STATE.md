@@ -1,5 +1,7 @@
 # A4G 项目状态
 
+2026-12-12 · [同步发电机三层设计](docs/A4G同步发电机三层建模.md)。用户确认 L1 厂站与实例、L2 组件模型、L3 动态聚合，细化此前双视图约定。只读核对状态表，后续验证组件时序与切换隔离。
+
 2026-12-12 · 双视图仅做开发前核对。用户指定统一 L1–L7，链路专有 L0，L4 按业务组织，L6 时间和空间并列。旧版任一轴 > 60% 是既有实现，新目标判据待确认。[本轮记录](docs/handoff/tasks/20261212-wave-alignment.md)。
 
 2026-12-12 · [跨对话交接](docs/handoff/index.html) · [恢复与推送](docs/handoff/操作手册.md)。先运行 `python3 scripts/handoff.py resume`。治理基线 b663900，业务方向沿用下方双模式及聚合指标口径。任务情况查 docs/handoff/tasks，远端进度以实时回读为准。
@@ -449,3 +451,5 @@ PYTHONDONTWRITEBYTECODE=1 /Users/zz/.pyenv/versions/3.12.6/bin/python3 -m pytest
 2026-12-12 · 静态调查及只读查表，47 张业务表对应 45 个 Domain 表名。原型层级、KES 目标差异与复核命令见[任务记录](docs/handoff/tasks/20261212-wave-alignment.md)。未改系统。下一步确认根对象、轴读数与目标判据。
 
 2026-12-12 · [同步机实例核对](docs/handoff/tasks/20261212-syn-meaning.md)。本次 SQLite 联查与源码静查确认当前实例切换设备，六阶为本体模型。仅限现有断面，后续跨来源参数等价需单独核实。
+
+2026-12-12 · [同步发电机三层设计](docs/A4G同步发电机三层建模.md)。用户确认 L1 厂站与实例、L2 组件模型、L3 动态聚合，细化此前双视图约定。只读核对状态表，后续验证组件时序与切换隔离。
