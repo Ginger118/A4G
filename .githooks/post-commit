@@ -1,0 +1,4 @@
+#!/bin/sh
+# Lightweight local recovery reference. No network, no worktree writes.
+sha=$(git rev-parse HEAD) || exit 1
+git update-ref "refs/a4g/checkpoints/$sha" "$sha" || echo "A4G checkpoint failed" >&2

@@ -1,0 +1,8 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>A4G · 项目交接</title>
+<style>body{font:16px/1.7 system-ui;color:#202341;background:#f4f5fa;margin:7vh auto;padding:0 5%;max-width:880px}small,a{color:#5a42b0}h1{font-size:34px;margin:6px 0}nav,section{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:12px;margin:22px 0}a,article{background:white;border-radius:14px;padding:18px;text-decoration:none}a:hover{outline:2px solid #7158c7}code{display:block;background:#202341;color:#eee;padding:18px;border-radius:10px;overflow:auto;white-space:pre}b{display:block;color:#583cac}input{font:inherit;border:1px solid #bbb;border-radius:8px;padding:8px;width:95%}</style>
+<small>A4G　 /　 项目管理　 /　 2026.12.12</small><h1>跨对话交接</h1>先在终端核对实际版本与未完成任务。此页提供静态入口。
+<code>cd "/Users/zz/Desktop/A4G/当前统一版"
+python3 scripts/handoff.py resume</code>
+<section><article><b>01　接手</b>阅读任务范围、用户纠正和下一步。重叠改动先分工作区。</article><article><b>02　保存</b>按路径提交。保留本地恢复引用，另存私有数据。</article><article><b>03　整合</b>复验接口、检查待推历史。仅在回读一致后标记已同步。</article></section>
+<input placeholder="筛选入口，例如 恢复、任务、KES" aria-label="筛选入口" oninput="document.querySelectorAll('nav a').forEach(a=>a.hidden=!a.textContent.toLowerCase().includes(this.value.trim().toLowerCase()))">
+<nav><a href="../../PROJECT_STATE.md">项目状态 · KES</a><a href="tasks/">全部任务记录</a><a href="tasks/20261212-governance.md">治理任务与待办</a><a href="操作手册.md">恢复与推送手册</a><a href="系统架构图.md">系统架构图</a><a href="验证报告.pdf">恢复验证报告</a><a href="../../资产交接/项目约定与复验.md">资产与数据约定</a><a href="https://github.com/Ginger118/A4G/commits/release/unified-state-space/">GitHub 分支历史</a></nav></html>
