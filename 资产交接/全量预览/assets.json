@@ -1,0 +1,539 @@
+[
+  {
+    "id": "white-wave",
+    "group": "正式工作台",
+    "title": "白色三维浪潮",
+    "path": "/Users/zz/Desktop/A4G/当前统一版/a4g_unified/wave/model.html",
+    "description": "查看同步发电机根实体、组件与关联箭头。当前 UI 保留基座。",
+    "data": "原版交互与本机 Excel 原值",
+    "url": "http://127.0.0.1:53513/?view=unified&model=wave"
+  },
+  {
+    "id": "white-stack",
+    "group": "正式工作台",
+    "title": "同版三维链路",
+    "path": "/Users/zz/Desktop/A4G/当前统一版/a4g_unified/wave/topology.js",
+    "description": "观察厂站、设备和层级链路如何在空间展开。",
+    "data": "工程目录与三维视图",
+    "url": "http://127.0.0.1:53513/?view=unified&model=stack"
+  },
+  {
+    "id": "action-flow",
+    "group": "正式工作台",
+    "title": "指令编排动作空间",
+    "path": "/Users/zz/Desktop/A4G/当前统一版/a4g_unified/wave/action-space.js",
+    "description": "观察事件流、动作目录及表目录，作为工作区嵌入参考。",
+    "data": "演示轨迹与本机研究材料",
+    "url": "http://127.0.0.1:53513/?view=unified&model=actions"
+  },
+  {
+    "id": "excel-values",
+    "group": "正式工作台",
+    "title": "源工作表与真实值",
+    "path": "/Users/zz/Desktop/A4G/当前统一版/a4g_unified/wave/ocean.js",
+    "description": "查看六份原件对应的 47 张工作表，可切换实体、字段和时点。",
+    "data": "本机 Excel → SQLite",
+    "url": "http://127.0.0.1:53513/wave/#sections"
+  },
+  {
+    "id": "workspace",
+    "group": "正式工作台",
+    "title": "对话与文档",
+    "path": "/Users/zz/Desktop/A4G/当前统一版/a4g_unified/src/frontend/src",
+    "description": "对话中查询资料、生成 Word 或 PDF，再保存到已连接的网盘。",
+    "data": "账号档案和文档",
+    "url": "http://127.0.0.1:53513/?view=workspace"
+  },
+  {
+    "id": "harness",
+    "group": "正式工作台",
+    "title": "智能体工作台",
+    "path": "/Users/zz/Desktop/A4G/当前统一版/a4g_unified/src/frontend/src",
+    "description": "导入技能、选择资料空间，运行定时任务并查看工具调用记录。",
+    "data": "账号工作区",
+    "url": "http://127.0.0.1:53513/?view=harness"
+  },
+  {
+    "id": "bos",
+    "group": "正式工作台",
+    "title": "BOS 数据库",
+    "path": "/Users/zz/Desktop/A4G/当前统一版/a4g_unified/src/backend/app/bos",
+    "description": "浏览数据模型和接口模型，管理当前账号的字段与观测。",
+    "data": "工程字段定义和观测",
+    "url": "http://127.0.0.1:53513/?view=bos"
+  },
+  {
+    "id": "unified",
+    "group": "正式工作台",
+    "title": "统合编排",
+    "path": "/Users/zz/Desktop/A4G/当前统一版/a4g_unified/src/frontend/src/components/UnifiedWorkspace.tsx",
+    "description": "从目标进入步骤规划，查看输入、输出及执行状态。",
+    "data": "正式应用及本机断面",
+    "url": "http://127.0.0.1:53513/?view=unified"
+  },
+  {
+    "id": "wave",
+    "group": "正式工作台",
+    "title": "断面与三维工作台",
+    "path": "/Users/zz/Desktop/A4G/当前统一版/a4g_unified/wave/index.html",
+    "description": "查看断面、网架与三维模型；已导入工程数据的实例可运行相应业务策略。",
+    "data": "正式应用及本机断面",
+    "url": "http://127.0.0.1:53513/wave/"
+  },
+  {
+    "id": "domain",
+    "group": "字典与实验",
+    "title": "工程字段字典",
+    "path": "/Users/zz/Desktop/A4G/当前统一版/a4g_unified/data/private/workbench-views/domain/index.html",
+    "description": "按设备和字段搜索本机工程字典，查阅参数分类及原定义位置。",
+    "data": "Domain 工程表定义",
+    "url": "http://127.0.0.1:53513/api/workbench-assets/content/domain/index.html"
+  },
+  {
+    "id": "actions",
+    "group": "字典与实验",
+    "title": "工程动作与字段映射",
+    "path": "/Users/zz/Desktop/A4G/当前统一版/a4g_unified/data/private/workbench-views/actions/index.html",
+    "description": "按业务定位动作，把接口输入和输出追溯到 Domain 字段。",
+    "data": "Proto 协议声明及映射候选",
+    "url": "http://127.0.0.1:53513/api/workbench-assets/content/actions/index.html"
+  },
+  {
+    "id": "sample-fields",
+    "group": "字典与实验",
+    "title": "示例字段字典",
+    "path": "/Users/zz/Desktop/A4G/当前统一版/a4g_unified/reference/dictionaries/bos_domain_dictionary/index.html",
+    "description": "使用随软件分发的样例查看实体、参数与指标之间的关系。",
+    "data": "发行教学样例",
+    "url": "http://127.0.0.1:53513/api/reference/bos_domain_dictionary/index.html"
+  },
+  {
+    "id": "sample-actions",
+    "group": "字典与实验",
+    "title": "示例动作与字段映射",
+    "path": "/Users/zz/Desktop/A4G/当前统一版/a4g_unified/reference/dictionaries/bos_action_dictionary/index.html",
+    "description": "查看教学动作的读取字段、写入字段及映射示例。",
+    "data": "发行教学样例",
+    "url": "http://127.0.0.1:53513/api/reference/bos_action_dictionary/index.html"
+  },
+  {
+    "id": "sample-protocol",
+    "group": "字典与实验",
+    "title": "示例协议图谱",
+    "path": "/Users/zz/Desktop/A4G/当前统一版/a4g_unified/reference/dictionaries/bos_dual_lens/reference/原协议图谱.html",
+    "description": "查看教学协议的消息、方法和依赖关系。",
+    "data": "发行教学样例",
+    "url": "http://127.0.0.1:53513/api/reference/bos_protocol_atlas/index.html"
+  },
+  {
+    "id": "radar",
+    "group": "字典与实验",
+    "title": "BOS 递归雷达",
+    "path": "/Users/zz/Desktop/A4G/当前统一版/a4g_unified/data/private/workbench-views/radar/index.html",
+    "description": "从指标推回业务入口和设备字段，在雷达图上探索候选动作。",
+    "data": "工程视图，数值来源看页面标签",
+    "url": "http://127.0.0.1:53513/api/workbench-assets/content/radar/index.html"
+  },
+  {
+    "id": "dual",
+    "group": "字典与实验",
+    "title": "BOS 双视角学习",
+    "path": "/Users/zz/Desktop/A4G/当前统一版/a4g_unified/data/private/workbench-views/dual/index.html",
+    "description": "切换电力与软件解释，沿设备、协议与计算过程学习，并操作三母线教学算例。",
+    "data": "本机工程视图",
+    "url": "http://127.0.0.1:53513/api/workbench-assets/content/dual/index.html"
+  },
+  {
+    "id": "feedback",
+    "group": "字典与实验",
+    "title": "反馈规划与七层动画",
+    "path": "/Users/zz/Desktop/A4G/当前统一版/a4g_unified/reference/workbench/feedback/index.html",
+    "description": "逐步改变目标、可见字段与动作，观察反馈如何修正下一步。内含七层字段读写动画。",
+    "data": "历史合成实验",
+    "url": "http://127.0.0.1:53513/api/workbench-assets/content/feedback/index.html"
+  },
+  {
+    "id": "feasibility",
+    "group": "字典与实验",
+    "title": "五母线依赖规划",
+    "path": "/Users/zz/Desktop/A4G/当前统一版/a4g_unified/reference/workbench/feasibility/index.html",
+    "description": "复查五母线模拟下的前置条件、数据版本与路径可行性，附原始合成运行记录。",
+    "data": "历史合成实验",
+    "url": "http://127.0.0.1:53513/api/workbench-assets/content/feasibility/index.html"
+  },
+  {
+    "id": "mcts",
+    "group": "字典与实验",
+    "title": "MCTS 策略对照",
+    "path": "/Users/zz/Desktop/A4G/当前统一版/a4g_unified/reference/workbench/mcts/index.html",
+    "description": "比较不同搜索预算、动作成本和漂移条件下的编排策略，查看原始结果图。",
+    "data": "历史合成实验",
+    "url": "http://127.0.0.1:53513/api/workbench-assets/content/mcts/index.html"
+  },
+  {
+    "id": "orchestration",
+    "group": "字典与实验",
+    "title": "逐步选工具与计划修补",
+    "path": "/Users/zz/Desktop/A4G/当前统一版/a4g_unified/reference/workbench/orchestration/index.html",
+    "description": "比较逐步选择、一次规划和反馈修补，查看实验协议与轨迹。",
+    "data": "历史研究输出",
+    "url": "http://127.0.0.1:53513/api/workbench-assets/content/orchestration/index.html"
+  },
+  {
+    "id": "hierarchy",
+    "group": "字典与实验",
+    "title": "分层规划历史数值实验",
+    "path": "/Users/zz/Desktop/A4G/当前统一版/a4g_unified/reference/workbench/hierarchy/index.html",
+    "description": "对照稀疏字段、跨组约束、分阶段调用、全域分组与七层读写的合成实验记录。",
+    "data": "历史合成实验",
+    "url": "http://127.0.0.1:53513/api/workbench-assets/content/hierarchy/index.html"
+  },
+  {
+    "id": "pilot",
+    "group": "字典与实验",
+    "title": "20 项任务的试点复核",
+    "path": "/Users/zz/Desktop/A4G/当前统一版/a4g_unified/data/private/workbench-views/pilot/index.html",
+    "description": "按任务核对历史试点评审的判定、评分修正与接入审核材料。",
+    "data": "本机工程视图",
+    "url": "http://127.0.0.1:53513/api/workbench-assets/content/pilot/index.html"
+  },
+  {
+    "id": "atlas",
+    "group": "字典与实验",
+    "title": "A4G 开发者导览",
+    "path": "/Users/zz/Desktop/A4G/当前统一版/a4g_unified/data/private/workbench-views/atlas/index.html",
+    "description": "从前端会话、后端路由到模型和工具注册，按模块查看调用关系。",
+    "data": "项目开发资料",
+    "url": "http://127.0.0.1:53513/api/workbench-assets/content/atlas/index.html"
+  },
+  {
+    "id": "history-261207-120933",
+    "group": "历史界面",
+    "title": "261207-120933-七层拓扑",
+    "path": "/Users/zz/Desktop/A4G/当前统一版/建模规划/历史版本/261207-120933-七层拓扑.html",
+    "description": "查看七层状态空间的早期全景。",
+    "data": "历史原型与目录",
+    "url": "/history/261207-120933-%E4%B8%83%E5%B1%82%E6%8B%93%E6%89%91.html"
+  },
+  {
+    "id": "history-261207-123724",
+    "group": "历史界面",
+    "title": "261207-123724-八层站内拓扑",
+    "path": "/Users/zz/Desktop/A4G/当前统一版/建模规划/历史版本/261207-123724-八层站内拓扑.html",
+    "description": "查看带厂站内部结构的八层拓扑。",
+    "data": "历史原型与目录",
+    "url": "/history/261207-123724-%E5%85%AB%E5%B1%82%E7%AB%99%E5%86%85%E6%8B%93%E6%89%91.html"
+  },
+  {
+    "id": "history-261207-135437",
+    "group": "历史界面",
+    "title": "261207-135437-柱锥与减负",
+    "path": "/Users/zz/Desktop/A4G/当前统一版/建模规划/历史版本/261207-135437-柱锥与减负.html",
+    "description": "查看柱锥形态与节点密度处理。",
+    "data": "历史原型与目录",
+    "url": "/history/261207-135437-%E6%9F%B1%E9%94%A5%E4%B8%8E%E5%87%8F%E8%B4%9F.html"
+  },
+  {
+    "id": "history-261208-172120",
+    "group": "历史界面",
+    "title": "261208-172120-雷达双视图",
+    "path": "/Users/zz/Desktop/A4G/当前统一版/建模规划/历史版本/261208-172120-雷达双视图.html",
+    "description": "查看雷达图与双视角布局。",
+    "data": "历史原型与目录",
+    "url": "/history/261208-172120-%E9%9B%B7%E8%BE%BE%E5%8F%8C%E8%A7%86%E5%9B%BE.html"
+  },
+  {
+    "id": "history-261208-174214",
+    "group": "历史界面",
+    "title": "261208-174214-浪潮与三维链路",
+    "path": "/Users/zz/Desktop/A4G/当前统一版/建模规划/历史版本/261208-174214-浪潮与三维链路.html",
+    "description": "查看浪潮和链路之间的切换。",
+    "data": "历史原型与目录",
+    "url": "/history/261208-174214-%E6%B5%AA%E6%BD%AE%E4%B8%8E%E4%B8%89%E7%BB%B4%E9%93%BE%E8%B7%AF.html"
+  },
+  {
+    "id": "history-261208-174247",
+    "group": "历史界面",
+    "title": "261208-174247-双模式验收",
+    "path": "/Users/zz/Desktop/A4G/当前统一版/建模规划/历史版本/261208-174247-双模式验收.html",
+    "description": "对照白色界面、根实体切换和组件展开。",
+    "data": "历史原型与目录",
+    "url": "/history/261208-174247-%E5%8F%8C%E6%A8%A1%E5%BC%8F%E9%AA%8C%E6%94%B6.html"
+  },
+  {
+    "id": "history-261210-085356",
+    "group": "历史界面",
+    "title": "261210-085356-平面动作空间",
+    "path": "/Users/zz/Desktop/A4G/当前统一版/建模规划/历史版本/261210-085356-平面动作空间.html",
+    "description": "查看从三维建模进入平面动作空间的布局。",
+    "data": "历史原型与目录",
+    "url": "/history/261210-085356-%E5%B9%B3%E9%9D%A2%E5%8A%A8%E4%BD%9C%E7%A9%BA%E9%97%B4.html#actions"
+  },
+  {
+    "id": "history-261210-090339",
+    "group": "历史界面",
+    "title": "261210-090339-回路字段核查",
+    "path": "/Users/zz/Desktop/A4G/当前统一版/建模规划/历史版本/261210-090339-回路字段核查.html",
+    "description": "查看回路动作及字段证据。",
+    "data": "历史原型与目录",
+    "url": "/history/261210-090339-%E5%9B%9E%E8%B7%AF%E5%AD%97%E6%AE%B5%E6%A0%B8%E6%9F%A5.html#actions"
+  },
+  {
+    "id": "history-261210-090805",
+    "group": "历史界面",
+    "title": "261210-090805-桌面原宿主联测",
+    "path": "/Users/zz/Desktop/A4G/当前统一版/建模规划/历史版本/261210-090805-桌面原宿主联测.html",
+    "description": "对照原桌面宿主与编排工作区。",
+    "data": "历史原型与目录",
+    "url": "/history/261210-090805-%E6%A1%8C%E9%9D%A2%E5%8E%9F%E5%AE%BF%E4%B8%BB%E8%81%94%E6%B5%8B.html#actions"
+  },
+  {
+    "id": "history-261210-122217",
+    "group": "历史界面",
+    "title": "261210-122217-本机断面-断面工作台",
+    "path": "/Users/zz/Desktop/A4G/当前统一版/建模规划/历史版本/261210-122217-本机断面-断面工作台.html",
+    "description": "浏览早期工作表及断面读值界面。",
+    "data": "内嵌导出快照",
+    "url": "/history/261210-122217-%E6%9C%AC%E6%9C%BA%E6%96%AD%E9%9D%A2-%E6%96%AD%E9%9D%A2%E5%B7%A5%E4%BD%9C%E5%8F%B0.html#sections"
+  },
+  {
+    "id": "history-261210-122355",
+    "group": "历史界面",
+    "title": "261210-122355-本机断面-断面导航",
+    "path": "/Users/zz/Desktop/A4G/当前统一版/建模规划/历史版本/261210-122355-本机断面-断面导航.html",
+    "description": "对照工作表、对象和时点导航。",
+    "data": "内嵌导出快照",
+    "url": "/history/261210-122355-%E6%9C%AC%E6%9C%BA%E6%96%AD%E9%9D%A2-%E6%96%AD%E9%9D%A2%E5%AF%BC%E8%88%AA.html#sections"
+  },
+  {
+    "id": "history-261210-122724",
+    "group": "历史界面",
+    "title": "261210-122724-本机断面-充放电字段",
+    "path": "/Users/zz/Desktop/A4G/当前统一版/建模规划/历史版本/261210-122724-本机断面-充放电字段.html",
+    "description": "查看电池资产的充放电字段。",
+    "data": "内嵌导出快照",
+    "url": "/history/261210-122724-%E6%9C%AC%E6%9C%BA%E6%96%AD%E9%9D%A2-%E5%85%85%E6%94%BE%E7%94%B5%E5%AD%97%E6%AE%B5.html#sections"
+  },
+  {
+    "id": "history-261210-122914",
+    "group": "历史界面",
+    "title": "261210-122914-本机断面-实体定位",
+    "path": "/Users/zz/Desktop/A4G/当前统一版/建模规划/历史版本/261210-122914-本机断面-实体定位.html",
+    "description": "查看选中实体后怎样定位原值。",
+    "data": "内嵌导出快照",
+    "url": "/history/261210-122914-%E6%9C%AC%E6%9C%BA%E6%96%AD%E9%9D%A2-%E5%AE%9E%E4%BD%93%E5%AE%9A%E4%BD%8D.html#sections"
+  },
+  {
+    "id": "history-261210-124551",
+    "group": "历史界面",
+    "title": "261210-124551-本机断面-业务策略",
+    "path": "/Users/zz/Desktop/A4G/当前统一版/建模规划/历史版本/261210-124551-本机断面-业务策略.html",
+    "description": "查看真实断面的策略界面。",
+    "data": "内嵌导出快照",
+    "url": "/history/261210-124551-%E6%9C%AC%E6%9C%BA%E6%96%AD%E9%9D%A2-%E4%B8%9A%E5%8A%A1%E7%AD%96%E7%95%A5.html#experiments"
+  },
+  {
+    "id": "history-261210-124856",
+    "group": "历史界面",
+    "title": "261210-124856-本机断面-复核时点",
+    "path": "/Users/zz/Desktop/A4G/当前统一版/建模规划/历史版本/261210-124856-本机断面-复核时点.html",
+    "description": "比较不同复核时点。",
+    "data": "内嵌导出快照",
+    "url": "/history/261210-124856-%E6%9C%AC%E6%9C%BA%E6%96%AD%E9%9D%A2-%E5%A4%8D%E6%A0%B8%E6%97%B6%E7%82%B9.html#experiments"
+  },
+  {
+    "id": "history-261210-125643",
+    "group": "历史界面",
+    "title": "261210-125643-本机断面-定点对照",
+    "path": "/Users/zz/Desktop/A4G/当前统一版/建模规划/历史版本/261210-125643-本机断面-定点对照.html",
+    "description": "对照固定时点下的取数路径。",
+    "data": "内嵌导出快照",
+    "url": "/history/261210-125643-%E6%9C%AC%E6%9C%BA%E6%96%AD%E9%9D%A2-%E5%AE%9A%E7%82%B9%E5%AF%B9%E7%85%A7.html#experiments"
+  },
+  {
+    "id": "history-261210-131222",
+    "group": "历史界面",
+    "title": "261210-131222-本机断面-业务子项",
+    "path": "/Users/zz/Desktop/A4G/当前统一版/建模规划/历史版本/261210-131222-本机断面-业务子项.html",
+    "description": "查看业务细分及原值追踪。",
+    "data": "内嵌导出快照",
+    "url": "/history/261210-131222-%E6%9C%AC%E6%9C%BA%E6%96%AD%E9%9D%A2-%E4%B8%9A%E5%8A%A1%E5%AD%90%E9%A1%B9.html#experiments"
+  },
+  {
+    "id": "proto-layer-40",
+    "group": "原始原型",
+    "title": "建模规划最新版 HTML",
+    "path": "/Users/zz/.codex/.chatgpt-projects/g-p-6ac9f2f1dee48191904ec88dfb23acef/a4g_layers/A4G-latest.html",
+    "description": "独立复查断面及指令编排。",
+    "data": "独立原型或研究视图",
+    "url": "/prototype/layer/A4G-latest.html"
+  },
+  {
+    "id": "proto-layer-41",
+    "group": "原始原型",
+    "title": "七层状态空间源码原型",
+    "path": "/Users/zz/.codex/.chatgpt-projects/g-p-6ac9f2f1dee48191904ec88dfb23acef/a4g_layers/A4G-七层状态空间.html",
+    "description": "查看状态空间分层。",
+    "data": "独立原型或研究视图",
+    "url": "/prototype/layer/A4G-%E4%B8%83%E5%B1%82%E7%8A%B6%E6%80%81%E7%A9%BA%E9%97%B4.html"
+  },
+  {
+    "id": "proto-layer-42",
+    "group": "原始原型",
+    "title": "八层拓扑源码原型",
+    "path": "/Users/zz/.codex/.chatgpt-projects/g-p-6ac9f2f1dee48191904ec88dfb23acef/a4g_layers/A4G-八层状态空间.html",
+    "description": "查看站内层级与链路。",
+    "data": "独立原型或研究视图",
+    "url": "/prototype/layer/A4G-%E5%85%AB%E5%B1%82%E7%8A%B6%E6%80%81%E7%A9%BA%E9%97%B4.html"
+  },
+  {
+    "id": "proto-domain",
+    "group": "原始原型",
+    "title": "Domain 字典原始工作目录",
+    "path": "/Users/zz/.codex/.chatgpt-projects/g-p-6ac9f2f1dee48191904ec88dfb23acef/bos_domain_dictionary/index.html",
+    "description": "查看原始定义及实体目录。",
+    "data": "独立原型或研究视图",
+    "url": "/prototype/domain/index.html"
+  },
+  {
+    "id": "proto-actions",
+    "group": "原始原型",
+    "title": "RPC 动作字典原始工作目录",
+    "path": "/Users/zz/.codex/.chatgpt-projects/g-p-6ac9f2f1dee48191904ec88dfb23acef/bos_action_dictionary/index.html",
+    "description": "按业务检索动作和候选字段。",
+    "data": "独立原型或研究视图",
+    "url": "/prototype/actions/index.html"
+  },
+  {
+    "id": "proto-dual",
+    "group": "原始原型",
+    "title": "双视角原始工作目录",
+    "path": "/Users/zz/.codex/.chatgpt-projects/g-p-6ac9f2f1dee48191904ec88dfb23acef/bos_dual_lens/index.html",
+    "description": "切换电力与软件解释。",
+    "data": "独立原型或研究视图",
+    "url": "/prototype/dual/index.html"
+  },
+  {
+    "id": "proto-radar",
+    "group": "原始原型",
+    "title": "递归雷达原型",
+    "path": "/Users/zz/.codex/.chatgpt-projects/g-p-6ac9f2f1dee48191904ec88dfb23acef/bos_radar/index.html",
+    "description": "参考雷达展开和任务探索。",
+    "data": "独立原型或研究视图",
+    "url": "/prototype/radar/index.html"
+  },
+  {
+    "id": "proto-radar-wave",
+    "group": "原始原型",
+    "title": "递归雷达的浪潮目录副本",
+    "path": "/Users/zz/.codex/.chatgpt-projects/g-p-6ac9f2f1dee48191904ec88dfb23acef/bos_wave/bos_radar/index.html",
+    "description": "比对浪潮研究目录保留的雷达交互。",
+    "data": "独立原型或研究视图",
+    "url": "/prototype/radar-wave/index.html"
+  },
+  {
+    "id": "proto-wave",
+    "group": "原始原型",
+    "title": "浪线与避让原型",
+    "path": "/Users/zz/.codex/.chatgpt-projects/g-p-6ac9f2f1dee48191904ec88dfb23acef/bos_wave/wave/index.html",
+    "description": "参考相邻浪线让位、描边和焦点移动。",
+    "data": "独立原型或研究视图",
+    "url": "/prototype/wave/index.html"
+  },
+  {
+    "id": "book-identity",
+    "group": "数据与说明",
+    "title": "基础信息",
+    "path": "/Users/zz/Desktop/汇报/断面数据/基础信息断面.xlsx",
+    "description": "实测导出原件，含 13 张工作表。复制路径后可在 Finder 定位。",
+    "data": "Excel 原件"
+  },
+  {
+    "id": "book-static",
+    "group": "数据与说明",
+    "title": "静态参数",
+    "path": "/Users/zz/Desktop/汇报/断面数据/静态数据断面.xlsx",
+    "description": "实测导出原件，含 12 张工作表。复制路径后可在 Finder 定位。",
+    "data": "Excel 原件"
+  },
+  {
+    "id": "book-dynamic",
+    "group": "数据与说明",
+    "title": "动态模型",
+    "path": "/Users/zz/Desktop/汇报/断面数据/动态参数表.xlsx",
+    "description": "实测导出原件，含 3 张工作表。复制路径后可在 Finder 定位。",
+    "data": "Excel 原件"
+  },
+  {
+    "id": "book-state",
+    "group": "数据与说明",
+    "title": "要素状态",
+    "path": "/Users/zz/Desktop/汇报/断面数据/element_state_export_637_5aa184f9cd95408592b53974aa22b26b_1796870797.xlsx",
+    "description": "实测导出原件，含 12 张工作表。复制路径后可在 Finder 定位。",
+    "data": "Excel 原件"
+  },
+  {
+    "id": "book-system",
+    "group": "数据与说明",
+    "title": "系统状态",
+    "path": "/Users/zz/Desktop/汇报/断面数据/系统状态.xlsx",
+    "description": "实测导出原件，含 2 张工作表。复制路径后可在 Finder 定位。",
+    "data": "Excel 原件"
+  },
+  {
+    "id": "book-trading",
+    "group": "数据与说明",
+    "title": "交易决策",
+    "path": "/Users/zz/Desktop/汇报/断面数据/trading_strategy_export_637_5aa184f9cd95408592b53974aa22b26b_1796870829.xlsx",
+    "description": "实测导出原件，含 5 张工作表。复制路径后可在 Finder 定位。",
+    "data": "Excel 原件"
+  },
+  {
+    "id": "sqlite",
+    "group": "数据与说明",
+    "title": "当前断面数据库",
+    "path": "/Users/zz/Desktop/A4G/当前统一版/a4g_unified/data/private/sections.sqlite3",
+    "description": "六份导出的 47 张工作表。正式浪潮和断面页通过本机服务读取。",
+    "data": "本机输入或技术文档"
+  },
+  {
+    "id": "domain-zip",
+    "group": "数据与说明",
+    "title": "Domain 关系定义包",
+    "path": "/Users/zz/Desktop/汇报/12月/domain-package(1).zip",
+    "description": "222 个关系表定义。用于确认字段、类型及表关系。",
+    "data": "本机输入或技术文档"
+  },
+  {
+    "id": "proto-zip",
+    "group": "数据与说明",
+    "title": "BOS Proto 协议包",
+    "path": "/Users/zz/Desktop/汇报/12月/bos_lib_proto.zip",
+    "description": "169 个协议文件，1,572 项 RPC 声明。用于核对动作和消息契约。",
+    "data": "本机输入或技术文档"
+  },
+  {
+    "id": "recursive-zip",
+    "group": "数据与说明",
+    "title": "Recursive-Radar V0.7",
+    "path": "/Users/zz/Desktop/汇报/Recursive-Radar-V0.7-Goal-Driven (2).zip",
+    "description": "递归雷达、目标判定和历史规划策略参考。",
+    "data": "本机输入或技术文档"
+  },
+  {
+    "id": "audit",
+    "group": "数据与说明",
+    "title": "资产清算清单",
+    "path": "/Users/zz/Desktop/A4G/当前统一版/资产交接/资产清算清单.md",
+    "description": "查表、登记卡、历史版本和 Git 提交。",
+    "data": "本机输入或技术文档"
+  },
+  {
+    "id": "decisions",
+    "group": "数据与说明",
+    "title": "项目约定与复验",
+    "path": "/Users/zz/Desktop/A4G/当前统一版/资产交接/项目约定与复验.md",
+    "description": "查用户确认的界面、输入来源和严格大于 60% 的判定口径。",
+    "data": "本机输入或技术文档"
+  }
+]
