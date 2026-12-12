@@ -240,16 +240,16 @@ export default function UnifiedWorkspace({modelView,onSelectMode,onToggleTheme,g
  const historyEmpty=runsLoaded&&demoHistory?.length===0&&runs.length===0&&!run&&!demoLog?.lines.length&&
   !(csvTask?.session_id===context.session&&csvTask?.state.input_id);
  const artifact=(kind:string)=>'/api/unified/runs/'+run?.id+'/artifact/'+kind;
- return <section className={'unified immersive '+(panelOpen?'':'panel-folded')}>
+ return <section className={'unified immersive '+(modelView==='actions'?'':'model-workspace ')+(panelOpen?'':'panel-folded')}>
 
   {proposal&&<KesConfirmation proposal={proposal} onCancel={()=>setProposal(null)} onConfirm={startConfirmed}/>}
   <div className="immersive-body">
-   <section className="radar-stage" data-guide="playback" aria-label="左侧指标与状态空间">
+   <section className="radar-stage" data-guide="playback" aria-label="指标与状态空间">
     <WaveStage onSelectMode={onSelectMode} sectionRequest={sectionRequest} sectionTask={sectionTask} onSectionStart={startSection} onSectionReady={setSectionReady} onSectionResult={sectionResult} modelView={modelView} onToggleTheme={onToggleTheme} selectedDemoId={selectedDemoId} sessionId={context.session} controlsHost={controlsHost} field={context.field} confirmed={confirmedKes||demoPrompt} onConsumed={consumeGoal} theme={theme} trace={run?.id||''} onEvent={receiveDemo} onGuideEvent={handleGuideEvent} guideRunId={guideRunId}/>
-    {!panelOpen&&<button className="stage-toggle" title={panelOpen?'折叠右侧面板':'展开右侧面板'} aria-label={panelOpen?'折叠右侧面板':'展开右侧面板'} aria-expanded={panelOpen} onClick={()=>setPanelOpen(v=>!v)}>打开工作台</button>}
+    {!panelOpen&&<button className="stage-toggle" title={panelOpen?'折叠工作台':'展开工作台'} aria-label={panelOpen?'折叠工作台':'展开工作台'} aria-expanded={panelOpen} onClick={()=>setPanelOpen(v=>!v)}>打开工作台</button>}
    </section>
    <aside className="immersive-side" aria-label="执行工作台" hidden={!panelOpen}>
-    <div className="side-heading"><strong>执行工作台</strong><button aria-label="折叠右侧面板" title="收起工作台" onClick={()=>setPanelOpen(false)}>收起</button></div>
+    <div className="side-heading"><strong>执行工作台</strong><button aria-label="折叠工作台" title="收起工作台" onClick={()=>setPanelOpen(false)}>收起</button></div>
     <nav className="side-tabs" aria-label="工作台卡片">{tabs.map(([key,label])=><button key={key} disabled={key==='node'&&!nodeName} data-guide={key==='history'?'history':undefined} aria-pressed={tab===key} className={tab===key?'chosen':''} onClick={key==='history'?openHistory:()=>setTab(key)}>{label}</button>)}</nav>
     {guided&&<p className="section-guide">{{node:'展开字段或上下游连接，点击关联节点可继续追踪。',chat:'可在对话中提出目标，确认后开始演示。',history:'展开一条记录，核对初始数据、执行步骤和产物。'}[tab]}</p>}
     {error&&!tool&&<div className="unified-error" role="alert">{error}</div>}

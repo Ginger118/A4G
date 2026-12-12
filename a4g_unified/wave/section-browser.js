@@ -128,6 +128,7 @@
     renderedTable=tableIndex;
     root.replaceChildren();
     const side=el(root,'div',undefined,'section-rail');el(side,'h2','断面数据');
+    if(window.currentSectionSnapshot)button(side,'← 返回三维视图',()=>window.dispatchEvent(new Event('section-return')));
     const nav=el(side,'nav');nav.setAttribute('aria-label','导出业务表');
     const moveSource=id=>{
       if(id===table.source)return;
@@ -207,7 +208,7 @@
   function locate() {
     const field=pendingField;pendingField=null;
     if(field){
-      const index=data.tables.findIndex(t=>t.table===field.table && t.records.length && (!field.column||t.fields.some(f=>f.column===field.column)));
+      const index=data.tables.findIndex(t=>(!field.sheet||t.sheet===field.sheet)&&t.table===field.table && t.records.length && (!field.column||t.fields.some(f=>f.column===field.column)));
       if(index>=0){
         const next=data.tables[index],prior=data.tables[tableIndex];
         const ri=field.id?next.records.findIndex(r=>r.id===field.id):prior?.family===next.family?next.records.findIndex(r=>r.id===prior.records[recordIndex]?.id):-1;
@@ -226,7 +227,8 @@
     loading=true;
     try{
       const embedded=document.getElementById('section-data');
-      if(embedded)data=JSON.parse(embedded.textContent);
+      if(window.currentSectionSnapshot)data=window.currentSectionSnapshot;
+      else if(embedded)data=JSON.parse(embedded.textContent);
       else {
         const r=await fetch('/api/bos/sections',{credentials:'same-origin'});
         if(!r.ok)throw Error(r.status===401?'请先登录本机 A4G。':'未载入本地断面导出包。');
@@ -243,6 +245,10 @@
     }catch(e){data=null;root.textContent=e.message;button(root,'重新读取',load)}
     finally{loading=false}
   }
+  window.addEventListener('section-snapshot',e=>{
+    revision++;data=null;window.currentSectionSnapshot=e.detail;decoded.clear();byEntity.clear();masters.clear();
+    pendingField=null;renderedTable=tableIndex=-1;period=1;
+  });
   window.addEventListener('original-source-row',e=>{pendingField=e.detail;window.dispatchEvent(new Event('original-open-sheets'))});
   window.addEventListener('section-field',async e=>{
     const target=document.querySelector('#model-bar [data-model=sections]');

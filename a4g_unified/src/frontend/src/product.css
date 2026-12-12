@@ -1116,3 +1116,18 @@ html[data-theme] .conversation .input-shell {
 .planning-pane .wave-play-phase {flex-basis:100%}
 .planning-group {border-bottom:1px solid var(--stroke);padding:8px 0}
 .planning-group > summary {cursor:pointer;font-weight:600;padding:8px 4px}
+
+/* The two model projections share the left-hand workbench. Preserve the
+   command planner's original layout and stack the workbench on phones. */
+@media (min-width:731px) {
+  .model-workspace .immersive-body { grid-template-columns: clamp(294px,29vw,376px) minmax(0,1fr); }
+  .model-workspace.panel-folded .immersive-body { grid-template-columns: 0 minmax(0,1fr); }
+  .model-workspace .immersive-side { grid-column: 1; grid-row: 1; border-left: 0; border-right: 1px solid var(--stroke); }
+  .model-workspace .radar-stage { grid-column: 2; grid-row: 1; }
+  .model-workspace .stage-toggle { left: 10px; right: auto; top: 94px; }
+}
+@media (max-width:730px) {
+  .model-workspace .radar-stage { min-height: 620px; }
+}
+.model-workspace .workspace-wave-inspector [data-wave-details] button { font-size: 12px; overflow-wrap: anywhere; }
+.model-workspace .workspace-wave-inspector [data-wave-details] div button { color:var(--accent); }

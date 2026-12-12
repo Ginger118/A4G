@@ -1,0 +1,71 @@
+/* Unified projections keep the radar, paper and industrial inks of the host. */
+html.section-c{--bar:86px;--foot:68px;--accent:var(--map-secondary);--work-bar:0px!important}
+.section-c[data-theme=light]{--map-primary:#584080;--map-secondary:#086b74;--map-field:#007963;--map-profile-fill:#6949a627;--map-border:#dcd9e5;--map-ink:#282337;--map-raised:#f3f1f8}
+.section-c #model-bar,.section-c .map-controls>.top,.section-c #device-instances{display:none!important}
+html.section-c.embedded .map-controls{display:contents;visibility:visible}
+html.section-c.embedded #sea,.section-c #topology{top:var(--bar);bottom:var(--foot);height:auto}
+.section-c #topology{background:radial-gradient(ellipse at 55% 64%,var(--map-surface),var(--map-raised))}
+.section-c #topology canvas{pointer-events:auto;touch-action:none;cursor:grab}
+.section-c #topology canvas:active{cursor:grabbing}
+.section-c .sc-tools,.section-c .sc-context,.section-c .sc-kes,.section-c .sc-note{position:fixed;display:flex;align-items:center;gap:6px;inset:0 0 auto;height:45px;padding:0 12px;z-index:55;background:var(--map-surface);border-bottom:1px solid var(--map-border);font-size:12px;overflow-x:auto;scrollbar-width:thin;white-space:nowrap;color:var(--map-ink)}
+.section-c .sc-context{top:45px;height:41px;background:var(--map-raised)}
+.section-c .sc-context b{font-size:11px;color:var(--accent);margin-right:5px}
+.section-c .sc-context label{margin-left:auto}
+.section-c .sc-kes{top:auto;bottom:0;height:44px;border-top:1px solid var(--map-border)}
+.section-c .sc-note{top:auto;bottom:44px;height:24px;font-size:11px;border:0;color:var(--map-muted);background:var(--map-ground)}
+.section-c .sc-note[data-result=success]{color:var(--map-field);font-weight:650}
+.section-c .sc-note[data-result=missing]{color:var(--map-primary)}
+.section-c :is(.sc-tools,.sc-context,.sc-kes,.sc-import,.sc-camera) :is(button,select,input),
+html.section-c.embedded .sc-tools :is(#home-view,#full-view,#layer-picker,.left>.handle){
+ display:inline-flex;position:static;align-items:center;height:28px;width:auto;min-width:0;padding:3px 8px;border:1px solid var(--map-border);
+ background:var(--map-surface);color:var(--map-ink);font:500 12px system-ui;border-radius:6px;flex:none;cursor:pointer;white-space:nowrap
+}
+.section-c .sc-context select{max-width:185px}
+.section-c .sc-context input,.section-c .sc-kes input{width:70px}
+.section-c .sc-kes input{width:58px}
+.section-c .sc-kes output{margin-left:auto;font:600 12px ui-monospace,monospace;color:var(--map-primary)}
+.section-c .sc-tools button:disabled,.section-c .sc-kes button:disabled{opacity:.42;cursor:default}
+.section-c .sc-tools button[aria-pressed=true],.section-c .sc-kes button:nth-of-type(3){color:var(--map-surface);background:var(--map-primary);border-color:var(--map-primary)}
+.section-c .sc-tools :is(input,button,select):hover,.section-c .sc-kes button:enabled:hover,.section-c .sc-context select:hover{border-color:var(--map-secondary)}
+.section-c .sc-tools .left{display:block;position:static;transform:none;margin-left:auto}
+.section-c .sc-tools .left section{position:fixed;top:46px;right:10px;max-height:60vh;background:var(--map-surface);border-color:var(--map-border);overflow-y:auto}
+.section-c .sc-tools .left section *{color:var(--map-ink)}
+.section-c .sc-tools .left section button.item{display:block;width:100%;margin:3px 0;text-align:left;overflow:hidden;text-overflow:ellipsis}
+html.section-c.embedded .sc-tools #layer-picker{max-width:130px}
+.section-c .sc-import{width:min(440px,94vw);padding:22px;border:1px solid var(--map-border);border-radius:14px;color:var(--map-ink);background:var(--map-surface);line-height:1.65;font-size:13px}
+.section-c .sc-import::backdrop{background:#15112250;backdrop-filter:blur(3px)}
+.section-c .sc-import .sc-close{float:right}
+.section-c .sc-import label{display:block;margin:14px 0}
+.section-c .sc-import input{width:100%;margin-top:6px;height:auto}
+.section-c .sc-import details{color:var(--map-muted)}
+.section-c .sc-import button{margin:2px}
+.section-c .sc-import code{overflow-wrap:anywhere}
+.section-c #topology .sc-hits button{position:absolute;transform:translate(-50%,-50%);font:550 12px system-ui;white-space:nowrap;color:var(--map-ink);background:var(--map-surface);border:1px solid var(--map-border);padding:5px 10px;border-radius:7px;box-shadow:0 2px 6px #3824510b}
+.section-c #topology .sc-hits button.sc-site{padding:2px;font-size:10px;transform:translate(1px,-80%);border:0;background:transparent;box-shadow:none}
+.section-c #topology .sc-hits :is(button[aria-pressed=true],button:hover,button.sc-anchor){color:var(--map-surface);background:var(--map-primary);border-color:var(--map-primary);z-index:1}
+.section-c .sc-camera{position:absolute;bottom:5px;right:10px;display:flex;gap:5px}
+.section-c .node.alternative>span{color:var(--map-muted)}
+.section-c .node.sc-current>span{color:var(--map-secondary);font-weight:700}
+.section-c .node:not(.alternative)>span{color:var(--map-primary)}
+.section-c .axis.missing{color:var(--map-muted)!important;border-style:dashed}
+html.section-c.embedded #direction{bottom:calc(var(--foot) + 4px);left:12px;transform:none;z-index:5}
+.section-c:not([data-model=wave]) #direction,.section-c[data-model=stack] .sc-tools :is(.left,#layer-picker),
+.section-c[data-model=sections] :is(.sc-tools,.sc-context,.sc-note,.sc-kes),.section-c [hidden]{display:none!important}
+.section-c #sections-view{top:0}
+.section-c .section-rail>button{color:var(--work-accent);padding:5px;margin:0 0 14px;border:1px solid var(--work-line);border-radius:6px}
+.section-c .sc-kes button,.section-c .sc-tools button{transition:background .18s}
+@media(max-width:780px){
+ .section-c :is(.sc-tools,.sc-context,.sc-kes){padding-inline:6px;gap:4px}
+ .section-c :is(.sc-tools,.sc-context,.sc-kes) :is(button,select,input){font-size:11px;padding-inline:5px}
+ .section-c .sc-context select{max-width:110px}
+ .section-c .axis{font-size:10px;max-width:140px;white-space:normal}
+ .section-c .sc-tools #layer-picker{max-width:82px!important}
+ .section-c #topology .sc-hits button{font-size:11px;padding:4px 6px}
+}
+@media(max-height:570px){.section-c #topology .sc-hits button{padding-block:2px;font-size:10px}}
+
+.section-c .node:not(.selected)>span{font-size:13px}
+.section-c #topology .sc-camera button{background:var(--map-surface);border-color:var(--map-border);color:var(--map-ink)}
+.section-c #sections-view .section-rail details,.section-c #sections-view .section-main details{color:var(--work-dim)}
+.section-c .sc-context select[aria-label="同类实例对照"]{max-width:145px}
+.section-c:not([data-model=wave]) #home-view{display:none!important}

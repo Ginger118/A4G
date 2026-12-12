@@ -1,6 +1,6 @@
 // Connect the original instance controls to a read-only workbook snapshot.
 (() => {
-  if(new URLSearchParams(location.search).get('toolbar')!=='original')return;
+  if(new URLSearchParams(location.search).get('toolbar')!=='original'||window.sectionStage)return;
   let root, pending, sourcePromise, revision=0;
   const send=(type,detail)=>parent.postMessage({type,...detail},location.origin);
   const controls=document.querySelector('.map-controls');

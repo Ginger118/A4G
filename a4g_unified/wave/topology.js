@@ -325,3 +325,103 @@ window.addEventListener('a4g-catalog',({detail:{space,catalog}})=>{
  window.addEventListener('popstate',()=>showModel(modeFromURL()));
  showModel(modeFromURL());
 });
+
+// The unified projection reads the same graph as the wave. Project the selected
+// lineage above the real station plane and keep unrelated apparatus collapsed.
+function sectionTopology(host,read,inspect,switchTo){
+ host.replaceChildren();
+ const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+ canvas.setAttribute('aria-label','L0 至 L7 厂站链路，拖动旋转，滚轮缩放');
+ const hits=document.createElement('div');hits.className='sc-hits';
+ host.append(canvas,hits);
+ let yaw=-.13,zoom=1,tilt=.33,dx=0,dy=0,drag=null,frame=0;
+ const actions=document.createElement('div');actions.className='sc-camera';host.append(actions);
+ for(const [text,fn] of [['−',()=>scale(.9)],['＋',()=>scale(1.1)],['复位视角',()=>{yaw=-.13;zoom=1;tilt=.33;dx=dy=0;draw()}]]){
+  const b=document.createElement('button');b.textContent=text;b.onclick=fn;actions.append(b);
+ }
+ const scale=f=>{zoom=Math.max(.52,Math.min(3,zoom*f));draw()};
+ canvas.onwheel=e=>{e.preventDefault();scale(Math.exp(-e.deltaY*.001))};
+ canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)};
+ canvas.onpointermove=e=>{
+  if(!drag)return;
+  const x=e.clientX-drag[0],y=e.clientY-drag[1];drag=[e.clientX,e.clientY];
+  if(e.shiftKey){dx+=x;dy+=y}else{yaw+=x*.005;tilt=Math.max(.09,Math.min(.7,tilt+y*.002))}
+  draw();
+ };
+ canvas.onlostpointercapture=canvas.onpointerup=()=>{drag=null};
+ function draw(){if(!frame)frame=requestAnimationFrame(render)}
+ function render(){
+  frame=0;if(host.hidden)return;
+  const {model,entity,graph,active,grid}=read();
+  const w=host.clientWidth,h=host.clientHeight,ratio=Math.min(2,devicePixelRatio);
+  if(!w||!h)return;
+  canvas.width=w*ratio;canvas.height=h*ratio;ctx.setTransform(ratio,0,0,ratio,0,0);
+  const ink=getComputedStyle(document.documentElement),get=k=>ink.getPropertyValue('--map-'+k).trim();
+  const text=get('ink'),dim=get('muted'),accent=get('secondary'),ground=get('surface');
+  const selected=model.station(entity);
+  const sites=model.db.stations.filter(s=>Number.isFinite(s.props.x)&&Number.isFinite(s.props.y));
+  const center=list=>list.length?(Math.min(...list)+Math.max(...list))/2:0;
+  const cx=center(sites.map(s=>s.props.x)),cy=center(sites.map(s=>s.props.y));
+  const radius=Math.max(1,...sites.map(s=>Math.hypot(s.props.x-cx,s.props.y-cy)));
+  const plane=Math.min(w*.42,h*.46)*zoom,c=w*.51+dx,base=h*.84+dy;
+  function project(x,y){
+   return [c+plane*(x*Math.cos(yaw)-y*Math.sin(yaw)),base+plane*tilt*(x*Math.sin(yaw)+y*Math.cos(yaw))];
+  }
+  const places=new Map(sites.map(s=>[s.id,project((s.props.x-cx)/radius,(s.props.y-cy)/radius)]));
+  function line(a,b,color,width=1,dash=[]){
+   ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash);ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.stroke();ctx.setLineDash([]);
+  }
+  function dot(p,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.arc(...p,r,0,Math.PI*2);ctx.fill()}
+  const top=(level)=>base-level*h*.108*zoom;
+  ctx.font='12px system-ui';ctx.textAlign='left';ctx.textBaseline='middle';
+  for(let i=0;i<=7;i++){
+   const y=top(i);
+   ctx.fillStyle=dim;ctx.fillText(i?SectionModel.layers[7-i].split(' · ')[0]+(w>800?'  '+SectionModel.layers[7-i].split(' · ')[1]:''):'L0  物理网架',14,y);
+   ctx.globalAlpha=.24;
+   if(i)line([w*.23,y],[w*.93,y],dim,1,[2,6]);
+   else for(let j=-5;j<=5;j++){
+    line(project(-1,j/5),project(1,j/5),dim,.6);line(project(j/5,-1),project(j/5,1),dim,.6);
+   }
+   ctx.globalAlpha=1;
+  }
+  hits.replaceChildren();
+  function hit(n,p,short,label,handler){
+   const b=document.createElement('button');b.textContent=short;b.dataset.key=n.id;b.title=label;
+   b.setAttribute('aria-label',label);b.setAttribute('aria-pressed',String(active?.id===n.id));
+   b.style.left=p[0]+'px';b.style.top=p[1]+'px';b.onclick=handler;hits.append(b);return b;
+  }
+  for(const span of model.db.lines){
+   const a=span.props.station1Id,b=span.props.station2Id,A=places.get(a),B=places.get(b);
+   if(A&&B)line(A,B,[a,b].includes(selected?.id)?accent:get('edge'),1.3);
+  }
+  for(const s of sites){
+   const p=places.get(s.id);dot(p,4,dim);
+   if(s===selected)continue;
+   const b=hit(s,p,s.name,'定位 '+s.name,()=>{
+    const members=model.db.byStation.get(s.id)||[];
+    switchTo(members.find(r=>r.family===entity.family&&!r.unmatched)||members.find(r=>['syn','photovoltaic','direct_drive_wind_turbine'].includes(r.family))||s);
+   });
+   b.className='sc-site';
+  }
+  const anchor=places.get(selected?.id)||[c,base];
+  const nodes=graph.nodes.filter(n=>!n.switchEntity&&!n.alternative);
+  const positions=new Map(nodes.map(n=>[n.id,[c+n.world*Math.cos(yaw*.6)*Math.min(1,w/900)*zoom,top(n.level)+n.world*Math.sin(yaw)*.042]]));
+  line(anchor,positions.get('root'),accent,2);
+  hit(grid,anchor,selected?.name||'位置待核','L0 · '+grid.name,()=>inspect(grid)).className='sc-anchor';
+  for(const edge of graph.edges){
+   const a=positions.get(edge.from),b=positions.get(edge.to);
+   if(a&&b)line(a,b,accent,1.6,edge.kind.includes('模型运行')?[4,4]:[]);
+  }
+  for(const n of nodes){
+   const p=positions.get(n.id);
+   if(n.id!=='empty'){
+    dot(p,8,ground);dot(p,5,accent);dot(p,2,ground);
+   }
+   const label=n.name.replace('电力系统稳定器(PSS2)','稳定器 PSS2').replace('励磁环节(AVR3)','励磁 AVR3');
+   hit(n,p,label,'L'+n.level+' · '+n.name,()=>inspect(n));
+  }
+ }
+ new ResizeObserver(draw).observe(host);
+ actions.lastElementChild.title='拖动旋转 · Shift 拖动平移 · 滚轮缩放';
+ return {draw};
+}

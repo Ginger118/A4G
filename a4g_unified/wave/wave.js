@@ -37,9 +37,10 @@ async function start(){
   }));
   catalog=Object.assign({},...catalogs);
  }
- window.dispatchEvent(new CustomEvent('a4g-catalog',{detail:{space,catalog}}));
+ const stage=!offline&&params.get('toolbar')==='original'?await sectionStage(catalog,space):null;
+ if(!stage)window.dispatchEvent(new CustomEvent('a4g-catalog',{detail:{space,catalog}}));
  const selections=Object.create(null);
- const graph=systemGraph(space,catalog,selections),{layers,nodes,edges}=graph;
+ const graph=stage?.graph||systemGraph(space,catalog,selections),{layers,nodes,edges}=graph;
  document.documentElement.classList.add('teaching-wave');
  const fieldMap=new Map(space.fields.map(f=>[JSON.stringify([f.device_type,f.category,f.json_path]),f]));
  // The historical field key is shared with saved runs. Only its built-in display copy changes.
@@ -140,6 +141,7 @@ async function start(){
  const demoNodes=()=>nodes.filter(n=>n.id.startsWith('metric:')||n.id==='indicator:interplantACLine'||n.id==='model:interplantACLine');
  // Chart axes carry their own drill-down rows, including nodes without field groups.
  function nodeChart(n){
+   if(stage)return n.axes||[];
    if(window.originalSnapshot&&!activeDemo&&['metric:space','metric:time'].includes(n.id))return window.originalSnapshot.axes(n.id.slice(7));
    if(window.originalSnapshot&&!activeDemo&&n.id==='metric:spacetime')return ['time','space'].flatMap(scope=>window.originalSnapshot.axes(scope).map(a=>({...a,label:(scope==='time'?'时间':'空间')+' · '+a.label})));
    if(n.exportAxes?.length)return n.exportAxes;
@@ -178,14 +180,19 @@ async function start(){
  for(const [l,title] of layers.entries()){
    const row=nodes.filter(n=>n.layer===l);
    row.forEach((n,i)=>{
-     n.world=(i-(row.length-1)/2)*150;
+     if(!stage)n.world=(i-(row.length-1)/2)*150;
      makePoint(n);
    });
  }
  function makePoint(n){
    n.el=element('button',$('#points'));n.el.className='node';n.el.dataset.id=n.id;
    geometry(n);n.el.classList.add('has-radar');
-   element('span',n.el,n.name);n.el.onclick=()=>n.choices?focusRoot(n):select(n,'out');
+   element('span',n.el,n.name);n.el.onclick=()=>stage?stage.inspect(n):n.choices?focusRoot(n):select(n,'out');
+   if(stage){
+    n.el.classList.toggle('alternative',!!n.switchEntity||!!n.alternative);
+    n.el.classList.toggle('sc-current',!!n.business&&!n.alternative);
+    n.el.setAttribute('aria-label','L'+n.level+' · '+n.name);
+   }
  }
  // Keep the available computation and its source types in the initial camera window.
  for(const layer of [2]){
@@ -241,7 +248,7 @@ async function start(){
   defaultX=offline?(byId.get('model:syn')?.world??0):0;
   directory();if(activeDemo)state(activeDemo);schedule();
  }
- const branch=deviceBranchView(graph,changeFamily,(root)=>{
+ const branch=stage?{close(){}}:deviceBranchView(graph,changeFamily,(root)=>{
   $('#device-instances').value='';
   if(root){targetX=root.world;targetZ=root.layer;overview=false}
   $('#device-instances').focus({preventScroll:true});schedule();
@@ -262,10 +269,10 @@ async function start(){
   select(root,'out');targetX=root.world;
   branch.controls(root);schedule();
  }
- const contracts=nodes.filter(n=>n.methods);
+ const contracts=stage?[]:nodes.filter(n=>n.methods);
  const mid=Math.floor(contracts.length/2);
  contracts.forEach((n,i)=>n.world=(i-mid+(i<mid?-1:2))*150);
- byId.get('local:read').world=-65;byId.get('local:calculate').world=85;
+ if(!stage){byId.get('local:read').world=-65;byId.get('local:calculate').world=85;}
  const uniqueEdges=()=>[...new Map(edges.map(e=>[e.from+'>'+e.to,e])).values()];
  let structural=uniqueEdges();
  let arrivals=[],lastEvent='';
@@ -276,7 +283,7 @@ async function start(){
      const found=nodes.filter(n=>n.layer===i&&((n.name+n.id).toLowerCase().includes(term)||n.methods?.some(m=>m[0].toLowerCase().includes(term))));
      if(!found.length)return;
      const group=element('details',dir);group.open=!!term;element('summary',group,label+' · '+found.length);
-     for(const n of found){const b=element('button',group,n.name);b.className='item';b.onclick=()=>{fold($('.left'),true);select(n)}}
+     for(const n of found){const b=element('button',group,n.name);b.className='item';b.onclick=()=>{fold($('.left'),true);stage?stage.inspect(n):select(n)}}
    });
  }
  function fold(dock,closed){dock.classList.toggle('folded',closed);dock.querySelector('.handle').setAttribute('aria-expanded',String(!closed));schedule()}
@@ -327,6 +334,7 @@ async function start(){
    refreshObservation();
  }
  function details(n){
+   if(stage){observationSelection=null;observationHost=null;return stage.details(n)}
    observationSelection=null;observationHost=null;const box=$('#details');box.replaceChildren();element('small',box,n?layers[n.layer]:'BOS');element('h2',box,n?.name||'选择浪面上的节点');
    $('.right .handle').textContent=n?'详情 · 数据':'≡';
    if(!n)return;
@@ -423,6 +431,7 @@ async function start(){
    }
  }
  function select(n,way='out',reveal=true){
+   if(stage&&(n.switchEntity||n.alternative))return stage.inspect(n);
    branch.close();document.getElementById('map-instance').hidden=true;
    neighbors=new Set([n.id,...['out','in'].flatMap(side=>linksFor(n,side).map(edge=>neighbor(edge,side).id))]);
    direction=linksFor(n,way).length?way:(way==='out'?'in':'out');
@@ -443,10 +452,10 @@ async function start(){
  const flow=$('#flow');
  function showFields(slot){
    const index=Number(axisEls[slot].dataset.group);
-   if(window.waveInspector){
+   if(window.waveInspector||stage){
      const group=Array.from($('#details').querySelectorAll('[data-chart-axis]')).find(el=>el.dataset.chartAxis===selected.displayAxes[index].label);
      if(!group)return;
-     window.waveInspector.selected(selected.id,selected.name);
+     window.waveInspector?.selected(selected.id,selected.name);
      group.open=!group.open;
      axisEls[slot].setAttribute('aria-expanded',String(group.open));
      if(group.open)requestAnimationFrame(()=>group.scrollIntoView({block:'nearest'}));
@@ -479,10 +488,15 @@ async function start(){
      profile=svg('polygon',flow,{fill:ink('profile-fill'),stroke:ink('primary'),'stroke-width':2.4});
    }
    if(profile&&selected.displayAxes.some(a=>a.pending))profile.style.display='none';
+   if(stage&&selected.displayAxes.length===1){
+    for(const ring of rings)ring.style.display='none';
+   }
    drawn.forEach((index,slot)=>{
      const cat=selected.displayAxes[index].label;
      const el=element('button',$('#points')), axis=selected.displayAxes[index];
-     const caption=catLabel(cat)+' · '+axis.text+(drawn.length===2?'（刻度 '+Number((axis.r*100).toFixed(1))+'%）':'');
+     if(stage&&axis.pending)el.classList.add('missing');
+     const axisTitle=stage?catLabel(cat).replace('电力系统稳定器(PSS2)','稳定器 PSS2').replace('励磁环节(AVR3)','励磁 AVR3'):catLabel(cat);
+     const caption=(stage&&axisTitle.length>13?axisTitle.slice(0,12)+'…':axisTitle)+' · '+axis.text+(drawn.length===2?'（刻度 '+Number((axis.r*100).toFixed(1))+'%）':'');
      el.className='axis';el.dataset.group=String(index);el.style.color=catColor(cat);
      el.textContent=caption;
      el.title=caption;el.setAttribute('aria-label',caption);el.setAttribute('aria-expanded','false');
@@ -681,7 +695,7 @@ async function start(){
      n.el.hidden=false;
      n.el.style.display=p.x< -65||p.x>width+65||p.y>height+50?'none':'grid';
      n.el.style.left=p.x+'px';n.el.style.top=p.y+'px';
-     n.el.style.setProperty('--node-scale',n===selected?1+focus*.38:clamp(p.scale,.55,1.48));
+     n.el.style.setProperty('--node-scale',n===selected?1+focus*.38:clamp(p.scale,stage ? .82 : .55,stage?1.14:1.48));
      const related=neighbors.has(n.id)||operationNodes.has(n.id);
      n.el.style.opacity=operationNodes.has(n.id)?1:selected?(related?1:.64):clamp(.58+.34*p.scale,.58,1);
      if(motion?.ids.has(n.id))n.el.style.opacity*=branchFraction;
@@ -701,12 +715,14 @@ async function start(){
        const angle=pair?(-3+i*2)*Math.PI/4:2*Math.PI*i/axisEls.length-Math.PI/2;
        const progress=reduce?1:clamp((unfoldAge-220*i/Math.max(1,axisEls.length-1))/650,0,1);
        const growth=1-(1-progress)**3;
-       const radius=outerRadius*selected.displayAxes[Number(el.dataset.group)].r*growth;
+       const axis=selected.displayAxes[Number(el.dataset.group)];
+       const radius=outerRadius*axis.r*growth;
+       if(stage&&axis.pending){rays[i].setAttribute('stroke-dasharray','3 5');tips[i].style.visibility='hidden'}
        outer.push([Math.cos(angle)*outerRadius,Math.sin(angle)*outerRadius]);
        const vx=anchor.x+Math.cos(angle)*radius, vy=anchor.y+Math.sin(angle)*radius;
        vertices.push(vx+','+vy);
        const line=rays[i];
-       for(const [key,value] of Object.entries({x1:anchor.x,y1:anchor.y,x2:vx,y2:vy}))line.setAttribute(key,value);
+       for(const [key,value] of Object.entries({x1:anchor.x,y1:anchor.y,x2:stage&&axis.pending?anchor.x+Math.cos(angle)*outerRadius:vx,y2:stage&&axis.pending?anchor.y+Math.sin(angle)*outerRadius:vy}))line.setAttribute(key,value);
        tips[i].setAttribute('cx',vx);tips[i].setAttribute('cy',vy);
        const lx=anchor.x+Math.cos(angle)*(outerRadius+15+el.offsetWidth*.5);
        el.style.left=clamp(lx,el.offsetWidth/2+4,width-el.offsetWidth/2-4)+'px';
@@ -717,6 +733,10 @@ async function start(){
      for(const ring of rings){
        const f=Number(ring.dataset.fraction);
        ring.setAttribute('points',outer.map(([dx,dy])=>(anchor.x+dx*f)+','+(anchor.y+dy*f)).join(' '));
+     }
+     if(stage&&axisEls.length===1)for(const ring of rings){
+       ring.style.display='';const f=Number(ring.dataset.fraction);
+       ring.setAttribute('points',Array.from({length:48},(_,i)=>[anchor.x+Math.cos(i*Math.PI/24)*outerRadius*f,anchor.y+Math.sin(i*Math.PI/24)*outerRadius*f].join(',')).join(' '));
      }
      if(profile)profile.setAttribute('points',vertices.join(' '));
      if(fieldPanel){
@@ -827,6 +847,36 @@ async function start(){
  };
  document.onkeydown=e=>{if((document.documentElement.dataset.model && document.documentElement.dataset.model!=='wave'))return;if(e.target.tagName==='INPUT')return;if(e.key==='Escape'){if(windowMode){exitWindowMode();return}if(!document.getElementById('device-branch').hidden){branch.close();return}if(fieldPanel){const i=activeAxis;showFields(i);axisEls[i].focus();return}clear();fold($('.right'),true)}};
  $('#search').oninput=directory;directory();details(null);resize();new ResizeObserver(resize).observe(sea);window.addEventListener('resize',resize);
+ if(stage){
+  stage.mount({
+   select,overview:()=>$('#reset').click(),observation:showObservation,
+   repaint(){if(selected)rebuildOverlay();schedule()},
+   theme(){
+    for(const [k,v] of Object.entries({surface:'relief',grid:'muted',edge:'edge',pending:'pending',active:'primary',field:'field',label:'muted'}))graphInk[k]=ink(v);
+    ['primary','primary','secondary','ink','secondary','primary','field'].forEach((k,i)=>tint[i]=ink('layer-'+i)||ink(k));
+    for(const n of nodes)n.el.style.setProperty('--glyph-color',tint[n.layer]);
+    if(selected)rebuildOverlay();schedule();
+   },
+   highlight(id){operationNodes=new Set(id?[id]:[]);schedule()},
+   async mounts(opening){
+    if(reduce||document.documentElement.dataset.model!=='wave')return;
+    const ids=new Set(nodes.filter(n=>n.level===2||n.id==='dynamic').map(n=>n.id));
+    const phase={root:byId.get('root'),ids,start:performance.now(),duration:opening?460:340,opening};
+    motion=phase;schedule();await new Promise(done=>setTimeout(done,phase.duration));
+    if(motion===phase&&opening)motion=null;
+   },
+   swap(next,center){
+    motion=null;clearSelection();
+    for(const n of nodes)n.el.remove();
+    nodes.splice(0,nodes.length,...next.nodes);edges.splice(0,edges.length,...next.edges);byId.clear();
+    for(const n of nodes){byId.set(n.id,n);makePoint(n)}
+    structural=uniqueEdges();directory();
+    if(center){x=targetX=0;z=targetZ=3;overview=true}
+    schedule();
+   }
+  });
+  return;
+ }
  const traceId=params.get('run');
  let latestTrace=null, showingKnown=null;
  const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');

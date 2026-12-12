@@ -1,0 +1,117 @@
+{
+  "sources": 6,
+  "worksheets": 47,
+  "entities": 192,
+  "families": [
+    {
+      "type": "syn",
+      "instances": 5,
+      "axes": 6
+    },
+    {
+      "type": "interplant_ac_line",
+      "instances": 34,
+      "axes": 5
+    },
+    {
+      "type": "system",
+      "instances": 1,
+      "axes": 0
+    },
+    {
+      "type": "interplant_ac_line_set",
+      "instances": 33,
+      "axes": 3
+    },
+    {
+      "type": "bus",
+      "instances": 39,
+      "axes": 6
+    },
+    {
+      "type": "capacitance",
+      "instances": 16,
+      "axes": 6
+    },
+    {
+      "type": "power_station",
+      "instances": 9,
+      "axes": 3
+    },
+    {
+      "type": "pq_load",
+      "instances": 19,
+      "axes": 6
+    },
+    {
+      "type": "photovoltaic",
+      "instances": 2,
+      "axes": 6
+    },
+    {
+      "type": "battery_storage",
+      "instances": 2,
+      "axes": 6
+    },
+    {
+      "type": "sub_station",
+      "instances": 18,
+      "axes": 2
+    },
+    {
+      "type": "trans",
+      "instances": 12,
+      "axes": 5
+    },
+    {
+      "type": "direct_drive_wind_turbine",
+      "instances": 2,
+      "axes": 6
+    }
+  ],
+  "results": {
+    "time": {
+      "K": 96,
+      "score": 0.6666666666666666,
+      "steps": 5
+    },
+    "space": {
+      "K": 20,
+      "score": 0.6666666666666666,
+      "steps": 5
+    },
+    "spacetime": {
+      "K": 480,
+      "score": 0.6666666666666666,
+      "steps": 5
+    }
+  },
+  "boundary": "50% equality stops; simulation with no component traces cannot reach 100%",
+  "overlay": "mock trace validated, zero retained, isolation verified",
+  "protocolGroups": [
+    [
+      "运行工况核对",
+      3
+    ],
+    [
+      "潮流计算",
+      3
+    ],
+    [
+      "安全校核",
+      3
+    ],
+    [
+      "时域仿真",
+      4
+    ],
+    [
+      "指标评估",
+      3
+    ],
+    [
+      "交易策略",
+      3
+    ]
+  ]
+}
