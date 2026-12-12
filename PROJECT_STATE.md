@@ -447,3 +447,5 @@ PYTHONDONTWRITEBYTECODE=1 /Users/zz/.pyenv/versions/3.12.6/bin/python3 -m pytest
 2026-12-11 · 原版平铺与单点动画已接回本机 53513，两个视图的实际浏览器结果见 [wave-focus](a4g_unified/docs/wave-focus/browser-evidence.json)。下一轮从本分支远端提交接续。
 
 2026-12-12 · 静态调查及只读查表，47 张业务表对应 45 个 Domain 表名。原型层级、KES 目标差异与复核命令见[任务记录](docs/handoff/tasks/20261212-wave-alignment.md)。未改系统。下一步确认根对象、轴读数与目标判据。
+
+2026-12-12 · [同步机实例核对](docs/handoff/tasks/20261212-syn-meaning.md)。本次 SQLite 联查与源码静查确认当前实例切换设备，六阶为本体模型。仅限现有断面，后续跨来源参数等价需单独核实。
