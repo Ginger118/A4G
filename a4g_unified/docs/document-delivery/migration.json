@@ -1,0 +1,15 @@
+{
+  "database": "发行工作树 .runtime/agent.sqlite3",
+  "integrity": "ok",
+  "existing_users_messages_tasks_assets_unchanged": true,
+  "idempotent_init": true,
+  "new_tables_present": [
+    "account_identifiers",
+    "account_secrets",
+    "auth_challenges",
+    "auth_limits",
+    "harness_export_receipts",
+    "oauth_flows",
+    "oauth_identities"
+  ]
+}

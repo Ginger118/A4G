@@ -1,0 +1,198 @@
+{
+  "schema_version": 1,
+  "tools": [
+    {
+      "name": "get_topology",
+      "requires": [],
+      "adds": [
+        "topology"
+      ],
+      "deletes": [],
+      "cost": 1.0,
+      "success_prior": 0.98,
+      "kind": "read"
+    },
+    {
+      "name": "get_telemetry",
+      "requires": [],
+      "adds": [
+        "telemetry"
+      ],
+      "deletes": [],
+      "cost": 2,
+      "success_prior": 0.98,
+      "kind": "read"
+    },
+    {
+      "name": "get_limits",
+      "requires": [],
+      "adds": [
+        "limits"
+      ],
+      "deletes": [],
+      "cost": 1.0,
+      "success_prior": 0.98,
+      "kind": "read"
+    },
+    {
+      "name": "estimate",
+      "requires": [
+        "telemetry",
+        "topology"
+      ],
+      "adds": [
+        "estimate"
+      ],
+      "deletes": [],
+      "cost": 2,
+      "success_prior": 0.98,
+      "kind": "read"
+    },
+    {
+      "name": "solve_fast",
+      "requires": [
+        "estimate",
+        "limits"
+      ],
+      "adds": [
+        "pf"
+      ],
+      "deletes": [],
+      "cost": 3,
+      "success_prior": 0.98,
+      "kind": "read"
+    },
+    {
+      "name": "solve_backup",
+      "requires": [
+        "estimate",
+        "limits"
+      ],
+      "adds": [
+        "pf"
+      ],
+      "deletes": [],
+      "cost": 8,
+      "success_prior": 0.98,
+      "kind": "read"
+    },
+    {
+      "name": "check_thermal",
+      "requires": [
+        "limits",
+        "pf"
+      ],
+      "adds": [
+        "thermal_ok"
+      ],
+      "deletes": [],
+      "cost": 1,
+      "success_prior": 0.98,
+      "kind": "read"
+    },
+    {
+      "name": "check_n1",
+      "requires": [
+        "limits",
+        "pf",
+        "topology"
+      ],
+      "adds": [
+        "n1_ok"
+      ],
+      "deletes": [],
+      "cost": 5,
+      "success_prior": 0.98,
+      "kind": "read"
+    },
+    {
+      "name": "redispatch_sandbox",
+      "requires": [
+        "needs_adjust",
+        "permission"
+      ],
+      "adds": [
+        "dispatch_changed"
+      ],
+      "deletes": [
+        "draft",
+        "estimate",
+        "n1_ok",
+        "needs_adjust",
+        "pf",
+        "thermal_ok"
+      ],
+      "cost": 4,
+      "success_prior": 0.98,
+      "kind": "sandbox_mutation"
+    },
+    {
+      "name": "make_draft",
+      "requires": [
+        "n1_ok",
+        "permission",
+        "thermal_ok"
+      ],
+      "adds": [
+        "draft"
+      ],
+      "deletes": [],
+      "cost": 1,
+      "success_prior": 0.98,
+      "kind": "draft"
+    }
+  ],
+  "patches": {
+    "new_node": [
+      {
+        "op": "add_tool",
+        "tool": {
+          "name": "solve_new",
+          "requires": [
+            "estimate",
+            "limits"
+          ],
+          "adds": [
+            "pf"
+          ],
+          "cost": 4
+        }
+      },
+      {
+        "op": "disable_tool",
+        "name": "solve_fast"
+      },
+      {
+        "op": "disable_tool",
+        "name": "solve_backup"
+      }
+    ],
+    "new_dependency": [
+      {
+        "op": "add_tool",
+        "tool": {
+          "name": "certify_data",
+          "requires": [
+            "telemetry"
+          ],
+          "adds": [
+            "certified"
+          ],
+          "cost": 2
+        }
+      },
+      {
+        "op": "add_precondition",
+        "produces": "pf",
+        "fact": "certified"
+      }
+    ],
+    "weight_change": [
+      {
+        "op": "update_weight",
+        "name": "solve_fast",
+        "cost": 40
+      }
+    ]
+  }
+}

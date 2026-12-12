@@ -1,0 +1,15 @@
+{
+  "title": "A4G 账号、实时查询与对话文档",
+  "group": "编排与模型对照",
+  "kind": "系统迭代",
+  "date": "2026-12-10",
+  "purpose": "从登录进入对话，按草稿意图查实时库、生成文档、保存到指定网盘。",
+  "research_direction": "意图路由、身份隔离和工具执行回执",
+  "entry": "系统架构图.html",
+  "evidence": "验证报告.pdf",
+  "work": "@release_work/a4g/a4g_unified",
+  "command": "python3 start.py --open",
+  "url": "http://127.0.0.1:53513/?view=harness",
+  "reproduce_command": ".venv/bin/python verify_identity.py && .venv/bin/python verify_harness.py",
+  "scope": "发行实例 SQLite 增量迁移、真实 ASGI 和文件；三方身份与 WebDAV 协议替身；真实公网授权待测。"
+}

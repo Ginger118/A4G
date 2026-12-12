@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>分层操作 · 从粗到细，也能重聚</title><style>
+:root{font-family:system-ui,"PingFang SC",sans-serif;color:#26313a;background:#f7f8fa;font-synthesis:none}*{box-sizing:border-box}body{margin:0}main{max-width:1120px;margin:auto;padding:18px 22px 12px}h1{font-size:clamp(20px,2.5vw,29px);font-weight:650;letter-spacing:-.6px;margin:0 0 7px}p{margin:0;line-height:1.5}.intro{font-size:12px;color:#65717c}.toolbar{display:flex;align-items:center;gap:8px;margin:13px 0 10px;flex-wrap:wrap}button,select{font:inherit;border:1px solid #c5cbd1;border-radius:6px;background:white;color:#303b44;padding:7px 12px;cursor:pointer;font-size:12px}button.primary{background:#303b44;color:#fff;border-color:#303b44}button:disabled{opacity:.4;cursor:default}label{font-size:11px;color:#69747e;margin-left:auto}select{padding:6px 4px}button:focus-visible,select:focus-visible{outline:2px solid #617787;outline-offset:3px}.counters{display:flex;gap:12px;align-items:center;font-size:12px;flex-wrap:wrap;padding:8px 0;border-top:1px solid #dce0e3}.counters b{font-variant-numeric:tabular-nums}.legend{margin-left:auto;color:#69747e;font-size:11px}.board-wrap{background:#fff;border:1px solid #dce0e3;border-radius:10px;position:relative;overflow:hidden}svg{width:100%;height:auto;display:block;touch-action:manipulation}.api-box{fill:#fff;stroke:#bfc7ce;stroke-width:1;transition:stroke .1s}.row-band{fill:#f1f4f6;opacity:0}.layer.active .row-band{opacity:1}.layer.active .api-box{stroke:#96a3ae}.layer.done .api-box{stroke:#a1adb6}.op-label{fill:#697782;font-size:10px;font-weight:500;pointer-events:none}.count-label{fill:#5b6873;font-size:10px}.layer-num{font-size:12px;fill:#33424d;font-weight:600}.step-hint{font-size:10px;fill:#75818b}.slot{fill:#fff;stroke:#8a97a2;stroke-width:1}.slot-text{fill:#39454f;font-size:11px;text-anchor:middle;dominant-baseline:central;pointer-events:none}.field-hit{cursor:pointer}.field-hit:focus{outline:none}.field-hit:focus .slot{stroke:#27323a;stroke-width:2}.trail{fill:none;stroke:#65737f;stroke-width:1.2;opacity:.32}.trail.tracked{opacity:.7;stroke-width:1.5}.moving-ball{fill:white;stroke:#303b44;stroke-width:1.5}.moving-text{fill:#303b44;font-size:11px;text-anchor:middle;dominant-baseline:central}.foot{display:grid;grid-template-columns:1.3fr 1fr;gap:12px;margin-top:10px}.story{font-size:12px;min-height:37px}.caption{font-size:11px;color:#6a7680}.peek{font-size:11px;color:#45535e;background:#eef1f3;padding:8px 10px;border-radius:7px;min-height:39px}.provenance{font-size:10px;color:#7a848d;margin-top:8px;line-height:1.5}a{color:#526d82}.reunion{fill:#526d82;font-size:10px}.readout{font-size:11px;color:#5c6b77;margin-top:4px;min-height:17px}.stage{display:inline-flex;gap:4px}.stage span{padding:3px 7px;border-radius:4px;color:#75808a}.stage .on{background:#e3ebf1;color:#31495c}@media(max-width:600px){main{padding:12px 10px 8px}.toolbar{gap:6px;margin:10px 0 7px}button{padding:7px 10px}.counters{gap:8px;font-size:11px}.legend{margin-left:0;width:100%}.foot{grid-template-columns:1fr;gap:6px}.story{min-height:30px}.peek{min-height:0}.intro{font-size:11px}.provenance{font-size:9px}}
+</style></head><body><main>
+<h1>从粗到细，也能重新合组</h1>
+<p class="intro"><a href="index.html">返回反馈规划实验</a></p>
+<p class="intro">7层同屏。彩色小球＝字段，颜色跨层保持；外框＝一次操作。小球交叉移动换组，操作框闪烁表示 API 调用。</p>
+<div class="toolbar"><button id="play" class="primary">播放</button><button id="next">演示一层</button><button id="restart">从头播放</button><label>速度 <select id="speed" aria-label="播放速度"><option value=".7">慢速</option><option value="1" selected>正常</option><option value="1.8">快速</option></select></label></div>
+<div class="counters"><span>已调用 <b id="calls">0</b> / 41 次</span><span class="stage"><span id="moveStage">① 换组 / 传递</span><span id="callStage">② API 读写</span></span><span class="legend">12个字段来自4个设备节点 · 点击小球查看归属</span></div>
+<div class="board-wrap"><svg id="board" role="img" aria-label="七层字段分组：操作数依次为2、3、5、4、6、9、12；字段02和03在第三层分开、第四层重聚"></svg></div>
+<div class="foot"><div><p id="story" class="story" aria-live="polite">前期一次处理一大组字段；后期操作增多、粒度变细。注意第3→4层：02和03分开后又重聚。</p><p id="readout" class="readout" aria-live="polite">按“播放”查看完整过程，也可以逐层演示。</p></div><p id="peek" class="peek">节点是设备，字段是维度。例如N1拥有01、02、03三个字段；同一设备的字段也可以分开处理。</p></div>
+<p class="caption" style="margin-top:7px">02 / 03 的轨迹：第3层拆开 → 第4层重聚 → 第6层再拆。</p><p class="provenance">教学示意：预设分组与本地模拟读写，非真实业务 API 或算法优劣结论。每个框计一次调用；全程41次。<a href="../hierarchy/index.html">查看分层实验数值 ↗</a></p>
+<script type="application/json" id="data">{"source":"illustrative_field_granularity_fixture","nodes":[{"id":"N1","fields":[1,2,3]},{"id":"N2","fields":[4,5,6]},{"id":"N3","fields":[7,8,9]},{"id":"N4","fields":[10,11,12]}],"fields":[{"id":1,"node":"N1","name":"属性1","value":0.167,"target":0.85},{"id":2,"node":"N1","name":"属性2","value":0.214,"target":0.85},{"id":3,"node":"N1","name":"属性3","value":0.261,"target":0.85},{"id":4,"node":"N2","name":"属性1","value":0.308,"target":0.85},{"id":5,"node":"N2","name":"属性2","value":0.355,"target":0.85},{"id":6,"node":"N2","name":"属性3","value":0.402,"target":0.85},{"id":7,"node":"N3","name":"属性1","value":0.449,"target":0.85},{"id":8,"node":"N3","name":"属性2","value":0.496,"target":0.85},{"id":9,"node":"N3","name":"属性3","value":0.543,"target":0.85},{"id":10,"node":"N4","name":"属性1","value":0.59,"target":0.85},{"id":11,"node":"N4","name":"属性2","value":0.637,"target":0.85},{"id":12,"node":"N4","name":"属性3","value":0.684,"target":0.85}],"layers":[{"index":0,"symbol":"α","name":"大范围处理","story":"起步：2个操作框覆盖12个字段，每次一起处理7个或5个字段。","groups":[{"id":"α1","fields":[1,2,3,4,5,6,7]},{"id":"α2","fields":[8,9,10,11,12]}],"display_order":[0,1],"gain":0.16},{"index":1,"symbol":"β","name":"初步拆分","story":"组开始变小：同一批字段被重新安排到3个操作中。","groups":[{"id":"β1","fields":[1,2,3,4]},{"id":"β2","fields":[5,6,7]},{"id":"β3","fields":[8,9,10,11,12]}],"display_order":[2,0,1],"gain":0.2},{"index":2,"symbol":"γ","name":"继续细分","story":"继续拆分：02与03第一次进入不同操作框。","groups":[{"id":"γ1","fields":[1,2]},{"id":"γ2","fields":[3,4]},{"id":"γ3","fields":[5,6,7]},{"id":"γ4","fields":[8,9]},{"id":"γ5","fields":[10,11,12]}],"display_order":[2,4,0,3,1],"gain":0.25},{"index":3,"symbol":"δ","name":"局部重聚","story":"也会重新合组：刚分开的02、03再次一起处理。操作数暂时从5降到4。","groups":[{"id":"δ1","fields":[1]},{"id":"δ2","fields":[2,3,4,5]},{"id":"δ3","fields":[6,7,8]},{"id":"δ4","fields":[9,10,11,12]}],"display_order":[3,1,0,2],"gain":0.18},{"index":4,"symbol":"ε","name":"再次拆分","story":"重聚之后继续细分：02、03仍共同处理，其他字段另行组合。","groups":[{"id":"ε1","fields":[1,6]},{"id":"ε2","fields":[2,3]},{"id":"ε3","fields":[4,5]},{"id":"ε4","fields":[7,8]},{"id":"ε5","fields":[9,10]},{"id":"ε6","fields":[11,12]}],"display_order":[3,0,5,1,4,2],"gain":0.35},{"index":5,"symbol":"ζ","name":"精细处理","story":"越来越细：9次操作中，已有6次只处理一个字段。","groups":[{"id":"ζ1","fields":[1]},{"id":"ζ2","fields":[2]},{"id":"ζ3","fields":[3]},{"id":"ζ4","fields":[4,5]},{"id":"ζ5","fields":[6]},{"id":"ζ6","fields":[7,8]},{"id":"ζ7","fields":[9]},{"id":"ζ8","fields":[10]},{"id":"ζ9","fields":[11,12]}],"display_order":[8,2,5,0,7,3,6,1,4],"gain":0.55},{"index":6,"symbol":"η","name":"逐字段处理","story":"最后：12个操作分别处理12个字段，操作与字段达到1∶1。","groups":[{"id":"η1","fields":[1]},{"id":"η2","fields":[2]},{"id":"η3","fields":[3]},{"id":"η4","fields":[4]},{"id":"η5","fields":[5]},{"id":"η6","fields":[6]},{"id":"η7","fields":[7]},{"id":"η8","fields":[8]},{"id":"η9","fields":[9]},{"id":"η10","fields":[10]},{"id":"η11","fields":[11]},{"id":"η12","fields":[12]}],"display_order":[5,2,9,0,7,11,4,1,10,3,8,6],"gain":1}],"totalCalls":41}</script><script>'use strict';
+(() => {
+  const $ = id => document.getElementById(id);
+  const data = JSON.parse($('data').textContent);
+  const svg = $('board'), NS = 'http://www.w3.org/2000/svg';
+  const pad = n => String(n).padStart(2,'0');
+  const fmt = n => n.toFixed(3);
+  const palette = [
+    ['#287caf','#d6eaf7'],['#278c76','#d5efe6'],['#bd733a','#f9e3d2'],
+    ['#8870b2','#e8def6'],['#bf5e70','#f6dce2'],['#3297a6','#d7eff2'],
+    ['#819440','#e8efce'],['#ae8932','#f5ebc9'],['#586aab','#dfe4f6'],
+    ['#b36d9e','#f2ddec'],['#54915f','#dceedd'],['#697c8e','#e1e8ee']
+  ];
+  const ballStyle = id => `stroke:${palette[id-1][0]};fill:${palette[id-1][1]}`;
+  const curve = (a,b) => `M${a.x} ${a.y} C${a.x} ${(a.y+b.y)/2} ${b.x} ${(a.y+b.y)/2} ${b.x} ${b.y}`;
+  let values, audit, completed, state, positions, groups, slots, paths, movers, raf, previous;
+  let selected = null, speed = 1;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function make(tag, attrs, text, parent=svg) {
+    const item = document.createElementNS(NS, tag);
+    for (const [key,value] of Object.entries(attrs)) item.setAttribute(key,value);
+    if (text !== undefined) item.textContent = text;
+    parent.append(item); return item;
+  }
+  function draw() {
+    const width = Math.max(300, svg.getBoundingClientRect().width);
+    const above=svg.parentElement.getBoundingClientRect().top+window.scrollY;
+    const below=document.querySelector('.foot').getBoundingClientRect().height+document.querySelector('.provenance').getBoundingClientRect().height+68;
+    const row = Math.max(46,Math.min(66,(window.innerHeight-above-below-12)/7));
+    const height = row*7+12, left=width<600?49:75, right=8, gap=width<600?4:12;
+    const radius = Math.max(7,Math.min(12,((width-left-right-gap*11-96)/12)*.44));
+    svg.setAttribute('viewBox',`0 0 ${width} ${height}`);
+    svg.style.height=height+'px'; svg.replaceChildren();
+    positions=[];groups=[];slots=[];paths=[];movers=[];
+    const trailLayer=make('g',{'aria-hidden':'true'});
+    data.layers.forEach((layer,l) => {
+      const y=l*row+6, h=Math.min(38,row-12);
+      const rowEl=make('g',{class:'layer','data-layer':l+1});
+      make('rect',{x:2,y:y-2,width:width-4,height:row-2,rx:5,class:'row-band'},undefined,rowEl);
+      make('text',{x:8,y:y+13,class:'layer-num'},`${l+1}层`,rowEl);
+      make('text',{x:8,y:y+29,class:'count-label'},`${layer.groups.length}次`,rowEl);
+      if(l===3)make('text',{x:8,y:y+42,class:'reunion'},'↺ 重聚',rowEl);
+      const unit=(width-left-right-gap*(layer.groups.length-1)-8*layer.groups.length)/12;
+      let x=left; positions[l]={};groups[l]=[];slots[l]=[];
+      layer.display_order.forEach(g => {
+        const group=layer.groups[g];
+        const w=unit*group.fields.length+8;
+        const op=make('g',{'data-operation':group.id},undefined,rowEl);
+        const box=make('rect',{x,y,width:w,height:h,rx:5,class:'api-box'},undefined,op);
+        make('title',{},`${group.id}：读取、检查并写入字段 ${group.fields.map(pad).join('、')}`,op);
+        const label=l===3&&g===1?`${group.id} · 重聚`:w>62?`${group.id} · ${group.fields.length}维`:group.id;
+        make('text',{x:x+w/2,y:y+11,'text-anchor':'middle',class:'op-label'},label,op);
+        group.fields.forEach((id,k) => {
+          const cx=x+4+unit*(k+.5), cy=y+h-13;
+          positions[l][id]={x:cx,y:cy};
+          const hit=make('g',{class:'field-hit',tabindex:0,role:'button','aria-label':`第${l+1}层 字段${pad(id)}，节点${data.fields[id-1].node}，操作${group.id}`,'data-field':id},undefined,op);
+          make('circle',{cx,cy,r:radius,class:'slot',style:ballStyle(id)},undefined,hit);
+          make('text',{x:cx,y:cy,class:'slot-text'},pad(id),hit);
+          hit.addEventListener('click',()=>inspect(id));
+          hit.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inspect(id);}});
+          slots[l].push(hit);
+        });
+        groups[l][g]={box,rowEl};x+=w+gap;
+      });
+    });
+    for(let l=0;l<6;l++) for(const field of data.fields){
+      const a=positions[l][field.id],b=positions[l+1][field.id];
+      const path=make('path',{d:curve(a,b),class:'trail',style:`stroke:${palette[field.id-1][0]}`,'data-field':field.id},undefined,trailLayer);
+      paths.push({path,id:field.id});
+    }
+    const moveLayer=make('g',{'aria-hidden':'true','pointer-events':'none'});
+    const liveTrails=make('g',{},undefined,moveLayer);
+    for(const field of data.fields){
+      const trail=make('path',{fill:'none',stroke:palette[field.id-1][0],'stroke-width':1.8,opacity:.65},undefined,liveTrails);
+      const group=make('g',{},undefined,moveLayer);
+      make('circle',{r:radius,class:'moving-ball',style:ballStyle(field.id)},undefined,group);
+      make('text',{x:0,y:0,class:'moving-text'},pad(field.id),group);
+      movers.push({group,trail,id:field.id});
+    }
+    paint(); if(selected!==null)inspect(selected);
+  }
+  function inspect(id) {
+    selected=id;
+    const field=data.fields.find(f=>f.id===id);
+    const last=[...audit].reverse().find(r=>r.changes.some(c=>c.id===id));
+    const change=last?.changes.find(c=>c.id===id);
+    $('peek').textContent=`字段${pad(id)} = 节点${field.node}的${field.name}。${change?`最近由 ${last.operation} 更新：${fmt(change.before)} → ${fmt(change.after)}。`:`当前示意值 ${fmt(values[id])}。`}颜色只用于追踪身份，换组不换色。`;
+    for(const {path,id:other} of paths)path.classList.toggle('tracked',other===id);
+  }
+  function invoke(l,g) {
+    const layer=data.layers[l],operation=layer.groups[g];
+    if(audit.some(a=>a.layer===l && a.group===g))throw Error('同一操作不能重复执行');
+    const changes=operation.fields.map(id=>{
+      const before=values[id],target=data.fields[id-1].target;
+      if(!Number.isFinite(before)||before<0||before>1)throw Error('字段未满足模拟操作前提');
+      const after=before+(target-before)*layer.gain;
+      if(!Number.isFinite(after)||after<0||after>1)throw Error('模拟结果超出字段范围');
+      return {id,before,after};
+    });
+    for(const change of changes)values[change.id]=change.after;
+    audit.push({layer:l,group:g,operation:operation.id,changes});
+    $('calls').textContent=audit.length;
+    if(selected!==null)inspect(selected);
+  }
+  function duration(){return state.mode==='move'?(reduced?140:1850):state.mode==='call'?(reduced?280:780):500;}
+  function begin(mode,layer=state.layer,group=0){
+    state.mode=mode;state.layer=layer;state.group=group;state.elapsed=0;state.committed=false;
+    $('story').textContent=data.layers[layer].story;
+    paint();controls();
+  }
+  function finish() {
+    if(state.mode==='move'){begin('call',state.layer,0);return;}
+    if(state.mode==='call'){
+      if(!state.committed)invoke(state.layer,state.group);
+      if(state.group+1<data.layers[state.layer].groups.length){begin('call',state.layer,state.group+1);return;}
+      completed=state.layer+1;begin('hold');return;
+    }
+    if(state.mode==='hold'){
+      if(state.layer===6){state.mode='done';state.running=false;}
+      else if(state.single){state.mode='readyNext';state.running=false;}
+      else begin('move',state.layer+1);
+      paint();controls();
+    }
+  }
+  function paint() {
+    if(!positions)return;
+    const p=Math.min(1,state.elapsed/duration()), smooth=p*p*(3-2*p);
+    data.layers.forEach((layer,l)=>{
+      groups[l][0].rowEl.classList.toggle('active',l===state.layer);
+      groups[l][0].rowEl.classList.toggle('done',l<completed);
+      for(const {box} of groups[l]){box.style.fill='';box.style.fillOpacity='';box.style.strokeWidth='';box.style.stroke='';}
+      for(const hit of slots[l])hit.style.opacity=l===state.layer?.26:1;
+    });
+    if(state.mode==='call'){
+      const box=groups[state.layer][state.group].box;
+      const pulse=reduced?.7:.25+.75*Math.sin(Math.PI*p)**2;
+      box.style.fill='#d8e6f0';box.style.fillOpacity=String(pulse);box.style.stroke='#577c97';box.style.strokeWidth='2';
+    }
+    for(const {group,trail,id} of movers){
+      const b=positions[state.layer][id], a=state.mode==='move'?positions[state.layer-1][id]:b;
+      const t=state.mode==='move'?Math.min(1,Math.max(0,(p-((id-1)%4)*.04)/.88)):1;
+      const eased=t*t*(3-2*t), middle=(a.y+b.y)/2;
+      const y=(1-t)**3*a.y+3*(1-t)*t*middle+t**3*b.y;
+      group.setAttribute('transform',`translate(${a.x+(b.x-a.x)*eased},${y})`);
+      trail.style.display=state.mode==='move'?'':'none';
+      if(state.mode==='move')trail.setAttribute('d',curve(a,b));
+    }
+    $('moveStage').classList.toggle('on',state.mode==='move');
+    $('callStage').classList.toggle('on',state.mode==='call');
+    let readout='按“播放”查看完整过程，也可以逐层演示。';
+    if(state.mode==='move')readout=`第${state.layer} → ${state.layer+1}层：字段携带上一步的值，移动到新操作框。`;
+    if(state.mode==='call'){
+      const op=data.layers[state.layer].groups[state.group];
+      readout=`${op.id} 闪烁调用：检查、读取并写入 ${op.fields.map(pad).join('、')}，共${op.fields.length}个字段。`;
+    }
+    if(state.mode==='hold'||state.mode==='readyNext')readout=`第${state.layer+1}层已完成 ${data.layers[state.layer].groups.length}次调用，更新后的字段准备进入下一层。`;
+    if(state.mode==='done')readout='7层完成，共41次模拟调用。最后一层：12次操作，各自处理1个字段。';
+    if(!state.running && ['move','call','hold'].includes(state.mode))readout+='（已暂停）';
+    $('readout').textContent=readout;
+  }
+  function controls(){
+    $('play').textContent=state.running?'暂停':state.mode==='done'?'再播放':'播放';
+    $('next').disabled=state.running||state.mode==='done';
+    $('next').textContent=state.mode==='ready'?'演示一层':state.mode==='readyNext'?'下一层':'完成本层';
+  }
+  function reset(auto=false){
+    cancelAnimationFrame(raf);values=Object.fromEntries(data.fields.map(f=>[f.id,f.value]));audit=[];completed=0;
+    state={mode:'ready',layer:0,group:0,elapsed:0,committed:false,running:false,single:false};
+    $('calls').textContent='0';
+    $('story').textContent='前期一次处理一大组字段；后期操作增多、粒度变细。注意第3→4层：02和03分开后又重聚。';
+    draw();controls();previous=performance.now();raf=requestAnimationFrame(tick);
+    if(auto)start(false);
+  }
+  function start(single){
+    if(state.mode==='done')reset();
+    state.single=single;state.running=true;
+    if(state.mode==='ready')begin('call',0,0);
+    else if(state.mode==='readyNext')begin('move',state.layer+1);
+    previous=performance.now();controls();paint();
+  }
+  function tick(now){
+    const dt=Math.min(100,Math.max(0,now-previous));previous=now;
+    if(state.running){
+      state.elapsed+=dt*speed;
+      if(state.mode==='call'&&!state.committed&&state.elapsed>=duration()*.7){invoke(state.layer,state.group);state.committed=true;}
+      if(state.elapsed>=duration())finish();
+      paint();
+    }
+    raf=requestAnimationFrame(tick);
+  }
+  $('play').onclick=()=>{if(state.running){state.running=false;controls();paint();}else start(false);};
+  $('next').onclick=()=>start(true);
+  $('restart').onclick=()=>reset(true);
+  $('speed').onchange=event=>{speed=Number(event.target.value);};
+  window.addEventListener('resize',()=>draw());
+  document.addEventListener('visibilitychange',()=>{previous=performance.now();});
+  reset();
+})();
+</script>
+</main></body></html>

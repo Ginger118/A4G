@@ -1,0 +1,25 @@
+{
+  "frontend_build": "passed",
+  "node_tests": {
+    "tests": 73,
+    "pass": 72,
+    "fail": 0,
+    "skipped": 1
+  },
+  "skipped": "optional browser guide interaction",
+  "regression_scripts": {
+    "verify_sessions.py": "passed",
+    "verify_scoped_memory.py": "passed",
+    "verify_attachments.py": "passed",
+    "verify_rag_loop.py": "passed",
+    "verify_evidence_only.py": "passed",
+    "verify_chat_web.py": "passed"
+  },
+  "loopback": {
+    "url": "http://127.0.0.1:53524/",
+    "bind": "EPERM",
+    "browser": "ERR_CONNECTION_REFUSED"
+  },
+  "actual_provider_credentials_configured": [],
+  "actual_drive_destinations_configured": false
+}

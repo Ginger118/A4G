@@ -1,0 +1,15 @@
+.runtime/
+.venv/
+.env*
+reference/20261201/
+evidence/
+node_modules/
+dist/
+__pycache__/
+*.pyc
+*.tsbuildinfo
+*.sqlite*
+.DS_Store
+
+data/private/
+dist-release/

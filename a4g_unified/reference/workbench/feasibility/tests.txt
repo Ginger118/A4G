@@ -1,0 +1,21 @@
+test_all_deterministic_scenarios (test_lab.ExecutionTests.test_all_deterministic_scenarios) ... ok
+test_does_not_use_future_fault_knowledge (test_lab.ExecutionTests.test_does_not_use_future_fault_knowledge) ... ok
+test_dynamic_node_edge_weight (test_lab.ExecutionTests.test_dynamic_node_edge_weight) ... ok
+test_multi_input_conjunction (test_lab.ExecutionTests.test_multi_input_conjunction) ... ok
+test_patch_is_atomic (test_lab.ExecutionTests.test_patch_is_atomic) ... ok
+test_retry_budget (test_lab.ExecutionTests.test_retry_budget) ... ok
+test_schema_and_freshness_rejection (test_lab.ExecutionTests.test_schema_and_freshness_rejection) ... ok
+test_stale_stamp_independent_check (test_lab.ExecutionTests.test_stale_stamp_independent_check) ... ok
+test_version_invalidation (test_lab.ExecutionTests.test_version_invalidation) ... ok
+test_analytical_three_bus (test_lab.PowerTests.test_analytical_three_bus) ... ok
+test_balance_and_linearity (test_lab.PowerTests.test_balance_and_linearity) ... ok
+test_real_constraint_and_redispatch (test_lab.PowerTests.test_real_constraint_and_redispatch) ... ok
+test_exact_step_and_idempotency (test_lab.ProtocolTests.test_exact_step_and_idempotency) ... ok
+test_http_end_to_end (test_lab.ProtocolTests.test_http_end_to_end) ... ok
+test_pending_step_expires_on_contract_change (test_lab.ProtocolTests.test_pending_step_expires_on_contract_change) ... ok
+test_pending_step_expires_on_topology_change (test_lab.ProtocolTests.test_pending_step_expires_on_topology_change) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.545s
+
+OK

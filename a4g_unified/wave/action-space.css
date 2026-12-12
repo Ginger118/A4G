@@ -1,0 +1,44 @@
+#action-space{position:fixed;inset:0;z-index:35;overflow:auto;background:#f5f6fa;color:#282b40;font:14px/1.5 system-ui;text-align:left;color-scheme:light}
+#action-space[hidden]{display:none}
+.actions-active body>:is(#sea,.map-controls,.dock,#device-branch,#map-instance){visibility:hidden}
+#action-space :is(h1,h2,h3,p){margin:0}
+#action-space :is(button,input,select){font:inherit}
+#action-space button,#action-space select{cursor:pointer;background:white;color:#353950;border:1px solid #d0d3df;border-radius:6px;padding:5px 10px}
+#action-space button:is(:hover,:focus-visible){border-color:#76639e}
+#action-space button:disabled{opacity:.45;cursor:default}
+#action-space button[aria-pressed=true],#action-space #as-play{background:#51416d;color:white}
+.as-head,.as-toolbar,.as-title{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.as-head{background:#fff;border-bottom:1px solid #dadde5;padding:13px 24px}.as-head small{font-weight:650;color:#726180}.as-head h1{font-size:23px}
+.as-toolbar{padding:10px 24px;background:#eeedf5}.as-toolbar strong{margin-right:auto}.as-toolbar button+button{margin-left:5px}
+.as-layout{display:grid;grid-template-columns:minmax(210px,.82fr) minmax(370px,2.1fr) minmax(240px,.95fr);gap:1px;background:#dce0e7;min-height:calc(100% - 125px)}
+.as-layout>section,.as-layout>aside{position:static;display:block;min-width:0;background:#fff;padding:18px;max-height:calc(100vh - 125px);overflow:auto;box-sizing:border-box}
+.as-layout>.as-center{background:#f7f8fb}.as-layout h2{font-size:17px;margin-bottom:14px!important}.as-title{margin-bottom:12px}.as-title h2{margin:0!important}
+#action-space small,.as-note{color:#687084;font-size:12px}
+#action-space details{margin:8px 0;border:1px solid #dce0e9;background:white;padding:8px 10px;border-radius:7px}
+#action-space summary{cursor:pointer;font-weight:600}
+#action-space input{box-sizing:border-box;width:100%;padding:6px 8px;margin:8px 0;border:1px solid #cacedb;border-radius:5px}
+#action-space .as-step{display:block;width:100%;margin:5px 0;text-align:left}
+.as-event{margin:10px 0;padding:4px 0 10px 12px;border-left:3px solid #91b7b0;border-bottom:1px solid #e5e7ef}
+.as-event strong,.as-event small{display:block}.as-event button{font-size:12px!important}
+.as-panel{background:white;border:1px solid #dce0e9;border-radius:9px;padding:15px;margin-bottom:12px}
+.as-panel h3{font-size:15px}.as-panel svg{display:block;width:100%;height:auto;max-height:240px}.as-scopes{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}
+#action-space code{font:12px/1.5 ui-monospace,monospace;color:#3f5568;overflow-wrap:anywhere}
+.as-pair{display:grid;grid-template-columns:minmax(80px,.62fr) minmax(120px,1fr);gap:8px;padding:5px 0;border-bottom:1px solid #eaebf1;overflow-wrap:anywhere}
+.as-path{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:stretch;margin:12px 0}
+.as-path>div{border-left:3px solid #579b90;background:#edf6f4;padding:9px;min-width:0;overflow-wrap:anywhere}
+.as-path>div:last-child{border-color:#8a77aa;background:#f2eef7}
+.as-path b,.as-path code{display:block}.as-path>span{align-self:center}
+#as-table-list{max-height:300px;overflow:auto}.as-kind{margin-top:10px;color:#37665e}
+#as-actions h3{font-size:14px;margin:14px 0 6px}
+@media(max-width:950px){.as-layout{grid-template-columns:minmax(150px,.65fr) minmax(320px,1.6fr) minmax(190px,.8fr)}.as-layout>section,.as-layout>aside{padding:10px}}
+@media(max-width:730px){.as-head,.as-toolbar,.as-title{flex-wrap:wrap;padding:9px}.as-layout{display:flex;flex-direction:column}.as-layout>.as-center{order:-1}.as-layout>section,.as-layout>aside{max-height:none}.as-layout>.as-events{max-height:300px}.as-layout .as-title{padding:0}.as-head h1{font-size:20px}}
+.as-result-body{display:grid;grid-template-columns:minmax(130px,.8fr) minmax(180px,1fr);gap:12px;align-items:center}
+.as-result-body .as-pair{display:flex;flex-direction:column;gap:0}.as-axis-selected{background:#eee9fa}
+@media(max-width:850px){.as-result-body{grid-template-columns:1fr}}
+#action-space details summary{color:#454558}
+.as-review table{width:100%;border-collapse:collapse;text-align:left;margin:15px 0;font-variant-numeric:tabular-nums}
+.as-review th,.as-review td{border-bottom:1px solid #dce0e9;padding:8px 4px}
+.as-review th{color:#555d70;font-size:12px}
+.as-review td:last-child,.as-review th:last-child{text-align:right;white-space:nowrap}
+.as-review td small{margin-left:8px}.as-review td code{display:block}
+.as-review h4{margin:14px 0 3px}

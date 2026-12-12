@@ -1,0 +1,59 @@
+{
+  "schema_version": "retrieval-demo.v1",
+  "suite_id": "portable-v1",
+  "title": "合成线路小题集",
+  "label_status": "demo_unreviewed",
+  "label_note": "由三个公开合成文档构成，仅用于检查链路。",
+  "top_k": 4,
+  "metric_unit": "document_over_top4_chunks",
+  "cases": [
+    {
+      "id": "S1",
+      "question": "负功率的线路限值比怎样计算？",
+      "references": [
+        {
+          "title": "线路限值.md",
+          "sha256": "db199bbdd9448767a17139cb299bf5e8b3abd2d5d42e94d1ac76173c307f75e9"
+        }
+      ],
+      "rationale": "参考文档包含本题的定义或判据。"
+    },
+    {
+      "id": "S2",
+      "question": "同一断面的空间平均限值比怎么算？",
+      "references": [
+        {
+          "title": "断面统计.md",
+          "sha256": "98e77b872f71a4c03102c460cce2e53e5ca61d87822869b99471b6cf1eefcbb9"
+        }
+      ],
+      "rationale": "参考文档包含本题的定义或判据。"
+    },
+    {
+      "id": "S3",
+      "question": "报告复核编号与归档要求是什么？",
+      "references": [
+        {
+          "title": "报告复核.md",
+          "sha256": "d77051f72146c003aa95114b8c6b1ae9c0bfb6246434e94e87fbd68e73dcf183"
+        }
+      ],
+      "rationale": "参考文档包含本题的定义或判据。"
+    },
+    {
+      "id": "S4",
+      "question": "从线路限值比到断面空间平均值经过什么计算？",
+      "references": [
+        {
+          "title": "线路限值.md",
+          "sha256": "db199bbdd9448767a17139cb299bf5e8b3abd2d5d42e94d1ac76173c307f75e9"
+        },
+        {
+          "title": "断面统计.md",
+          "sha256": "98e77b872f71a4c03102c460cce2e53e5ca61d87822869b99471b6cf1eefcbb9"
+        }
+      ],
+      "rationale": "参考文档包含本题的定义或判据。"
+    }
+  ]
+}

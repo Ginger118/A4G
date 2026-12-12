@@ -1,0 +1,59 @@
+{
+  "date": "2026-12-10",
+  "archive": "dist-release/A4G-macOS.zip",
+  "zip": {
+    "files": 254,
+    "static_entries": 2,
+    "archive_sha256": "6c523c0ff26241cb42f8801e02cd103b3b8c0115bf8451cd451947f6942decb9",
+    "size_bytes": 1892787
+  },
+  "macos": {
+    "extract_path": "UTF-8 Chinese characters and spaces",
+    "entry": "启动智能体工作台.command",
+    "new_install": "Launcher --check installed a clean Python 3.12 venv from uv.lock with uv and a local cache of locked wheels.",
+    "installed_distributions": 72,
+    "pip_requirements_dry_run": "pip accepted the hash-locked requirements in the installed Python 3.12 venv, offline. This is not a first-time pip download.",
+    "second_open": "Launcher --check reused the same environment.",
+    "runtime_checks": "No existing user profile or additional TCP listener used by these checks."
+  },
+  "inventory": {
+    "public_fixture_hashes_checked": 47,
+    "per_file_sha256": true,
+    "source_files_match_packaged_bytes": true,
+    "protected_paths_absent": true,
+    "extra_private_path_in_modified_copy": "rejected",
+    "embedded_frontend_entry_resources": 2,
+    "code_build_metadata": "portable",
+    "service_port": 53513
+  },
+  "checks": {
+    "identity": 37,
+    "harness_and_documents": 60,
+    "single_origin_and_cutover": 22,
+    "profile_cases": 11,
+    "asset_checks": 9,
+    "registered_assets": 19,
+    "ready_public_assets": 13,
+    "optional_uninstalled": 6,
+    "working_public_entrypoints_and_resources": 31,
+    "public_html_documents": 16,
+    "bos": {
+      "authorized": true,
+      "unauthorized_denials": 6,
+      "static_dependencies": 19,
+      "chat_business_catalog": {
+        "source_matches_profile": true,
+        "revision_matches_file": true,
+        "categories": 9,
+        "subcategories": 27,
+        "updated_catalog_visible_on_next_query": true
+      },
+      "tables": 11,
+      "periods": 48,
+      "study_digest_matches": true,
+      "missing_field": true,
+      "invalid_window_denied": true
+    }
+  },
+  "scope": "TestClient ASGI + isolated SQLite + Node for BOS. OAuth and network storage use protocol fixtures. No live external user account, network package download, or desktop port takeover was tested by this archive check."
+}

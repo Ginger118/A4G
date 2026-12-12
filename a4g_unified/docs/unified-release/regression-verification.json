@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-10",
+  "source": "Mac release working tree, disposable accounts and storage",
+  "identity": {
+    "command": ".venv/bin/python verify_identity.py",
+    "checks": 37,
+    "scope": "FastAPI + SQLite + generated RSA keys + mock provider HTTPS responses; no external user credentials"
+  },
+  "harness": {
+    "command": ".venv/bin/python verify_harness.py",
+    "checks": 60,
+    "includes": "Document generation, downloads, receipts and WebDAV provider protocol doubles"
+  },
+  "frontend": {
+    "command": "npm --prefix src/frontend test",
+    "passed": 72,
+    "failed": 0,
+    "skipped": 1
+  },
+  "public_demo": {
+    "command": ".venv/bin/python verify_public.py",
+    "eight_step_known_fields": [
+      4,
+      5,
+      8,
+      11,
+      14,
+      17,
+      18,
+      19,
+      20
+    ],
+    "sample_optimization_percent": [
+      115,
+      96.59
+    ],
+    "downloaded": [
+      "PNG",
+      "PDF"
+    ]
+  },
+  "sessions": {
+    "command": ".venv/bin/python verify_sessions.py",
+    "passed": true
+  },
+  "startup": {
+    "isolated_application_preflight": "passed",
+    "physical_port": 53513,
+    "physical_health_observed_via_browser": {
+      "status": "ok",
+      "version": "0.6.0"
+    },
+    "deployment": "Desktop old instance remained online; bind(127.0.0.1:0) denied by execution environment before any signal. New instance tested in-process.",
+    "old_instance_task_status_counts_at_handover_check": {
+      "succeeded": 59,
+      "interrupted": 1,
+      "running": 0
+    },
+    "old_instance_a4g_legacy_listeners": 0
+  }
+}

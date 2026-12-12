@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>A → B · 有界步进与反馈纠偏</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fafbf9,#141a1c);--fg:light-dark(#202c31,#e1e9e7);--muted:light-dark(#526369,#a7b7b8);--line:light-dark(#d5dfdc,#3c4b4d);--ideal:light-dark(#4e6064,#b6c4c6);--open:light-dark(#b95e28,#f6b173);--feedback:light-dark(#137764,#5ad4b3);--card:light-dark(#fff,#1e282a)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 system-ui,-apple-system,"PingFang SC",sans-serif}main{max-width:1120px;margin:auto;padding:32px 28px}header{display:flex;justify-content:space-between;gap:24px;align-items:end}h1{font-size:28px;font-weight:600;margin:5px 0}p{margin:6px 0;color:var(--muted)}.eyebrow{letter-spacing:.14em;font-size:12px}.pill{font-size:12px;border:1px solid var(--line);padding:4px 10px;border-radius:20px;white-space:nowrap}.controls{display:flex;gap:16px;flex-wrap:wrap;align-items:end;margin:24px 0 12px}.controls label{display:grid;gap:5px;flex:1 1 140px}.controls label.narrow{flex:0 1 100px}input,select,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:7px;padding:7px 10px;max-width:100%;min-width:0}input[type=range]{width:100%;padding:0;accent-color:var(--feedback)}button{cursor:pointer}button.primary{background:var(--feedback);color:var(--bg);border-color:var(--feedback)}button:disabled{opacity:.45;cursor:default}.actions{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.legend{display:flex;gap:20px;flex-wrap:wrap;font-size:13px;margin:12px 0}.key{display:inline-block;width:22px;margin:0 6px 3px 0;border-top:3px solid}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}.metric{padding:12px 16px;border:1px solid var(--line);border-radius:9px;background:var(--card)}.metric strong{display:block;font-size:19px;font-weight:500}.metric small{display:block;color:var(--muted)}svg{display:block;width:100%}svg text{fill:var(--fg);font:12px system-ui,sans-serif}#plot{height:380px}#convergence{height:180px}h2{font-size:17px;font-weight:500;margin:20px 0 8px}.detail{min-height:50px;font-size:13px;margin:8px 0}details{margin-top:20px;border-top:1px solid var(--line);padding:14px 0}summary{cursor:pointer}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:12px}th,td{text-align:right;padding:6px;border-bottom:1px solid var(--line);white-space:nowrap}footer{font-size:12px;color:var(--muted);margin-top:20px}a{color:var(--feedback)}.axis{stroke:var(--line);stroke-width:1}.sr{position:absolute;width:1px;height:1px;clip:rect(0,0,0,0);overflow:hidden}
+@media(max-width:600px){main{padding:20px 14px}header{display:block}h1{font-size:23px}.pill{display:inline-block;margin-top:8px}.metrics{grid-template-columns:1fr}.metric{padding:8px 12px}.metric strong{display:block;font-size:16px;margin-left:0}#plot{height:330px}.controls{gap:10px}.controls label{flex-basis:125px}}
+</style></head><body><main>
+<nav style="margin-bottom:18px;font-size:14px"><a href="index.html"><strong>新版实验中心：按难度逐步探索 →</strong></a><br><a href="continuous.html">小数动作、邻域完成与受控超调 →</a><br><a href="advanced.html">旧版进阶实验 →</a></nav>
+<header><div><div class="eyebrow">FEEDBACK RUNTIME / 01</div><h1>A → B：走一步，看结果，再纠偏</h1><p>同一个目标、同一段扰动序列。只改变是否使用实际位置重新决策。</p></div><span class="pill">本地模拟 · 执行阶段 0 次 LLM</span></header>
+<div class="controls">
+<label>动作步长上限 h：<span id="hval">10</span><input id="step" type="range" min="1" max="20" value="10" step="1"></label>
+<label>扰动尺度 δ：<span id="nval">4</span><input id="noise" type="range" min="0" max="25" value="4" step=".5"></label>
+<label>到达容差 ε：<span id="eval">2</span><input id="tolerance" type="range" min=".5" max="8" value="2" step=".5"></label>
+<label>扰动模式<select id="mode"><option value="bounded">有界随机圆盘</option><option value="bias">随机 + 持续偏移</option><option value="gust">随机 + 每 9 步一次冲击</option><option value="gaussian">高斯噪声（无界）</option></select></label>
+<label class="narrow">随机种子<input id="seed" type="number" min="0" max="4294967295" step="1" value="42"></label>
+</div>
+<div class="actions"><button id="play" class="primary">播放</button><button id="next">下一步</button><button id="reset">从头查看</button><button id="end">查看终点</button><button id="export">导出轨迹 JSON</button></div>
+<div id="error" role="alert"></div>
+<div class="legend"><span><i class="key" style="border-color:var(--ideal);border-top-style:dashed"></i>理想路径：无噪声</span><span><i class="key" style="border-color:var(--open)"></i>原计划 + 噪声</span><span><i class="key" style="border-color:var(--feedback)"></i>反馈纠偏 + 噪声</span></div>
+<svg id="plot" role="img" aria-label="平面轨迹对比，虚线为理想路径，橙色为原计划，绿色为反馈纠偏"></svg>
+<div id="detail" class="detail" aria-live="polite"></div>
+<div class="metrics" id="metrics"></div>
+<h2>到目标的距离 / 步数</h2><svg id="convergence" role="img" aria-label="三种策略到目标距离随步数的变化"></svg>
+<p style="font-size:13px">A = (8, 12)，B = (92, 78)。动作长度 ≤ h；实际位移包含 Δ，可能超过 h。进入 ε 圆即到达；最多 150 步，连续 30 步未改善最佳距离则停止。</p>
+<details><summary>查看反馈纠偏的逐步执行记录</summary><div class="tablewrap"><table><thead><tr><th>步</th><th>动作长度</th><th>预测位置</th><th>扰动 Δ</th><th>实际位置</th><th>剩余距离</th></tr></thead><tbody id="rows"></tbody></table></div></details>
+<footer>坐标与噪声是合成量，未对应物理单位或真实电网。两种带噪策略共享按步索引的外部扰动；它不模拟所有依赖动作的 API 故障。默认是完整位置观测；没有障碍物、观测误差或收敛保证。</footer>
+</main><script>/* One engine shared by the offline browser demo, benchmark and tests. */
+(function(root){
+ 'use strict';
+ const defaults={start:[8,12],goal:[92,78],step:10,noise:4,tolerance:2,seed:42,mode:'bounded',maxSteps:150,stallWindow:30};
+ const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+ const add=(a,b)=>a.map((v,i)=>v+b[i]);
+ const move=(a,b,h)=>{const d=distance(a,b);return d===0?[0,0]:a.map((v,i)=>(b[i]-v)*Math.min(h,d)/d);};
+ function config(options={}){
+   const c={...defaults,...options};
+   for(const k of ['step','tolerance','maxSteps','stallWindow'])if(!Number.isFinite(c[k])||c[k]<=0)throw Error(k+' 必须为正数');
+   if(!Number.isInteger(c.maxSteps)||!Number.isInteger(c.stallWindow)||!Number.isInteger(c.seed)||c.seed<0||c.seed>4294967295||!Number.isFinite(c.noise)||c.noise<0)throw Error('非法噪声、种子或迭代预算');
+   for(const k of ['start','goal'])if(!Array.isArray(c[k])||c[k].length!==2||!c[k].every(Number.isFinite))throw Error('非法坐标');
+   if(!['bounded','bias','gust','gaussian'].includes(c.mode))throw Error('未知噪声模式');
+   return c;
+ }
+ function random(seed){let a=seed>>>0;return ()=>{a=(a+0x6D2B79F5)>>>0;let t=Math.imul(a^(a>>>15),1|a);t^=t+Math.imul(t^(t>>>7),61|t);return ((t^(t>>>14))>>>0)/4294967296;};}
+ function disturbances(c){
+   const r=random(c.seed),d=[];
+   for(let i=0;i<c.maxSteps;i++){
+     const theta=2*Math.PI*r(), radius=c.noise*Math.sqrt(r());
+     let v=[radius*Math.cos(theta),radius*Math.sin(theta)];
+     if(c.mode==='bias')v=add(v,[c.noise*.65,c.noise*.65]);
+     if(c.mode==='gust' && i%9===4)v=v.map(x=>x*4);
+     if(c.mode==='gaussian'){const scale=c.noise*Math.sqrt(-2*Math.log(Math.max(1e-12,r())));v=[scale*Math.cos(theta),scale*Math.sin(theta)];}
+     d.push(v);
+   }return d;
+ }
+ function simulate(options={},policy='feedback',sharedNoise){
+   const c=config(options);if(!['ideal','open','feedback'].includes(policy))throw Error('未知策略');
+   const deltas=sharedNoise||disturbances(c);let x=[...c.start],nominal=[...c.start],length=0,best=distance(x,c.goal),lastImproved=0;
+   const points=[{k:0,actual:x,distance:best}],maxOpen=Math.ceil(best/c.step);let status=best<=c.tolerance?'reached':null;
+   for(let k=0;!status&&k<c.maxSteps;k++){
+     if(policy==='open'&&k>=maxOpen){status='plan_exhausted';break;}
+     const source=policy==='open'?nominal:x,u=move(source,c.goal,c.step),predicted=add(x,u);
+     const delta=policy==='ideal'?[0,0]:deltas[k];const actual=add(predicted,delta),d=distance(actual,c.goal);
+     length+=distance(x,actual);nominal=add(nominal,u);
+     points.push({k:k+1,from:x,command:u,predicted,delta,actual,distance:d,commandLength:Math.hypot(...u)});x=actual;
+     if(d<=c.tolerance)status='reached';
+     if(d<best-1e-6){best=d;lastImproved=k+1;}
+     if(!status&&policy==='feedback'&&k+1-lastImproved>=c.stallWindow)status='stalled';
+   }
+   return {policy,status:status||'budget_exhausted',steps:points.length-1,finalDistance:distance(x,c.goal),pathLength:length,points};
+ }
+ function compare(options={}){const c=config(options),d=disturbances(c);return {config:c,noise:d,runs:['ideal','open','feedback'].map(p=>simulate(c,p,d))};}
+ const api={defaults,config,distance,move,disturbances,simulate,compare};
+ if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Feedback=api;
+})(typeof globalThis!=='undefined'?globalThis:this);
+</script><script>
+'use strict';
+const $=s=>document.getElementById(s),NS='http://www.w3.org/2000/svg';
+const colors=['var(--ideal)','var(--open)','var(--feedback)'],names=['理想路径','原计划 + 噪声','反馈纠偏 + 噪声'];
+const statuses={reached:'到达目标',plan_exhausted:'原计划耗尽',stalled:'停滞停止',budget_exhausted:'步数耗尽'};
+let experiment,cursor=0,timer=null;
+function element(tag,attrs={},text){const n=document.createElementNS(NS,tag);for(const [k,v]of Object.entries(attrs))n.setAttribute(k,v);if(text!==undefined)n.textContent=text;return n;}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='播放';}
+function update(){stop();try{experiment=Feedback.compare({step:+$('step').value,noise:+$('noise').value,tolerance:+$('tolerance').value,seed:+$('seed').value,mode:$('mode').value});$('error').textContent='';cursor=0;for(const [id,src]of [['hval','step'],['nval','noise'],['eval','tolerance']])$(id).textContent=$(src).value;render();}catch(e){$('error').textContent=e.message;}}
+function axes(svg,x,y,xTicks,yTicks,w,h,m,xlabel,ylabel){
+ for(const [ticks,scale,vert]of [[xTicks,x,false],[yTicks,y,true]])for(const t of ticks){svg.append(element('line',vert?{x1:m.l,x2:w-m.r,y1:scale(t),y2:scale(t),class:'axis'}:{x1:scale(t),x2:scale(t),y1:m.t,y2:h-m.b,class:'axis'}));svg.append(element('text',vert?{x:m.l-9,y:scale(t)+4,'text-anchor':'end'}:{x:scale(t),y:h-m.b+20,'text-anchor':'middle'},t));}
+ svg.append(element('text',{x:w-m.r,y:h-4,'text-anchor':'end'},xlabel));svg.append(element('text',{x:m.l,y:14},ylabel));
+}
+function ticks(lo,hi,count){const step=10**Math.floor(Math.log10((hi-lo)/count));const raw=(hi-lo)/count/step;const k=raw<=1?1:raw<=2?2:raw<=5?5:10,s=k*step;const out=[];for(let t=Math.ceil(lo/s)*s;t<=hi+1e-8;t+=s)out.push(+t.toFixed(2));return out;}
+function render(){
+ if(!experiment)return;const e=experiment,c=e.config,runs=e.runs,svg=$('plot');svg.replaceChildren();
+ const w=svg.clientWidth,h=svg.clientHeight,m={l:50,r:22,t:30,b:42};svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
+ const all=[c.start,c.goal,...runs.flatMap(r=>r.points.map(p=>p.actual))],xs=all.map(p=>p[0]),ys=all.map(p=>p[1]);
+ const xmin=Math.min(...xs)-c.tolerance-4,xmax=Math.max(...xs)+c.tolerance+4,ymin=Math.min(...ys)-c.tolerance-4,ymax=Math.max(...ys)+c.tolerance+4;
+ const scale=Math.min((w-m.l-m.r)/(xmax-xmin),(h-m.t-m.b)/(ymax-ymin)),cx=(xmin+xmax)/2,cy=(ymin+ymax)/2;
+ const x=v=>(w+m.l-m.r)/2+(v-cx)*scale,y=v=>(h+m.t-m.b)/2-(v-cy)*scale;
+ axes(svg,x,y,ticks(xmin,xmax,w<500?3:6),ticks(ymin,ymax,4),w,h,m,'x / 合成单位','y / 合成单位');
+ svg.append(element('circle',{cx:x(c.goal[0]),cy:y(c.goal[1]),r:c.tolerance*scale,fill:'var(--feedback)','fill-opacity':'.13',stroke:'var(--feedback)'}));
+ runs.forEach((r,i)=>{const points=r.points.slice(0,cursor+1),end=points.at(-1);svg.append(element('polyline',{points:points.map(p=>`${x(p.actual[0])},${y(p.actual[1])}`).join(' '),fill:'none',stroke:colors[i],'stroke-width':i===2?2.6:1.8,'stroke-dasharray':i===0?'6 5':'none'}));if(end)svg.append(element(i===1?'rect':'circle',i===1?{x:x(end.actual[0])-4,y:y(end.actual[1])-4,width:8,height:8,fill:colors[i]}:{cx:x(end.actual[0]),cy:y(end.actual[1]),r:i===2?4:3,fill:colors[i]}));});
+ for(const [p,label]of [[c.start,'A'],[c.goal,'B']]){svg.append(element('circle',{cx:x(p[0]),cy:y(p[1]),r:3,fill:'var(--fg)'}));svg.append(element('text',{x:x(p[0])+7,y:y(p[1])-8},label));}
+ const fr=runs[2],p=fr.points[Math.min(cursor,fr.steps)],fmt=v=>`(${v.map(n=>n.toFixed(1)).join(', ')})`;
+ if(p.k>0&&cursor<=fr.steps){svg.append(element('polyline',{points:[p.from,p.predicted,p.actual].map(q=>`${x(q[0])},${y(q[1])}`).join(' '),fill:'none',stroke:'var(--fg)','stroke-width':1,'stroke-dasharray':'3 3'}));svg.append(element('circle',{cx:x(p.predicted[0]),cy:y(p.predicted[1]),r:4,fill:'var(--bg)',stroke:'var(--fg)'}));}
+ $('detail').textContent=p.k?`第 ${p.k} 步｜动作 ${p.commandLength.toFixed(2)} → 预测 ${fmt(p.predicted)} → Δ ${fmt(p.delta)} → 实际 ${fmt(p.actual)}｜距离 ${p.distance.toFixed(2)}`:'第 0 步｜从 A 出发。空心点表示本步无扰动时的预测落点。';
+ $('metrics').innerHTML=runs.map((r,i)=>{const a=r.points[Math.min(cursor,r.steps)],done=cursor>=r.steps;return `<div class="metric"><span>${names[i]}</span><strong>${done?statuses[r.status]:'执行中'} · ${a.distance.toFixed(2)}</strong><small>已执行 ${Math.min(cursor,r.steps)} 步 · 当前剩余距离</small></div>`;}).join('');
+ $('rows').innerHTML=fr.points.slice(1,cursor+1).map(p=>`<tr><td>${p.k}</td><td>${p.commandLength.toFixed(2)}</td><td>${fmt(p.predicted)}</td><td>${fmt(p.delta)}</td><td>${fmt(p.actual)}</td><td>${p.distance.toFixed(2)}</td></tr>`).join('');
+ const line=$('convergence');line.replaceChildren();const lw=line.clientWidth,lh=line.clientHeight,lm={l:50,r:22,t:25,b:40};line.setAttribute('viewBox',`0 0 ${lw} ${lh}`);
+ const maxStep=Math.max(...runs.map(r=>r.steps),1),maxD=Math.max(...runs.flatMap(r=>r.points.map(p=>p.distance)),c.tolerance)*1.08;
+ const tx=v=>lm.l+v/maxStep*(lw-lm.l-lm.r),ty=v=>lh-lm.b-v/maxD*(lh-lm.t-lm.b);
+ axes(line,tx,ty,ticks(0,maxStep,lw<500?3:6),ticks(0,maxD,3),lw,lh,lm,'执行步数','距离 / 合成单位');
+ line.append(element('line',{x1:tx(0),x2:tx(maxStep),y1:ty(c.tolerance),y2:ty(c.tolerance),stroke:'var(--feedback)','stroke-dasharray':'2 3'}));
+ runs.forEach((r,i)=>line.append(element('polyline',{points:r.points.slice(0,cursor+1).map(p=>`${tx(p.k)},${ty(p.distance)}`).join(' '),fill:'none',stroke:colors[i],'stroke-width':2,'stroke-dasharray':i===0?'6 5':'none'})));
+ $('next').disabled=cursor>=maxStep;$('play').disabled=cursor>=maxStep;
+}
+function advance(){cursor=Math.min(cursor+1,Math.max(...experiment.runs.map(r=>r.steps)));render();if($('next').disabled)stop();}
+$('play').onclick=()=>{if(timer){stop();return;}$('play').textContent='暂停';timer=setInterval(advance,350);};$('next').onclick=()=>{stop();advance();};$('reset').onclick=()=>{stop();cursor=0;render();};$('end').onclick=()=>{stop();cursor=Math.max(...experiment.runs.map(r=>r.steps));render();};
+for(const id of ['step','noise','tolerance','seed','mode'])$(id).addEventListener('change',update);
+$('export').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(experiment,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='feedback-trace.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+new ResizeObserver(()=>render()).observe($('plot'));update();
+</script></body></html>

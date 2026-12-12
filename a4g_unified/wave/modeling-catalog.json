@@ -1,0 +1,1255 @@
+{
+  "dataMode": "demo",
+  "component_entities": [
+    {
+      "scene_id": "line-loading",
+      "device_type": "interplantACLine",
+      "element_id": "L01",
+      "name": "样例线路 L01",
+      "source": "内置合成线路数据",
+      "components": [],
+      "state_samples": [
+        [
+          "2026-12-02T10:00:00+08:00",
+          82
+        ],
+        [
+          "2026-12-02T10:15:00+08:00",
+          93
+        ],
+        [
+          "2026-12-02T10:30:00+08:00",
+          96
+        ]
+      ],
+      "static_parameters": [
+        [
+          "静态有功限值",
+          100
+        ]
+      ]
+    },
+    {
+      "scene_id": "line-loading",
+      "device_type": "interplantACLine",
+      "element_id": "L02",
+      "name": "样例线路 L02",
+      "source": "内置合成线路数据",
+      "components": [],
+      "state_samples": [
+        [
+          "2026-12-02T10:00:00+08:00",
+          88
+        ],
+        [
+          "2026-12-02T10:15:00+08:00",
+          115
+        ],
+        [
+          "2026-12-02T10:30:00+08:00",
+          110
+        ]
+      ],
+      "static_parameters": [
+        [
+          "静态有功限值",
+          100
+        ]
+      ]
+    },
+    {
+      "scene_id": "line-loading",
+      "device_type": "interplantACLine",
+      "element_id": "L03",
+      "name": "样例线路 L03",
+      "source": "内置合成线路数据",
+      "components": [],
+      "state_samples": [
+        [
+          "2026-12-02T10:00:00+08:00",
+          -72
+        ],
+        [
+          "2026-12-02T10:15:00+08:00",
+          -81
+        ],
+        [
+          "2026-12-02T10:30:00+08:00",
+          -78
+        ]
+      ],
+      "static_parameters": [
+        [
+          "静态有功限值",
+          90
+        ]
+      ]
+    }
+  ],
+  "relationSchemas": {
+    "pqload": {
+      "identity": {
+        "table": "pq_load",
+        "fields": [
+          "element_id"
+        ]
+      },
+      "state": {
+        "table": "pq_load_state",
+        "fields": [
+          "p"
+        ]
+      }
+    },
+    "photovoltaic": {
+      "identity": {
+        "table": "photovoltaic",
+        "fields": [
+          "element_id"
+        ]
+      },
+      "state": {
+        "table": "photovoltaic_state",
+        "fields": [
+          "p"
+        ]
+      }
+    },
+    "directdrivewindturbine": {
+      "identity": {
+        "table": "direct_drive_wind_turbine",
+        "fields": [
+          "element_id"
+        ]
+      },
+      "state": {
+        "table": "direct_drive_wind_turbine_state",
+        "fields": [
+          "p"
+        ]
+      }
+    },
+    "interplantacline": {
+      "identity": {
+        "table": "interplant_ac_line",
+        "fields": [
+          "element_id"
+        ]
+      },
+      "static": {
+        "table": "interplant_ac_line_para",
+        "fields": [
+          "line_static_active_power_limit"
+        ]
+      },
+      "state": {
+        "table": "interplant_ac_line_state",
+        "fields": [
+          "bus1_p"
+        ]
+      }
+    },
+    "batterystorage": {
+      "identity": {
+        "table": "battery_storage",
+        "fields": [
+          "element_id"
+        ]
+      },
+      "trading": {
+        "table": "battery_storage_trading",
+        "fields": [
+          "charge_energy_bid",
+          "discharge_energy_bid"
+        ]
+      }
+    }
+  },
+  "sectionTypes": [
+    "pq_load",
+    "photovoltaic",
+    "direct_drive_wind_turbine",
+    "interplant_ac_line",
+    "battery_storage"
+  ],
+  "actions": [
+    {
+      "id": "read_power",
+      "label": "读取断面有功",
+      "needs": [],
+      "provides": [
+        "active_power_mw"
+      ],
+      "business_id": "sample_line_analysis",
+      "reads": [
+        "interplantACLine|State|PublicSample|bus1P"
+      ],
+      "writes": [],
+      "kind": "read",
+      "execution_status": "local_sample"
+    },
+    {
+      "id": "read_limit",
+      "label": "读取给定限值",
+      "needs": [],
+      "provides": [
+        "limit_mw"
+      ],
+      "business_id": "sample_line_analysis",
+      "reads": [
+        "interplantACLine|Para|PublicSample|lineStaticActivePowerLimit"
+      ],
+      "writes": [],
+      "kind": "read",
+      "execution_status": "local_sample"
+    },
+    {
+      "id": "calculate",
+      "label": "计算有功限值比",
+      "needs": [
+        "read_power",
+        "read_limit"
+      ],
+      "provides": [
+        "loading_percent"
+      ],
+      "business_id": "sample_line_analysis",
+      "reads": [
+        "interplantACLine|Para|PublicSample|lineStaticActivePowerLimit",
+        "interplantACLine|State|PublicSample|bus1P"
+      ],
+      "writes": [
+        "interplantACLine|Indicator|PublicSample|activePowerLimitRatio"
+      ],
+      "kind": "calculate_indicator",
+      "execution_status": "local_sample"
+    },
+    {
+      "id": "chart",
+      "label": "生成统计图表",
+      "needs": [
+        "calculate"
+      ],
+      "provides": [
+        "chart"
+      ],
+      "business_id": "sample_line_analysis",
+      "reads": [
+        "interplantACLine|Indicator|PublicSample|activePowerLimitRatio"
+      ],
+      "writes": [],
+      "kind": "artifact",
+      "execution_status": "local_sample"
+    },
+    {
+      "id": "pdf",
+      "label": "生成图文 PDF",
+      "needs": [
+        "calculate",
+        "chart"
+      ],
+      "provides": [
+        "pdf"
+      ],
+      "business_id": "sample_line_analysis",
+      "reads": [
+        "interplantACLine|Indicator|PublicSample|activePowerLimitRatio"
+      ],
+      "writes": [],
+      "kind": "artifact",
+      "execution_status": "local_sample"
+    }
+  ],
+  "actionReplay": {
+    "initial": {
+      "scene": "line-loading",
+      "limit:L01": 100,
+      "limit:L02": 100,
+      "limit:L03": 90
+    },
+    "events": [
+      {
+        "seq": 1,
+        "action": "window",
+        "label": "绑定演示断面",
+        "reason": "补齐前置数据，可解锁 3 个动作",
+        "inputs": [
+          "scene"
+        ],
+        "outputs": {
+          "window": [
+            "2026-12-02T10:00:00+08:00",
+            "2026-12-02T10:15:00+08:00",
+            "2026-12-02T10:30:00+08:00"
+          ]
+        },
+        "before": 4,
+        "after": 5
+      },
+      {
+        "seq": 2,
+        "action": "observe-0",
+        "label": "读取 10:00 观测",
+        "reason": "补齐前置数据，可解锁 0 个动作",
+        "inputs": [
+          "window"
+        ],
+        "outputs": {
+          "power:L01:0": 82,
+          "power:L02:0": 88,
+          "power:L03:0": -72
+        },
+        "before": 5,
+        "after": 8
+      },
+      {
+        "seq": 3,
+        "action": "observe-1",
+        "label": "读取 10:15 观测",
+        "reason": "补齐前置数据，可解锁 0 个动作",
+        "inputs": [
+          "window"
+        ],
+        "outputs": {
+          "power:L01:1": 93,
+          "power:L02:1": 115,
+          "power:L03:1": -81
+        },
+        "before": 8,
+        "after": 11
+      },
+      {
+        "seq": 4,
+        "action": "observe-2",
+        "label": "读取 10:30 观测",
+        "reason": "补齐前置数据，可解锁 1 个动作",
+        "inputs": [
+          "window"
+        ],
+        "outputs": {
+          "power:L01:2": 96,
+          "power:L02:2": 110,
+          "power:L03:2": -78
+        },
+        "before": 11,
+        "after": 14
+      },
+      {
+        "seq": 5,
+        "action": "entity",
+        "label": "计算各线路断面指标",
+        "reason": "补齐前置数据，可解锁 2 个动作",
+        "inputs": [
+          "limit:L01",
+          "power:L01:0",
+          "power:L01:1",
+          "power:L01:2",
+          "limit:L02",
+          "power:L02:0",
+          "power:L02:1",
+          "power:L02:2",
+          "limit:L03",
+          "power:L03:0",
+          "power:L03:1",
+          "power:L03:2"
+        ],
+        "outputs": {
+          "samples:L01": {
+            "L01:0": 82.0,
+            "L01:1": 93.0,
+            "L01:2": 96.0
+          },
+          "samples:L02": {
+            "L02:0": 88.0,
+            "L02:1": 115.0,
+            "L02:2": 110.0
+          },
+          "samples:L03": {
+            "L03:0": 80.0,
+            "L03:1": 90.0,
+            "L03:2": 86.66666666666667
+          }
+        },
+        "before": 14,
+        "after": 17
+      },
+      {
+        "seq": 6,
+        "action": "space",
+        "label": "按空间聚合线路指标",
+        "reason": "直接产出 1 个目标指标",
+        "inputs": [
+          "samples:L01",
+          "samples:L02",
+          "samples:L03"
+        ],
+        "outputs": {
+          "metric:space": {
+            "axes": [
+              {
+                "name": "最大限值比",
+                "value": 110.0,
+                "scale": 150,
+                "formula": "max(r)"
+              },
+              {
+                "name": "平均限值比",
+                "value": 97.55555555555556,
+                "scale": 150,
+                "formula": "mean(r)"
+              },
+              {
+                "name": "越限占比",
+                "value": 33.333333333333336,
+                "scale": 100,
+                "formula": "count(r > 100) / count(r) × 100"
+              }
+            ],
+            "samples": 3,
+            "exceeded": 1,
+            "sources": [
+              "samples:L01",
+              "samples:L02",
+              "samples:L03"
+            ],
+            "action": "space",
+            "unit": "%",
+            "values": {
+              "L01:0": 82.0,
+              "L01:1": 93.0,
+              "L01:2": 96.0,
+              "L02:0": 88.0,
+              "L02:1": 115.0,
+              "L02:2": 110.0,
+              "L03:0": 80.0,
+              "L03:1": 90.0,
+              "L03:2": 86.66666666666667
+            },
+            "scope": "2",
+            "groups": {
+              "0": {
+                "axes": [
+                  {
+                    "name": "最大限值比",
+                    "value": 88.0,
+                    "scale": 150,
+                    "formula": "max(r)"
+                  },
+                  {
+                    "name": "平均限值比",
+                    "value": 83.33333333333333,
+                    "scale": 150,
+                    "formula": "mean(r)"
+                  },
+                  {
+                    "name": "越限占比",
+                    "value": 0.0,
+                    "scale": 100,
+                    "formula": "count(r > 100) / count(r) × 100"
+                  }
+                ],
+                "samples": 3,
+                "exceeded": 0,
+                "sources": [
+                  "samples:L01",
+                  "samples:L02",
+                  "samples:L03"
+                ],
+                "action": "space",
+                "unit": "%",
+                "values": {
+                  "L01:0": 82.0,
+                  "L02:0": 88.0,
+                  "L03:0": 80.0
+                }
+              },
+              "1": {
+                "axes": [
+                  {
+                    "name": "最大限值比",
+                    "value": 115.0,
+                    "scale": 150,
+                    "formula": "max(r)"
+                  },
+                  {
+                    "name": "平均限值比",
+                    "value": 99.33333333333333,
+                    "scale": 150,
+                    "formula": "mean(r)"
+                  },
+                  {
+                    "name": "越限占比",
+                    "value": 33.333333333333336,
+                    "scale": 100,
+                    "formula": "count(r > 100) / count(r) × 100"
+                  }
+                ],
+                "samples": 3,
+                "exceeded": 1,
+                "sources": [
+                  "samples:L01",
+                  "samples:L02",
+                  "samples:L03"
+                ],
+                "action": "space",
+                "unit": "%",
+                "values": {
+                  "L01:1": 93.0,
+                  "L02:1": 115.0,
+                  "L03:1": 90.0
+                }
+              },
+              "2": {
+                "axes": [
+                  {
+                    "name": "最大限值比",
+                    "value": 110.0,
+                    "scale": 150,
+                    "formula": "max(r)"
+                  },
+                  {
+                    "name": "平均限值比",
+                    "value": 97.55555555555556,
+                    "scale": 150,
+                    "formula": "mean(r)"
+                  },
+                  {
+                    "name": "越限占比",
+                    "value": 33.333333333333336,
+                    "scale": 100,
+                    "formula": "count(r > 100) / count(r) × 100"
+                  }
+                ],
+                "samples": 3,
+                "exceeded": 1,
+                "sources": [
+                  "samples:L01",
+                  "samples:L02",
+                  "samples:L03"
+                ],
+                "action": "space",
+                "unit": "%",
+                "values": {
+                  "L01:2": 96.0,
+                  "L02:2": 110.0,
+                  "L03:2": 86.66666666666667
+                }
+              }
+            }
+          }
+        },
+        "before": 17,
+        "after": 18
+      },
+      {
+        "seq": 7,
+        "action": "time",
+        "label": "按时间聚合线路指标",
+        "reason": "直接产出 1 个目标指标",
+        "inputs": [
+          "samples:L01",
+          "samples:L02",
+          "samples:L03"
+        ],
+        "outputs": {
+          "metric:time": {
+            "axes": [
+              {
+                "name": "最大限值比",
+                "value": 115.0,
+                "scale": 150,
+                "formula": "max(r)"
+              },
+              {
+                "name": "平均限值比",
+                "value": 104.33333333333333,
+                "scale": 150,
+                "formula": "mean(r)"
+              },
+              {
+                "name": "越限占比",
+                "value": 66.66666666666667,
+                "scale": 100,
+                "formula": "count(r > 100) / count(r) × 100"
+              }
+            ],
+            "samples": 3,
+            "exceeded": 2,
+            "sources": [
+              "samples:L01",
+              "samples:L02",
+              "samples:L03"
+            ],
+            "action": "time",
+            "unit": "%",
+            "values": {
+              "L01:0": 82.0,
+              "L01:1": 93.0,
+              "L01:2": 96.0,
+              "L02:0": 88.0,
+              "L02:1": 115.0,
+              "L02:2": 110.0,
+              "L03:0": 80.0,
+              "L03:1": 90.0,
+              "L03:2": 86.66666666666667
+            },
+            "scope": "L02",
+            "groups": {
+              "L01": {
+                "axes": [
+                  {
+                    "name": "最大限值比",
+                    "value": 96.0,
+                    "scale": 150,
+                    "formula": "max(r)"
+                  },
+                  {
+                    "name": "平均限值比",
+                    "value": 90.33333333333333,
+                    "scale": 150,
+                    "formula": "mean(r)"
+                  },
+                  {
+                    "name": "越限占比",
+                    "value": 0.0,
+                    "scale": 100,
+                    "formula": "count(r > 100) / count(r) × 100"
+                  }
+                ],
+                "samples": 3,
+                "exceeded": 0,
+                "sources": [
+                  "samples:L01",
+                  "samples:L02",
+                  "samples:L03"
+                ],
+                "action": "time",
+                "unit": "%",
+                "values": {
+                  "L01:0": 82.0,
+                  "L01:1": 93.0,
+                  "L01:2": 96.0
+                }
+              },
+              "L02": {
+                "axes": [
+                  {
+                    "name": "最大限值比",
+                    "value": 115.0,
+                    "scale": 150,
+                    "formula": "max(r)"
+                  },
+                  {
+                    "name": "平均限值比",
+                    "value": 104.33333333333333,
+                    "scale": 150,
+                    "formula": "mean(r)"
+                  },
+                  {
+                    "name": "越限占比",
+                    "value": 66.66666666666667,
+                    "scale": 100,
+                    "formula": "count(r > 100) / count(r) × 100"
+                  }
+                ],
+                "samples": 3,
+                "exceeded": 2,
+                "sources": [
+                  "samples:L01",
+                  "samples:L02",
+                  "samples:L03"
+                ],
+                "action": "time",
+                "unit": "%",
+                "values": {
+                  "L02:0": 88.0,
+                  "L02:1": 115.0,
+                  "L02:2": 110.0
+                }
+              },
+              "L03": {
+                "axes": [
+                  {
+                    "name": "最大限值比",
+                    "value": 90.0,
+                    "scale": 150,
+                    "formula": "max(r)"
+                  },
+                  {
+                    "name": "平均限值比",
+                    "value": 85.55555555555556,
+                    "scale": 150,
+                    "formula": "mean(r)"
+                  },
+                  {
+                    "name": "越限占比",
+                    "value": 0.0,
+                    "scale": 100,
+                    "formula": "count(r > 100) / count(r) × 100"
+                  }
+                ],
+                "samples": 3,
+                "exceeded": 0,
+                "sources": [
+                  "samples:L01",
+                  "samples:L02",
+                  "samples:L03"
+                ],
+                "action": "time",
+                "unit": "%",
+                "values": {
+                  "L03:0": 80.0,
+                  "L03:1": 90.0,
+                  "L03:2": 86.66666666666667
+                }
+              }
+            }
+          }
+        },
+        "before": 18,
+        "after": 19
+      },
+      {
+        "seq": 8,
+        "action": "spacetime",
+        "label": "合并时空统计",
+        "reason": "直接产出 1 个目标指标",
+        "inputs": [
+          "metric:space",
+          "metric:time"
+        ],
+        "outputs": {
+          "metric:spacetime": {
+            "axes": [
+              {
+                "name": "最大限值比",
+                "value": 115.0,
+                "scale": 150,
+                "formula": "max(r)"
+              },
+              {
+                "name": "平均限值比",
+                "value": 93.4074074074074,
+                "scale": 150,
+                "formula": "mean(r)"
+              },
+              {
+                "name": "越限占比",
+                "value": 22.22222222222222,
+                "scale": 100,
+                "formula": "count(r > 100) / count(r) × 100"
+              }
+            ],
+            "samples": 9,
+            "exceeded": 2,
+            "sources": [
+              "metric:space",
+              "metric:time"
+            ],
+            "action": "spacetime",
+            "unit": "%",
+            "values": {
+              "L01:0": 82.0,
+              "L01:1": 93.0,
+              "L01:2": 96.0,
+              "L02:0": 88.0,
+              "L02:1": 115.0,
+              "L02:2": 110.0,
+              "L03:0": 80.0,
+              "L03:1": 90.0,
+              "L03:2": 86.66666666666667
+            }
+          }
+        },
+        "before": 19,
+        "after": 20
+      }
+    ],
+    "scene": {
+      "id": "line-loading",
+      "version": "line-loading-v1",
+      "sha256": "d900feea7fd4d76600d52c86e459e578d66023e15c6eb69044fbfef755542e52",
+      "observed_at": [
+        "2026-12-02T10:00:00+08:00",
+        "2026-12-02T10:15:00+08:00",
+        "2026-12-02T10:30:00+08:00"
+      ],
+      "time_entity": "L02"
+    },
+    "entities": [
+      {
+        "id": "L01",
+        "name": "样例线路 L01",
+        "limit_mw": 100
+      },
+      {
+        "id": "L02",
+        "name": "样例线路 L02",
+        "limit_mw": 100
+      },
+      {
+        "id": "L03",
+        "name": "样例线路 L03",
+        "limit_mw": 90
+      }
+    ],
+    "actions": [
+      {
+        "id": "window",
+        "name": "绑定演示断面",
+        "inputs": [
+          "scene"
+        ],
+        "outputs": [
+          "window"
+        ]
+      },
+      {
+        "id": "observe-0",
+        "name": "读取 10:00 观测",
+        "inputs": [
+          "window"
+        ],
+        "outputs": [
+          "power:L01:0",
+          "power:L02:0",
+          "power:L03:0"
+        ]
+      },
+      {
+        "id": "observe-1",
+        "name": "读取 10:15 观测",
+        "inputs": [
+          "window"
+        ],
+        "outputs": [
+          "power:L01:1",
+          "power:L02:1",
+          "power:L03:1"
+        ]
+      },
+      {
+        "id": "observe-2",
+        "name": "读取 10:30 观测",
+        "inputs": [
+          "window"
+        ],
+        "outputs": [
+          "power:L01:2",
+          "power:L02:2",
+          "power:L03:2"
+        ]
+      },
+      {
+        "id": "entity",
+        "name": "计算各线路断面指标",
+        "inputs": [
+          "limit:L01",
+          "power:L01:0",
+          "power:L01:1",
+          "power:L01:2",
+          "limit:L02",
+          "power:L02:0",
+          "power:L02:1",
+          "power:L02:2",
+          "limit:L03",
+          "power:L03:0",
+          "power:L03:1",
+          "power:L03:2"
+        ],
+        "outputs": [
+          "samples:L01",
+          "samples:L02",
+          "samples:L03"
+        ]
+      },
+      {
+        "id": "space",
+        "name": "按空间聚合线路指标",
+        "inputs": [
+          "samples:L01",
+          "samples:L02",
+          "samples:L03"
+        ],
+        "outputs": [
+          "metric:space"
+        ]
+      },
+      {
+        "id": "time",
+        "name": "按时间聚合线路指标",
+        "inputs": [
+          "samples:L01",
+          "samples:L02",
+          "samples:L03"
+        ],
+        "outputs": [
+          "metric:time"
+        ]
+      },
+      {
+        "id": "spacetime",
+        "name": "合并时空统计",
+        "inputs": [
+          "metric:space",
+          "metric:time"
+        ],
+        "outputs": [
+          "metric:spacetime"
+        ]
+      }
+    ]
+  },
+  "businessModel": {
+    "source": "A4G 业务分类目录",
+    "checked": "2026-12-10",
+    "categories": [
+      {
+        "code": "01",
+        "id": "operating_condition",
+        "label": "运行工况",
+        "sub": [
+          "工况预测",
+          "状态估计",
+          "工况抽样"
+        ],
+        "aliases": [
+          "工况生成"
+        ]
+      },
+      {
+        "code": "02",
+        "id": "market_trading",
+        "label": "市场交易",
+        "sub": [
+          "交易策略",
+          "出清校核",
+          "政策研究"
+        ]
+      },
+      {
+        "code": "03",
+        "id": "planning_dispatch",
+        "label": "计划调度",
+        "sub": [
+          "方式编排",
+          "应急计划",
+          "稳控策略"
+        ]
+      },
+      {
+        "code": "04",
+        "id": "planning_design",
+        "label": "规划设计",
+        "sub": [
+          "选点定容",
+          "控制设计",
+          "参数整定"
+        ]
+      },
+      {
+        "code": "05",
+        "id": "physical_modeling",
+        "label": "物理建模",
+        "sub": [
+          "手建图模",
+          "外部导入",
+          "AI生成"
+        ]
+      },
+      {
+        "code": "06",
+        "id": "system_equivalence",
+        "label": "系统等值",
+        "sub": [
+          "区域设定",
+          "特征选取",
+          "参数辨识"
+        ]
+      },
+      {
+        "code": "07",
+        "id": "model_alignment",
+        "label": "模型对齐",
+        "sub": [
+          "本体对齐",
+          "轨迹对齐",
+          "参数辨识"
+        ]
+      },
+      {
+        "code": "08",
+        "id": "system_analysis",
+        "label": "系统分析",
+        "sub": [
+          "四大计算",
+          "安全校核",
+          "机理分析"
+        ]
+      },
+      {
+        "code": "09",
+        "id": "evaluation",
+        "label": "评估",
+        "sub": [
+          "性能指标",
+          "技经造价",
+          "金融方案"
+        ]
+      }
+    ],
+    "source_note": "本机教学与断面策略共用的业务分类。",
+    "engine": {
+      "code": "10",
+      "label": "计算引擎",
+      "capabilities": [
+        "数值计算",
+        "优化",
+        "知识推理",
+        "可视化"
+      ]
+    },
+    "tasks": {
+      "load_peak": {
+        "category": "operating_condition",
+        "sub": "工况抽样",
+        "role": "从已有断面选出负荷合计最高的观测时点。"
+      },
+      "bids": {
+        "category": "market_trading",
+        "sub": "交易策略",
+        "role": "核对储能首段报价，作为交易策略的输入检查。"
+      },
+      "residual": {
+        "category": "planning_dispatch",
+        "sub": "方式编排",
+        "role": "对比负荷与风光出力，为方式编排提供优先复核的时点。"
+      },
+      "limit_ratio": {
+        "category": "system_analysis",
+        "sub": "安全校核",
+        "role": "核对线路主键、状态和限值，缺少有效分母时报告原因。"
+      }
+    },
+    "teaching": {
+      "category": "system_analysis",
+      "sub": "安全校核",
+      "actions": [
+        "read_power",
+        "read_limit",
+        "calculate",
+        "chart",
+        "pdf"
+      ]
+    }
+  },
+  "businesses": [
+    {
+      "id": "sample_line_analysis",
+      "label": "合成线路断面分析",
+      "description": "在同一演示快照内匹配线路、计算比例并生成产物。",
+      "layer": "L2",
+      "execution_status": "local_sample"
+    }
+  ],
+  "protocolRows": [
+    {
+      "id": "sample.line.ReadPower",
+      "name": "ReadPower",
+      "label": "读取断面有功",
+      "domain": "合成线路分析",
+      "business": "线路断面分析",
+      "service": "sample.line",
+      "kind": "read",
+      "connected": false,
+      "signature": "ReadPower(id) → power_mw",
+      "request": [
+        "id"
+      ],
+      "response": [
+        "power_mw"
+      ],
+      "inputs": [
+        "id"
+      ],
+      "outputs": [
+        "power_mw"
+      ],
+      "source": "公开样例接口契约",
+      "description": "读取断面有功。演示执行器在本机使用合成快照。",
+      "mapping": [
+        {
+          "direction": "input",
+          "port": "id",
+          "field": "sample_line.id",
+          "key": "interplantACLine.Ontology.lineId",
+          "layer": "L1",
+          "source": "data/bos_catalog_seed.json",
+          "pointer": "/fields/0"
+        },
+        {
+          "direction": "output",
+          "port": "power_mw",
+          "field": "sample_line.power_mw",
+          "key": "interplantACLine.State.bus1P",
+          "layer": "L2",
+          "source": "data/bos_catalog_seed.json",
+          "pointer": "/fields/2"
+        }
+      ],
+      "adapter_input": "active_power_mw",
+      "business_basis": "本地教学字典"
+    },
+    {
+      "id": "sample.line.ReadLimit",
+      "name": "ReadLimit",
+      "label": "读取给定限值",
+      "domain": "合成线路分析",
+      "business": "线路断面分析",
+      "service": "sample.line",
+      "kind": "read",
+      "connected": false,
+      "signature": "ReadLimit(id) → limit_mw",
+      "request": [
+        "id"
+      ],
+      "response": [
+        "limit_mw"
+      ],
+      "inputs": [
+        "id"
+      ],
+      "outputs": [
+        "limit_mw"
+      ],
+      "source": "公开样例接口契约",
+      "description": "读取给定限值。演示执行器在本机使用合成快照。",
+      "mapping": [
+        {
+          "direction": "input",
+          "port": "id",
+          "field": "sample_line.id",
+          "key": "interplantACLine.Ontology.lineId",
+          "layer": "L1",
+          "source": "data/bos_catalog_seed.json",
+          "pointer": "/fields/0"
+        },
+        {
+          "direction": "output",
+          "port": "limit_mw",
+          "field": "sample_line.limit_mw",
+          "key": "interplantACLine.Para.lineStaticActivePowerLimit",
+          "layer": "L1",
+          "source": "data/bos_catalog_seed.json",
+          "pointer": "/fields/1"
+        }
+      ],
+      "adapter_input": "limit_mw",
+      "business_basis": "本地教学字典"
+    },
+    {
+      "id": "sample.line.ComputeRatio",
+      "name": "ComputeRatio",
+      "label": "计算有功限值比",
+      "domain": "合成线路分析",
+      "business": "线路断面分析",
+      "service": "sample.line",
+      "kind": "calculation",
+      "connected": false,
+      "signature": "ComputeRatio(power_mw, limit_mw) → ratio_pct",
+      "request": [
+        "power_mw",
+        "limit_mw"
+      ],
+      "response": [
+        "ratio_pct"
+      ],
+      "inputs": [
+        "power_mw",
+        "limit_mw"
+      ],
+      "outputs": [
+        "ratio_pct"
+      ],
+      "source": "公开样例接口契约",
+      "description": "计算有功限值比。演示执行器在本机使用合成快照。",
+      "mapping": [
+        {
+          "direction": "input",
+          "port": "power_mw",
+          "field": "sample_line.power_mw",
+          "key": "interplantACLine.State.bus1P",
+          "layer": "L2",
+          "source": "data/bos_catalog_seed.json",
+          "pointer": "/fields/2"
+        },
+        {
+          "direction": "input",
+          "port": "limit_mw",
+          "field": "sample_line.limit_mw",
+          "key": "interplantACLine.Para.lineStaticActivePowerLimit",
+          "layer": "L1",
+          "source": "data/bos_catalog_seed.json",
+          "pointer": "/fields/1"
+        },
+        {
+          "direction": "output",
+          "port": "ratio_pct",
+          "field": "sample_line.ratio_pct",
+          "key": "interplantACLine.Indicator.activePowerLimitRatio",
+          "layer": "L3",
+          "source": "data/bos_catalog_seed.json",
+          "pointer": "/fields/3"
+        }
+      ],
+      "business_basis": "本地教学字典"
+    }
+  ],
+  "gridTopology": {
+    "title": "教学网架",
+    "source": "合成教学网架",
+    "focus": "DEMO-A",
+    "sites": [
+      [
+        "DEMO-A",
+        165,
+        445
+      ],
+      [
+        "DEMO-B",
+        415,
+        190,
+        "光"
+      ],
+      [
+        "DEMO-C",
+        545,
+        610,
+        "风"
+      ],
+      [
+        "DEMO-D",
+        815,
+        410
+      ]
+    ],
+    "spans": [
+      [
+        "DEMO-A",
+        "DEMO-B"
+      ],
+      [
+        "DEMO-A",
+        "DEMO-C"
+      ],
+      [
+        "DEMO-B",
+        "DEMO-D"
+      ],
+      [
+        "DEMO-C",
+        "DEMO-D"
+      ]
+    ]
+  }
+}

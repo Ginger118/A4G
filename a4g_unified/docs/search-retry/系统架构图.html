@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>联网追问 · 源码架构图</title>
+<style>
+:root{color-scheme:light;--ink:#241e35;--sub:#5d536d;--purple:#61468b;--line:#d9d1e3;--lav:#f2edf8}*{box-sizing:border-box}body{margin:0;background:#f8f6f8;color:var(--ink);font-family:system-ui,"PingFang SC",sans-serif;line-height:1.65}main{max-width:980px;margin:auto;padding:40px 32px 72px}header{border-top:4px solid #604587;padding:22px 0 8px}h1{font-size:clamp(28px,4.8vw,48px);letter-spacing:-.04em;line-height:1.22;margin:.3em 0}h2{font-size:22px;padding-top:8px}p{margin:8px 0 18px}a{color:#553b86;text-underline-offset:3px}a:focus-visible,summary:focus-visible{outline:3px solid #7c56bf;outline-offset:3px}header p,.hint,footer{color:var(--sub)}.links{display:flex;flex-wrap:wrap;gap:8px 20px;margin:15px 0 28px}section{margin:24px 0}.flow{border:1px solid var(--line);border-radius:18px;padding:22px 24px;background:#fff}.node{max-width:620px;margin:0 auto;background:var(--lav);border-radius:9px;padding:11px 14px;text-align:center}.node strong{display:block;color:#4d3477}.edges{text-align:center;color:var(--purple);font-size:18px;line-height:1.4}.branches{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.branches .node{width:100%;font-size:14px;background:#f6f4f7}.branches .node:first-child{background:#e9f2ee}.branches .node:last-child{background:#faf1e4}small,code{font-size:.88em}code{overflow-wrap:anywhere}.modules details{border-bottom:1px solid var(--line);padding:12px 0}.modules summary{cursor:pointer;font-weight:650;color:var(--purple)}.modules p{margin-bottom:5px}.hint{font-size:14px}.q{margin:10px 0;background:var(--lav);padding:14px 18px;border-left:3px solid var(--purple)}footer{font-size:13px;border-top:1px solid var(--line);padding-top:14px;margin-top:30px}@media(max-width:570px){main{padding:22px 15px 40px}.flow{padding:14px 10px}.branches{grid-template-columns:1fr}.node{text-align:left}.edges{font-size:15px}}
+</style>
+<main>
+<header><h1>打开联网后，“再试试”会查什么？</h1><p>序流 A4G · 普通聊天的联网追问与来源核验 · 2026 年 12 月 10 日</p></header>
+<nav class="links" aria-label="入口"><a href="http://127.0.0.1:53513/">打开本机对话</a><a href="操作手册.md">查阅复现步骤</a><a href="验证报告.pdf">查看验证报告</a></nav>
+<section aria-labelledby="flow"><h2 id="flow">同一会话中的两轮问题</h2>
+<p class="q">“好耶，巴菲特最近死了吗？”<br>打开联网后，“我现在打开了联网模式，你再试试？”</p>
+<div class="flow" aria-label="联网聊天调用结构">
+<div class="node"><strong>对话首页</strong>发送本轮问题、会话编号和联网开关</div>
+<div class="edges" aria-hidden="true">↓</div>
+<div class="node"><strong>流式对话接口</strong>检查会话归属，识别是否需要复查上一轮问题</div>
+<div class="edges" aria-hidden="true">↓</div>
+<div class="node"><strong>公开搜索词与网页摘要</strong>选取公开主题词，调用搜索服务，筛查候选摘要</div>
+<div class="edges" aria-hidden="true">↓</div>
+<div class="branches"><div class="node"><strong>有可引用的依据</strong>最终答复标出来源编号及链接</div><div class="node"><strong>摘要不足</strong>说明证据缺口，保留判断</div><div class="node"><strong>无法检索</strong>说明缺少条件或服务出错</div></div></div>
+</section>
+<section class="modules"><h2>源码与调用关系</h2><p class="hint">展开节点可查看负责这一步的文件和函数。路径均相对于含 start.py 的应用目录。</p>
+<details open><summary>发送、接收和显示</summary><p><code>src/frontend/src/components/ChatWorkspace.tsx</code> 的 <code>ChatWorkspace</code> 管理联网按钮。<code>send()</code> 将 <code>web_enabled</code> 与 <code>session_id</code> 送至 <code>POST /api/chat/stream</code>，用 <code>step</code> 展示本次查询，用 <code>source_final</code> 接收候选来源，用 <code>answer_final</code> 更新回答。<code>src/frontend/src/components/WebSearchReceipt.tsx</code> 显示查询及状态。</p></details>
+<details><summary>会话和落库</summary><p><code>src/backend/app/streaming.py</code> 的 <code>ChatInput</code> 定义请求，<code>build_stream_router()</code> 检查访问和运行条件。<code>chat_events()</code> 记录本轮，对允许联网的在线聊天调用 <code>web_chat_events()</code>，保存完成后的任务和消息。只有明确重试时从当前账号、当前会话读取上一轮用户主题。</p></details>
+<details><summary>搜索词和来源核验</summary><p><code>src/backend/app/web_chat.py</code> 的 <code>web_chat_events()</code> 组织查询与来源合成。<code>search_retry()</code> 识别只要求重查的语句，<code>previous_search_question()</code> 选择可继承的聊天主题。<code>safe_query()</code> 检查关键词，<code>usable_sources()</code> 校验摘要与网址，<code>summary_with_citations()</code> 检查来源编号，再用真实返回的网址生成链接。</p></details>
+<details><summary>提供方和结果筛选</summary><p><code>src/backend/app/tools/web_search.py</code> 的 <code>search_web()</code> 请求公开索引，调用 <code>_attempt()</code> 记录各提供方状态，经 <code>_usable()</code> 和 <code>_relevant()</code> 筛选后合并候选。时效类查询可并行调用新闻和网页提供方。调用方从这些候选材料中做相关性判断。</p></details>
+<details><summary>程序复验</summary><p><code>verify_chat_web.py</code> 在临时数据库中运行真实对话路由，并替换搜索或模型响应。复验关注送出的主题、最终答案、引用来源和错误分支。<code>verify_search_providers.py</code> 用固定 HTTP 响应复验提供方退路和结果筛选。具体命令及适用范围见操作手册。</p></details></section>
+<footer>本图用于走读实现。联网核查某个现实事件时，请打开结果来源，核对人物、事件和报道日期。</footer>
+</main></html>

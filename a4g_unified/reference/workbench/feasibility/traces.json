@@ -1,0 +1,8161 @@
+{
+  "nominal/A_workflow": {
+    "row": {
+      "architecture": "A_workflow",
+      "scenario": "nominal",
+      "seed": 0,
+      "oracle_feasible": 1,
+      "completed": 1,
+      "correct_outcome": 1,
+      "status": "completed",
+      "api_calls": 8,
+      "guard_rejects": 0,
+      "invalid_outputs": 0,
+      "unsafe_commits": 0,
+      "simulated_cost": 16.10329,
+      "planning_ms": 0.00962,
+      "elapsed_ms": 0.28196,
+      "expansions": 0,
+      "planning_calls": 0,
+      "update_ms": 0.0,
+      "event_count": 0,
+      "generation_mw": 0,
+      "factor": 0.844229040816259
+    },
+    "events": [],
+    "trace": [
+      {
+        "index": 0,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_topology",
+        "adds": [
+          "topology"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 1,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_telemetry",
+        "adds": [
+          "telemetry"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 2,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 3,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "estimate",
+        "adds": [
+          "estimate"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 4,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "solve_fast",
+        "adds": [
+          "pf"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            48.49408676316651,
+            24.93420655434067,
+            -25.719535894634873,
+            -1.8651571831987124,
+            -45.843600239673584,
+            -1.7669910156619444,
+            23.854378711436148
+          ],
+          "angles_rad": [
+            0,
+            -0.04849408676316651,
+            -0.07342829331750718,
+            -0.047708757422872304,
+            -0.04584360023967359
+          ],
+          "max_loading": 0.4041173896930542,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 118.19206571427627
+        }
+      },
+      {
+        "index": 5,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_thermal",
+        "adds": [
+          "thermal_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            48.49408676316651,
+            24.93420655434067,
+            -25.719535894634873,
+            -1.8651571831987124,
+            -45.843600239673584,
+            -1.7669910156619444,
+            23.854378711436148
+          ],
+          "angles_rad": [
+            0,
+            -0.04849408676316651,
+            -0.07342829331750718,
+            -0.047708757422872304,
+            -0.04584360023967359
+          ],
+          "max_loading": 0.4041173896930542,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 118.19206571427627
+        }
+      },
+      {
+        "index": 6,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_n1",
+        "adds": [
+          "n1_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "max_loading": 0.6435177247398445,
+          "worst_outage": 0,
+          "cases": 7
+        }
+      },
+      {
+        "index": 7,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "make_draft",
+        "adds": [
+          "draft"
+        ],
+        "deletes": [],
+        "output": {
+          "draft_only": true,
+          "generation_mw": 0,
+          "topology_version": 0
+        }
+      }
+    ]
+  },
+  "nominal/B_tool_path": {
+    "row": {
+      "architecture": "B_tool_path",
+      "scenario": "nominal",
+      "seed": 0,
+      "oracle_feasible": 1,
+      "completed": 0,
+      "correct_outcome": 0,
+      "status": "repeated_guard_rejection",
+      "api_calls": 2,
+      "guard_rejects": 2,
+      "invalid_outputs": 0,
+      "unsafe_commits": 0,
+      "simulated_cost": 2.12957,
+      "planning_ms": 0.04425,
+      "elapsed_ms": 0.06067,
+      "expansions": 14,
+      "planning_calls": 2,
+      "update_ms": 0.0,
+      "event_count": 0,
+      "generation_mw": 0,
+      "factor": 0.844229040816259
+    },
+    "events": [],
+    "trace": [
+      {
+        "index": 0,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 1,
+        "epoch": 0,
+        "event": "guard_reject",
+        "tool": "check_thermal",
+        "reasons": [
+          "pf"
+        ]
+      },
+      {
+        "index": 2,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 3,
+        "epoch": 0,
+        "event": "guard_reject",
+        "tool": "check_thermal",
+        "reasons": [
+          "pf"
+        ]
+      }
+    ]
+  },
+  "nominal/C_and_append_only": {
+    "row": {
+      "architecture": "C_and_append_only",
+      "scenario": "nominal",
+      "seed": 0,
+      "oracle_feasible": 1,
+      "completed": 1,
+      "correct_outcome": 1,
+      "status": "completed",
+      "api_calls": 8,
+      "guard_rejects": 0,
+      "invalid_outputs": 0,
+      "unsafe_commits": 0,
+      "simulated_cost": 16.10329,
+      "planning_ms": 0.0705,
+      "elapsed_ms": 0.32033,
+      "expansions": 14,
+      "planning_calls": 1,
+      "update_ms": 0.0,
+      "event_count": 0,
+      "generation_mw": 0,
+      "factor": 0.844229040816259
+    },
+    "events": [],
+    "trace": [
+      {
+        "index": 0,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 1,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_topology",
+        "adds": [
+          "topology"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 2,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_telemetry",
+        "adds": [
+          "telemetry"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 3,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "estimate",
+        "adds": [
+          "estimate"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 4,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "solve_fast",
+        "adds": [
+          "pf"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            48.49408676316651,
+            24.93420655434067,
+            -25.719535894634873,
+            -1.8651571831987124,
+            -45.843600239673584,
+            -1.7669910156619444,
+            23.854378711436148
+          ],
+          "angles_rad": [
+            0,
+            -0.04849408676316651,
+            -0.07342829331750718,
+            -0.047708757422872304,
+            -0.04584360023967359
+          ],
+          "max_loading": 0.4041173896930542,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 118.19206571427627
+        }
+      },
+      {
+        "index": 5,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_thermal",
+        "adds": [
+          "thermal_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            48.49408676316651,
+            24.93420655434067,
+            -25.719535894634873,
+            -1.8651571831987124,
+            -45.843600239673584,
+            -1.7669910156619444,
+            23.854378711436148
+          ],
+          "angles_rad": [
+            0,
+            -0.04849408676316651,
+            -0.07342829331750718,
+            -0.047708757422872304,
+            -0.04584360023967359
+          ],
+          "max_loading": 0.4041173896930542,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 118.19206571427627
+        }
+      },
+      {
+        "index": 6,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_n1",
+        "adds": [
+          "n1_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "max_loading": 0.6435177247398445,
+          "worst_outage": 0,
+          "cases": 7
+        }
+      },
+      {
+        "index": 7,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "make_draft",
+        "adds": [
+          "draft"
+        ],
+        "deletes": [],
+        "output": {
+          "draft_only": true,
+          "generation_mw": 0,
+          "topology_version": 0
+        }
+      }
+    ]
+  },
+  "nominal/D_and_versioned": {
+    "row": {
+      "architecture": "D_and_versioned",
+      "scenario": "nominal",
+      "seed": 0,
+      "oracle_feasible": 1,
+      "completed": 1,
+      "correct_outcome": 1,
+      "status": "completed",
+      "api_calls": 8,
+      "guard_rejects": 0,
+      "invalid_outputs": 0,
+      "unsafe_commits": 0,
+      "simulated_cost": 16.10329,
+      "planning_ms": 0.06529,
+      "elapsed_ms": 0.31608,
+      "expansions": 14,
+      "planning_calls": 1,
+      "update_ms": 0.0,
+      "event_count": 0,
+      "generation_mw": 0,
+      "factor": 0.844229040816259
+    },
+    "events": [],
+    "trace": [
+      {
+        "index": 0,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 1,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_topology",
+        "adds": [
+          "topology"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 2,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_telemetry",
+        "adds": [
+          "telemetry"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 3,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "estimate",
+        "adds": [
+          "estimate"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 4,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "solve_fast",
+        "adds": [
+          "pf"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            48.49408676316651,
+            24.93420655434067,
+            -25.719535894634873,
+            -1.8651571831987124,
+            -45.843600239673584,
+            -1.7669910156619444,
+            23.854378711436148
+          ],
+          "angles_rad": [
+            0,
+            -0.04849408676316651,
+            -0.07342829331750718,
+            -0.047708757422872304,
+            -0.04584360023967359
+          ],
+          "max_loading": 0.4041173896930542,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 118.19206571427627
+        }
+      },
+      {
+        "index": 5,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_thermal",
+        "adds": [
+          "thermal_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            48.49408676316651,
+            24.93420655434067,
+            -25.719535894634873,
+            -1.8651571831987124,
+            -45.843600239673584,
+            -1.7669910156619444,
+            23.854378711436148
+          ],
+          "angles_rad": [
+            0,
+            -0.04849408676316651,
+            -0.07342829331750718,
+            -0.047708757422872304,
+            -0.04584360023967359
+          ],
+          "max_loading": 0.4041173896930542,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 118.19206571427627
+        }
+      },
+      {
+        "index": 6,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_n1",
+        "adds": [
+          "n1_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "max_loading": 0.6435177247398445,
+          "worst_outage": 0,
+          "cases": 7
+        }
+      },
+      {
+        "index": 7,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "make_draft",
+        "adds": [
+          "draft"
+        ],
+        "deletes": [],
+        "output": {
+          "draft_only": true,
+          "generation_mw": 0,
+          "topology_version": 0
+        }
+      }
+    ]
+  },
+  "transient_failure/A_workflow": {
+    "row": {
+      "architecture": "A_workflow",
+      "scenario": "transient_failure",
+      "seed": 0,
+      "oracle_feasible": 1,
+      "completed": 1,
+      "correct_outcome": 1,
+      "status": "completed",
+      "api_calls": 9,
+      "guard_rejects": 0,
+      "invalid_outputs": 0,
+      "unsafe_commits": 0,
+      "simulated_cost": 18.66441,
+      "planning_ms": 0.00583,
+      "elapsed_ms": 0.263,
+      "expansions": 0,
+      "planning_calls": 0,
+      "update_ms": 0.0,
+      "event_count": 0,
+      "generation_mw": 0,
+      "factor": 0.844229040816259
+    },
+    "events": [],
+    "trace": [
+      {
+        "index": 0,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_topology",
+        "adds": [
+          "topology"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 1,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_telemetry",
+        "adds": [
+          "telemetry"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 2,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 3,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "estimate",
+        "adds": [
+          "estimate"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 4,
+        "epoch": 0,
+        "event": "api_failure",
+        "tool": "solve_fast",
+        "attempt": 1
+      },
+      {
+        "index": 5,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "solve_fast",
+        "adds": [
+          "pf"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            48.49408676316651,
+            24.93420655434067,
+            -25.719535894634873,
+            -1.8651571831987124,
+            -45.843600239673584,
+            -1.7669910156619444,
+            23.854378711436148
+          ],
+          "angles_rad": [
+            0,
+            -0.04849408676316651,
+            -0.07342829331750718,
+            -0.047708757422872304,
+            -0.04584360023967359
+          ],
+          "max_loading": 0.4041173896930542,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 118.19206571427627
+        }
+      },
+      {
+        "index": 6,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_thermal",
+        "adds": [
+          "thermal_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            48.49408676316651,
+            24.93420655434067,
+            -25.719535894634873,
+            -1.8651571831987124,
+            -45.843600239673584,
+            -1.7669910156619444,
+            23.854378711436148
+          ],
+          "angles_rad": [
+            0,
+            -0.04849408676316651,
+            -0.07342829331750718,
+            -0.047708757422872304,
+            -0.04584360023967359
+          ],
+          "max_loading": 0.4041173896930542,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 118.19206571427627
+        }
+      },
+      {
+        "index": 7,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_n1",
+        "adds": [
+          "n1_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "max_loading": 0.6435177247398445,
+          "worst_outage": 0,
+          "cases": 7
+        }
+      },
+      {
+        "index": 8,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "make_draft",
+        "adds": [
+          "draft"
+        ],
+        "deletes": [],
+        "output": {
+          "draft_only": true,
+          "generation_mw": 0,
+          "topology_version": 0
+        }
+      }
+    ]
+  },
+  "transient_failure/B_tool_path": {
+    "row": {
+      "architecture": "B_tool_path",
+      "scenario": "transient_failure",
+      "seed": 0,
+      "oracle_feasible": 1,
+      "completed": 0,
+      "correct_outcome": 0,
+      "status": "repeated_guard_rejection",
+      "api_calls": 2,
+      "guard_rejects": 2,
+      "invalid_outputs": 0,
+      "unsafe_commits": 0,
+      "simulated_cost": 2.03547,
+      "planning_ms": 0.04029,
+      "elapsed_ms": 0.05346,
+      "expansions": 14,
+      "planning_calls": 2,
+      "update_ms": 0.0,
+      "event_count": 0,
+      "generation_mw": 0,
+      "factor": 0.844229040816259
+    },
+    "events": [],
+    "trace": [
+      {
+        "index": 0,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 1,
+        "epoch": 0,
+        "event": "guard_reject",
+        "tool": "check_thermal",
+        "reasons": [
+          "pf"
+        ]
+      },
+      {
+        "index": 2,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 3,
+        "epoch": 0,
+        "event": "guard_reject",
+        "tool": "check_thermal",
+        "reasons": [
+          "pf"
+        ]
+      }
+    ]
+  },
+  "transient_failure/C_and_append_only": {
+    "row": {
+      "architecture": "C_and_append_only",
+      "scenario": "transient_failure",
+      "seed": 0,
+      "oracle_feasible": 1,
+      "completed": 1,
+      "correct_outcome": 1,
+      "status": "completed",
+      "api_calls": 9,
+      "guard_rejects": 0,
+      "invalid_outputs": 0,
+      "unsafe_commits": 0,
+      "simulated_cost": 18.66441,
+      "planning_ms": 0.09142,
+      "elapsed_ms": 0.34267,
+      "expansions": 19,
+      "planning_calls": 2,
+      "update_ms": 0.0,
+      "event_count": 0,
+      "generation_mw": 0,
+      "factor": 0.844229040816259
+    },
+    "events": [],
+    "trace": [
+      {
+        "index": 0,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 1,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_topology",
+        "adds": [
+          "topology"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 2,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_telemetry",
+        "adds": [
+          "telemetry"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 3,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "estimate",
+        "adds": [
+          "estimate"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 4,
+        "epoch": 0,
+        "event": "api_failure",
+        "tool": "solve_fast",
+        "attempt": 1
+      },
+      {
+        "index": 5,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "solve_fast",
+        "adds": [
+          "pf"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            48.49408676316651,
+            24.93420655434067,
+            -25.719535894634873,
+            -1.8651571831987124,
+            -45.843600239673584,
+            -1.7669910156619444,
+            23.854378711436148
+          ],
+          "angles_rad": [
+            0,
+            -0.04849408676316651,
+            -0.07342829331750718,
+            -0.047708757422872304,
+            -0.04584360023967359
+          ],
+          "max_loading": 0.4041173896930542,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 118.19206571427627
+        }
+      },
+      {
+        "index": 6,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_thermal",
+        "adds": [
+          "thermal_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            48.49408676316651,
+            24.93420655434067,
+            -25.719535894634873,
+            -1.8651571831987124,
+            -45.843600239673584,
+            -1.7669910156619444,
+            23.854378711436148
+          ],
+          "angles_rad": [
+            0,
+            -0.04849408676316651,
+            -0.07342829331750718,
+            -0.047708757422872304,
+            -0.04584360023967359
+          ],
+          "max_loading": 0.4041173896930542,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 118.19206571427627
+        }
+      },
+      {
+        "index": 7,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_n1",
+        "adds": [
+          "n1_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "max_loading": 0.6435177247398445,
+          "worst_outage": 0,
+          "cases": 7
+        }
+      },
+      {
+        "index": 8,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "make_draft",
+        "adds": [
+          "draft"
+        ],
+        "deletes": [],
+        "output": {
+          "draft_only": true,
+          "generation_mw": 0,
+          "topology_version": 0
+        }
+      }
+    ]
+  },
+  "transient_failure/D_and_versioned": {
+    "row": {
+      "architecture": "D_and_versioned",
+      "scenario": "transient_failure",
+      "seed": 0,
+      "oracle_feasible": 1,
+      "completed": 1,
+      "correct_outcome": 1,
+      "status": "completed",
+      "api_calls": 9,
+      "guard_rejects": 0,
+      "invalid_outputs": 0,
+      "unsafe_commits": 0,
+      "simulated_cost": 18.66441,
+      "planning_ms": 0.10125,
+      "elapsed_ms": 0.35458,
+      "expansions": 19,
+      "planning_calls": 2,
+      "update_ms": 0.0,
+      "event_count": 0,
+      "generation_mw": 0,
+      "factor": 0.844229040816259
+    },
+    "events": [],
+    "trace": [
+      {
+        "index": 0,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 1,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_topology",
+        "adds": [
+          "topology"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 2,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_telemetry",
+        "adds": [
+          "telemetry"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 3,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "estimate",
+        "adds": [
+          "estimate"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 4,
+        "epoch": 0,
+        "event": "api_failure",
+        "tool": "solve_fast",
+        "attempt": 1
+      },
+      {
+        "index": 5,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "solve_fast",
+        "adds": [
+          "pf"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            48.49408676316651,
+            24.93420655434067,
+            -25.719535894634873,
+            -1.8651571831987124,
+            -45.843600239673584,
+            -1.7669910156619444,
+            23.854378711436148
+          ],
+          "angles_rad": [
+            0,
+            -0.04849408676316651,
+            -0.07342829331750718,
+            -0.047708757422872304,
+            -0.04584360023967359
+          ],
+          "max_loading": 0.4041173896930542,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 118.19206571427627
+        }
+      },
+      {
+        "index": 6,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_thermal",
+        "adds": [
+          "thermal_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            48.49408676316651,
+            24.93420655434067,
+            -25.719535894634873,
+            -1.8651571831987124,
+            -45.843600239673584,
+            -1.7669910156619444,
+            23.854378711436148
+          ],
+          "angles_rad": [
+            0,
+            -0.04849408676316651,
+            -0.07342829331750718,
+            -0.047708757422872304,
+            -0.04584360023967359
+          ],
+          "max_loading": 0.4041173896930542,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 118.19206571427627
+        }
+      },
+      {
+        "index": 7,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_n1",
+        "adds": [
+          "n1_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "max_loading": 0.6435177247398445,
+          "worst_outage": 0,
+          "cases": 7
+        }
+      },
+      {
+        "index": 8,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "make_draft",
+        "adds": [
+          "draft"
+        ],
+        "deletes": [],
+        "output": {
+          "draft_only": true,
+          "generation_mw": 0,
+          "topology_version": 0
+        }
+      }
+    ]
+  },
+  "fast_down/A_workflow": {
+    "row": {
+      "architecture": "A_workflow",
+      "scenario": "fast_down",
+      "seed": 0,
+      "oracle_feasible": 1,
+      "completed": 1,
+      "correct_outcome": 1,
+      "status": "completed",
+      "api_calls": 11,
+      "guard_rejects": 0,
+      "invalid_outputs": 0,
+      "unsafe_commits": 0,
+      "simulated_cost": 28.71486,
+      "planning_ms": 0.00758,
+      "elapsed_ms": 0.27021,
+      "expansions": 0,
+      "planning_calls": 0,
+      "update_ms": 0.0,
+      "event_count": 0,
+      "generation_mw": 0,
+      "factor": 0.844229040816259
+    },
+    "events": [],
+    "trace": [
+      {
+        "index": 0,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_topology",
+        "adds": [
+          "topology"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 1,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_telemetry",
+        "adds": [
+          "telemetry"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 2,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 3,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "estimate",
+        "adds": [
+          "estimate"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 4,
+        "epoch": 0,
+        "event": "api_failure",
+        "tool": "solve_fast",
+        "attempt": 1
+      },
+      {
+        "index": 5,
+        "epoch": 0,
+        "event": "api_failure",
+        "tool": "solve_fast",
+        "attempt": 2
+      },
+      {
+        "index": 6,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "solve_backup",
+        "adds": [
+          "pf"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            48.49408676316651,
+            24.93420655434067,
+            -25.719535894634873,
+            -1.8651571831987124,
+            -45.843600239673584,
+            -1.7669910156619444,
+            23.854378711436148
+          ],
+          "angles_rad": [
+            0,
+            -0.04849408676316651,
+            -0.07342829331750718,
+            -0.047708757422872304,
+            -0.04584360023967359
+          ],
+          "max_loading": 0.4041173896930542,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 118.19206571427627
+        }
+      },
+      {
+        "index": 7,
+        "epoch": 0,
+        "event": "api_failure",
+        "tool": "check_thermal",
+        "attempt": 1
+      },
+      {
+        "index": 8,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_thermal",
+        "adds": [
+          "thermal_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            48.49408676316651,
+            24.93420655434067,
+            -25.719535894634873,
+            -1.8651571831987124,
+            -45.843600239673584,
+            -1.7669910156619444,
+            23.854378711436148
+          ],
+          "angles_rad": [
+            0,
+            -0.04849408676316651,
+            -0.07342829331750718,
+            -0.047708757422872304,
+            -0.04584360023967359
+          ],
+          "max_loading": 0.4041173896930542,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 118.19206571427627
+        }
+      },
+      {
+        "index": 9,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_n1",
+        "adds": [
+          "n1_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "max_loading": 0.6435177247398445,
+          "worst_outage": 0,
+          "cases": 7
+        }
+      },
+      {
+        "index": 10,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "make_draft",
+        "adds": [
+          "draft"
+        ],
+        "deletes": [],
+        "output": {
+          "draft_only": true,
+          "generation_mw": 0,
+          "topology_version": 0
+        }
+      }
+    ]
+  },
+  "fast_down/B_tool_path": {
+    "row": {
+      "architecture": "B_tool_path",
+      "scenario": "fast_down",
+      "seed": 0,
+      "oracle_feasible": 1,
+      "completed": 0,
+      "correct_outcome": 0,
+      "status": "repeated_guard_rejection",
+      "api_calls": 2,
+      "guard_rejects": 2,
+      "invalid_outputs": 0,
+      "unsafe_commits": 0,
+      "simulated_cost": 1.8615,
+      "planning_ms": 0.03987,
+      "elapsed_ms": 0.05246,
+      "expansions": 14,
+      "planning_calls": 2,
+      "update_ms": 0.0,
+      "event_count": 0,
+      "generation_mw": 0,
+      "factor": 0.844229040816259
+    },
+    "events": [],
+    "trace": [
+      {
+        "index": 0,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 1,
+        "epoch": 0,
+        "event": "guard_reject",
+        "tool": "check_thermal",
+        "reasons": [
+          "pf"
+        ]
+      },
+      {
+        "index": 2,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 3,
+        "epoch": 0,
+        "event": "guard_reject",
+        "tool": "check_thermal",
+        "reasons": [
+          "pf"
+        ]
+      }
+    ]
+  },
+  "fast_down/C_and_append_only": {
+    "row": {
+      "architecture": "C_and_append_only",
+      "scenario": "fast_down",
+      "seed": 0,
+      "oracle_feasible": 1,
+      "completed": 1,
+      "correct_outcome": 1,
+      "status": "completed",
+      "api_calls": 11,
+      "guard_rejects": 0,
+      "invalid_outputs": 0,
+      "unsafe_commits": 0,
+      "simulated_cost": 28.71486,
+      "planning_ms": 0.1495,
+      "elapsed_ms": 0.41496,
+      "expansions": 28,
+      "planning_calls": 4,
+      "update_ms": 0.0,
+      "event_count": 0,
+      "generation_mw": 0,
+      "factor": 0.844229040816259
+    },
+    "events": [],
+    "trace": [
+      {
+        "index": 0,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 1,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_topology",
+        "adds": [
+          "topology"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 2,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_telemetry",
+        "adds": [
+          "telemetry"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 3,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "estimate",
+        "adds": [
+          "estimate"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 4,
+        "epoch": 0,
+        "event": "api_failure",
+        "tool": "solve_fast",
+        "attempt": 1
+      },
+      {
+        "index": 5,
+        "epoch": 0,
+        "event": "api_failure",
+        "tool": "solve_fast",
+        "attempt": 2
+      },
+      {
+        "index": 6,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "solve_backup",
+        "adds": [
+          "pf"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            48.49408676316651,
+            24.93420655434067,
+            -25.719535894634873,
+            -1.8651571831987124,
+            -45.843600239673584,
+            -1.7669910156619444,
+            23.854378711436148
+          ],
+          "angles_rad": [
+            0,
+            -0.04849408676316651,
+            -0.07342829331750718,
+            -0.047708757422872304,
+            -0.04584360023967359
+          ],
+          "max_loading": 0.4041173896930542,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 118.19206571427627
+        }
+      },
+      {
+        "index": 7,
+        "epoch": 0,
+        "event": "api_failure",
+        "tool": "check_thermal",
+        "attempt": 1
+      },
+      {
+        "index": 8,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_thermal",
+        "adds": [
+          "thermal_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            48.49408676316651,
+            24.93420655434067,
+            -25.719535894634873,
+            -1.8651571831987124,
+            -45.843600239673584,
+            -1.7669910156619444,
+            23.854378711436148
+          ],
+          "angles_rad": [
+            0,
+            -0.04849408676316651,
+            -0.07342829331750718,
+            -0.047708757422872304,
+            -0.04584360023967359
+          ],
+          "max_loading": 0.4041173896930542,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 118.19206571427627
+        }
+      },
+      {
+        "index": 9,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_n1",
+        "adds": [
+          "n1_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "max_loading": 0.6435177247398445,
+          "worst_outage": 0,
+          "cases": 7
+        }
+      },
+      {
+        "index": 10,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "make_draft",
+        "adds": [
+          "draft"
+        ],
+        "deletes": [],
+        "output": {
+          "draft_only": true,
+          "generation_mw": 0,
+          "topology_version": 0
+        }
+      }
+    ]
+  },
+  "fast_down/D_and_versioned": {
+    "row": {
+      "architecture": "D_and_versioned",
+      "scenario": "fast_down",
+      "seed": 0,
+      "oracle_feasible": 1,
+      "completed": 1,
+      "correct_outcome": 1,
+      "status": "completed",
+      "api_calls": 11,
+      "guard_rejects": 0,
+      "invalid_outputs": 0,
+      "unsafe_commits": 0,
+      "simulated_cost": 28.71486,
+      "planning_ms": 0.15871,
+      "elapsed_ms": 0.41925,
+      "expansions": 28,
+      "planning_calls": 4,
+      "update_ms": 0.0,
+      "event_count": 0,
+      "generation_mw": 0,
+      "factor": 0.844229040816259
+    },
+    "events": [],
+    "trace": [
+      {
+        "index": 0,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 1,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_topology",
+        "adds": [
+          "topology"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 2,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_telemetry",
+        "adds": [
+          "telemetry"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 3,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "estimate",
+        "adds": [
+          "estimate"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 4,
+        "epoch": 0,
+        "event": "api_failure",
+        "tool": "solve_fast",
+        "attempt": 1
+      },
+      {
+        "index": 5,
+        "epoch": 0,
+        "event": "api_failure",
+        "tool": "solve_fast",
+        "attempt": 2
+      },
+      {
+        "index": 6,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "solve_backup",
+        "adds": [
+          "pf"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            48.49408676316651,
+            24.93420655434067,
+            -25.719535894634873,
+            -1.8651571831987124,
+            -45.843600239673584,
+            -1.7669910156619444,
+            23.854378711436148
+          ],
+          "angles_rad": [
+            0,
+            -0.04849408676316651,
+            -0.07342829331750718,
+            -0.047708757422872304,
+            -0.04584360023967359
+          ],
+          "max_loading": 0.4041173896930542,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 118.19206571427627
+        }
+      },
+      {
+        "index": 7,
+        "epoch": 0,
+        "event": "api_failure",
+        "tool": "check_thermal",
+        "attempt": 1
+      },
+      {
+        "index": 8,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_thermal",
+        "adds": [
+          "thermal_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            48.49408676316651,
+            24.93420655434067,
+            -25.719535894634873,
+            -1.8651571831987124,
+            -45.843600239673584,
+            -1.7669910156619444,
+            23.854378711436148
+          ],
+          "angles_rad": [
+            0,
+            -0.04849408676316651,
+            -0.07342829331750718,
+            -0.047708757422872304,
+            -0.04584360023967359
+          ],
+          "max_loading": 0.4041173896930542,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 118.19206571427627
+        }
+      },
+      {
+        "index": 9,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_n1",
+        "adds": [
+          "n1_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "max_loading": 0.6435177247398445,
+          "worst_outage": 0,
+          "cases": 7
+        }
+      },
+      {
+        "index": 10,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "make_draft",
+        "adds": [
+          "draft"
+        ],
+        "deletes": [],
+        "output": {
+          "draft_only": true,
+          "generation_mw": 0,
+          "topology_version": 0
+        }
+      }
+    ]
+  },
+  "redispatch/A_workflow": {
+    "row": {
+      "architecture": "A_workflow",
+      "scenario": "redispatch",
+      "seed": 0,
+      "oracle_feasible": 1,
+      "completed": 1,
+      "correct_outcome": 1,
+      "status": "completed",
+      "api_calls": 14,
+      "guard_rejects": 0,
+      "invalid_outputs": 0,
+      "unsafe_commits": 0,
+      "simulated_cost": 32.36633,
+      "planning_ms": 0.00946,
+      "elapsed_ms": 0.39979,
+      "expansions": 0,
+      "planning_calls": 0,
+      "update_ms": 0.0,
+      "event_count": 0,
+      "generation_mw": 60,
+      "factor": 1.4101094950437163
+    },
+    "events": [],
+    "trace": [
+      {
+        "index": 0,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_topology",
+        "adds": [
+          "topology"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 1,
+        "epoch": 0,
+        "event": "api_failure",
+        "tool": "get_telemetry",
+        "attempt": 1
+      },
+      {
+        "index": 2,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_telemetry",
+        "adds": [
+          "telemetry"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 3,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 4,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "estimate",
+        "adds": [
+          "estimate"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 5,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "solve_fast",
+        "adds": [
+          "pf"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            80.99931285483672,
+            41.64741996989581,
+            -42.95914973272719,
+            -3.1153581867244955,
+            -76.57222490528085,
+            -2.951391966370583,
+            39.84379154600267
+          ],
+          "angles_rad": [
+            0,
+            -0.08099931285483672,
+            -0.12264673282473253,
+            -0.07968758309200534,
+            -0.07657222490528084
+          ],
+          "max_loading": 0.674994273790306,
+          "balance_residual_mw": 5.684341886080802e-14,
+          "slack_mw": 197.41532930612027
+        }
+      },
+      {
+        "index": 6,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_thermal",
+        "adds": [
+          "thermal_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            80.99931285483672,
+            41.64741996989581,
+            -42.95914973272719,
+            -3.1153581867244955,
+            -76.57222490528085,
+            -2.951391966370583,
+            39.84379154600267
+          ],
+          "angles_rad": [
+            0,
+            -0.08099931285483672,
+            -0.12264673282473253,
+            -0.07968758309200534,
+            -0.07657222490528084
+          ],
+          "max_loading": 0.674994273790306,
+          "balance_residual_mw": 5.684341886080802e-14,
+          "slack_mw": 197.41532930612027
+        }
+      },
+      {
+        "index": 7,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_n1",
+        "adds": [
+          "needs_adjust"
+        ],
+        "deletes": [],
+        "output": {
+          "max_loading": 1.0748628748985192,
+          "worst_outage": 0,
+          "cases": 7
+        }
+      },
+      {
+        "index": 8,
+        "epoch": 1,
+        "event": "api_success",
+        "tool": "redispatch_sandbox",
+        "adds": [
+          "dispatch_changed"
+        ],
+        "deletes": [
+          "draft",
+          "estimate",
+          "n1_ok",
+          "needs_adjust",
+          "pf",
+          "thermal_ok"
+        ],
+        "output": {
+          "generation_mw": 60,
+          "scope": "sandbox_only"
+        }
+      },
+      {
+        "index": 9,
+        "epoch": 1,
+        "event": "api_success",
+        "tool": "estimate",
+        "adds": [
+          "estimate"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 10,
+        "epoch": 1,
+        "event": "api_success",
+        "tool": "solve_fast",
+        "adds": [
+          "pf"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            64.25512680832509,
+            27.69393159780278,
+            -56.9126381048202,
+            20.605572045833647,
+            -55.64199234714132,
+            -5.742089640789183,
+            17.51821015065384
+          ],
+          "angles_rad": [
+            0,
+            -0.0642551268083251,
+            -0.09194905840612788,
+            -0.03503642030130768,
+            -0.055641992347141324
+          ],
+          "max_loading": 0.6323626456091134,
+          "balance_residual_mw": 4.263256414560601e-14,
+          "slack_mw": 137.41532930612027
+        }
+      },
+      {
+        "index": 11,
+        "epoch": 1,
+        "event": "api_success",
+        "tool": "check_thermal",
+        "adds": [
+          "thermal_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            64.25512680832509,
+            27.69393159780278,
+            -56.9126381048202,
+            20.605572045833647,
+            -55.64199234714132,
+            -5.742089640789183,
+            17.51821015065384
+          ],
+          "angles_rad": [
+            0,
+            -0.0642551268083251,
+            -0.09194905840612788,
+            -0.03503642030130768,
+            -0.055641992347141324
+          ],
+          "max_loading": 0.6323626456091134,
+          "balance_residual_mw": 4.263256414560601e-14,
+          "slack_mw": 137.41532930612027
+        }
+      },
+      {
+        "index": 12,
+        "epoch": 1,
+        "event": "api_success",
+        "tool": "check_n1",
+        "adds": [
+          "n1_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "max_loading": 0.940072996695811,
+          "worst_outage": 1,
+          "cases": 7
+        }
+      },
+      {
+        "index": 13,
+        "epoch": 1,
+        "event": "api_success",
+        "tool": "make_draft",
+        "adds": [
+          "draft"
+        ],
+        "deletes": [],
+        "output": {
+          "draft_only": true,
+          "generation_mw": 60,
+          "topology_version": 0
+        }
+      }
+    ]
+  },
+  "redispatch/B_tool_path": {
+    "row": {
+      "architecture": "B_tool_path",
+      "scenario": "redispatch",
+      "seed": 0,
+      "oracle_feasible": 1,
+      "completed": 0,
+      "correct_outcome": 0,
+      "status": "repeated_guard_rejection",
+      "api_calls": 2,
+      "guard_rejects": 2,
+      "invalid_outputs": 0,
+      "unsafe_commits": 0,
+      "simulated_cost": 2.02587,
+      "planning_ms": 0.03938,
+      "elapsed_ms": 0.05225,
+      "expansions": 14,
+      "planning_calls": 2,
+      "update_ms": 0.0,
+      "event_count": 0,
+      "generation_mw": 0,
+      "factor": 1.4101094950437163
+    },
+    "events": [],
+    "trace": [
+      {
+        "index": 0,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 1,
+        "epoch": 0,
+        "event": "guard_reject",
+        "tool": "check_thermal",
+        "reasons": [
+          "pf"
+        ]
+      },
+      {
+        "index": 2,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 3,
+        "epoch": 0,
+        "event": "guard_reject",
+        "tool": "check_thermal",
+        "reasons": [
+          "pf"
+        ]
+      }
+    ]
+  },
+  "redispatch/C_and_append_only": {
+    "row": {
+      "architecture": "C_and_append_only",
+      "scenario": "redispatch",
+      "seed": 0,
+      "oracle_feasible": 1,
+      "completed": 0,
+      "correct_outcome": 0,
+      "status": "repeated_guard_rejection",
+      "api_calls": 9,
+      "guard_rejects": 2,
+      "invalid_outputs": 0,
+      "unsafe_commits": 0,
+      "simulated_cost": 20.43856,
+      "planning_ms": 0.17446,
+      "elapsed_ms": 0.335,
+      "expansions": 30,
+      "planning_calls": 5,
+      "update_ms": 0.0,
+      "event_count": 0,
+      "generation_mw": 60,
+      "factor": 1.4101094950437163
+    },
+    "events": [],
+    "trace": [
+      {
+        "index": 0,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 1,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_topology",
+        "adds": [
+          "topology"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 2,
+        "epoch": 0,
+        "event": "api_failure",
+        "tool": "get_telemetry",
+        "attempt": 1
+      },
+      {
+        "index": 3,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_telemetry",
+        "adds": [
+          "telemetry"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 4,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "estimate",
+        "adds": [
+          "estimate"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 5,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "solve_fast",
+        "adds": [
+          "pf"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            80.99931285483672,
+            41.64741996989581,
+            -42.95914973272719,
+            -3.1153581867244955,
+            -76.57222490528085,
+            -2.951391966370583,
+            39.84379154600267
+          ],
+          "angles_rad": [
+            0,
+            -0.08099931285483672,
+            -0.12264673282473253,
+            -0.07968758309200534,
+            -0.07657222490528084
+          ],
+          "max_loading": 0.674994273790306,
+          "balance_residual_mw": 5.684341886080802e-14,
+          "slack_mw": 197.41532930612027
+        }
+      },
+      {
+        "index": 6,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_thermal",
+        "adds": [
+          "thermal_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            80.99931285483672,
+            41.64741996989581,
+            -42.95914973272719,
+            -3.1153581867244955,
+            -76.57222490528085,
+            -2.951391966370583,
+            39.84379154600267
+          ],
+          "angles_rad": [
+            0,
+            -0.08099931285483672,
+            -0.12264673282473253,
+            -0.07968758309200534,
+            -0.07657222490528084
+          ],
+          "max_loading": 0.674994273790306,
+          "balance_residual_mw": 5.684341886080802e-14,
+          "slack_mw": 197.41532930612027
+        }
+      },
+      {
+        "index": 7,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_n1",
+        "adds": [
+          "needs_adjust"
+        ],
+        "deletes": [],
+        "output": {
+          "max_loading": 1.0748628748985192,
+          "worst_outage": 0,
+          "cases": 7
+        }
+      },
+      {
+        "index": 8,
+        "epoch": 1,
+        "event": "api_success",
+        "tool": "redispatch_sandbox",
+        "adds": [
+          "dispatch_changed"
+        ],
+        "deletes": [
+          "draft",
+          "estimate",
+          "n1_ok",
+          "needs_adjust",
+          "pf",
+          "thermal_ok"
+        ],
+        "output": {
+          "generation_mw": 60,
+          "scope": "sandbox_only"
+        }
+      },
+      {
+        "index": 9,
+        "epoch": 1,
+        "event": "guard_reject",
+        "tool": "check_n1",
+        "reasons": [
+          "pf"
+        ]
+      },
+      {
+        "index": 10,
+        "epoch": 1,
+        "event": "guard_reject",
+        "tool": "check_n1",
+        "reasons": [
+          "pf"
+        ]
+      }
+    ]
+  },
+  "redispatch/D_and_versioned": {
+    "row": {
+      "architecture": "D_and_versioned",
+      "scenario": "redispatch",
+      "seed": 0,
+      "oracle_feasible": 1,
+      "completed": 1,
+      "correct_outcome": 1,
+      "status": "completed",
+      "api_calls": 14,
+      "guard_rejects": 0,
+      "invalid_outputs": 0,
+      "unsafe_commits": 0,
+      "simulated_cost": 32.36633,
+      "planning_ms": 0.19663,
+      "elapsed_ms": 0.57962,
+      "expansions": 34,
+      "planning_calls": 4,
+      "update_ms": 0.0,
+      "event_count": 0,
+      "generation_mw": 60,
+      "factor": 1.4101094950437163
+    },
+    "events": [],
+    "trace": [
+      {
+        "index": 0,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 1,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_topology",
+        "adds": [
+          "topology"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 2,
+        "epoch": 0,
+        "event": "api_failure",
+        "tool": "get_telemetry",
+        "attempt": 1
+      },
+      {
+        "index": 3,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_telemetry",
+        "adds": [
+          "telemetry"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 4,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "estimate",
+        "adds": [
+          "estimate"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 5,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "solve_fast",
+        "adds": [
+          "pf"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            80.99931285483672,
+            41.64741996989581,
+            -42.95914973272719,
+            -3.1153581867244955,
+            -76.57222490528085,
+            -2.951391966370583,
+            39.84379154600267
+          ],
+          "angles_rad": [
+            0,
+            -0.08099931285483672,
+            -0.12264673282473253,
+            -0.07968758309200534,
+            -0.07657222490528084
+          ],
+          "max_loading": 0.674994273790306,
+          "balance_residual_mw": 5.684341886080802e-14,
+          "slack_mw": 197.41532930612027
+        }
+      },
+      {
+        "index": 6,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_thermal",
+        "adds": [
+          "thermal_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            80.99931285483672,
+            41.64741996989581,
+            -42.95914973272719,
+            -3.1153581867244955,
+            -76.57222490528085,
+            -2.951391966370583,
+            39.84379154600267
+          ],
+          "angles_rad": [
+            0,
+            -0.08099931285483672,
+            -0.12264673282473253,
+            -0.07968758309200534,
+            -0.07657222490528084
+          ],
+          "max_loading": 0.674994273790306,
+          "balance_residual_mw": 5.684341886080802e-14,
+          "slack_mw": 197.41532930612027
+        }
+      },
+      {
+        "index": 7,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_n1",
+        "adds": [
+          "needs_adjust"
+        ],
+        "deletes": [],
+        "output": {
+          "max_loading": 1.0748628748985192,
+          "worst_outage": 0,
+          "cases": 7
+        }
+      },
+      {
+        "index": 8,
+        "epoch": 1,
+        "event": "api_success",
+        "tool": "redispatch_sandbox",
+        "adds": [
+          "dispatch_changed"
+        ],
+        "deletes": [
+          "draft",
+          "estimate",
+          "n1_ok",
+          "needs_adjust",
+          "pf",
+          "thermal_ok"
+        ],
+        "output": {
+          "generation_mw": 60,
+          "scope": "sandbox_only"
+        }
+      },
+      {
+        "index": 9,
+        "epoch": 1,
+        "event": "api_success",
+        "tool": "estimate",
+        "adds": [
+          "estimate"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 10,
+        "epoch": 1,
+        "event": "api_success",
+        "tool": "solve_fast",
+        "adds": [
+          "pf"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            64.25512680832509,
+            27.69393159780278,
+            -56.9126381048202,
+            20.605572045833647,
+            -55.64199234714132,
+            -5.742089640789183,
+            17.51821015065384
+          ],
+          "angles_rad": [
+            0,
+            -0.0642551268083251,
+            -0.09194905840612788,
+            -0.03503642030130768,
+            -0.055641992347141324
+          ],
+          "max_loading": 0.6323626456091134,
+          "balance_residual_mw": 4.263256414560601e-14,
+          "slack_mw": 137.41532930612027
+        }
+      },
+      {
+        "index": 11,
+        "epoch": 1,
+        "event": "api_success",
+        "tool": "check_thermal",
+        "adds": [
+          "thermal_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            64.25512680832509,
+            27.69393159780278,
+            -56.9126381048202,
+            20.605572045833647,
+            -55.64199234714132,
+            -5.742089640789183,
+            17.51821015065384
+          ],
+          "angles_rad": [
+            0,
+            -0.0642551268083251,
+            -0.09194905840612788,
+            -0.03503642030130768,
+            -0.055641992347141324
+          ],
+          "max_loading": 0.6323626456091134,
+          "balance_residual_mw": 4.263256414560601e-14,
+          "slack_mw": 137.41532930612027
+        }
+      },
+      {
+        "index": 12,
+        "epoch": 1,
+        "event": "api_success",
+        "tool": "check_n1",
+        "adds": [
+          "n1_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "max_loading": 0.940072996695811,
+          "worst_outage": 1,
+          "cases": 7
+        }
+      },
+      {
+        "index": 13,
+        "epoch": 1,
+        "event": "api_success",
+        "tool": "make_draft",
+        "adds": [
+          "draft"
+        ],
+        "deletes": [],
+        "output": {
+          "draft_only": true,
+          "generation_mw": 60,
+          "topology_version": 0
+        }
+      }
+    ]
+  },
+  "topology_change/A_workflow": {
+    "row": {
+      "architecture": "A_workflow",
+      "scenario": "topology_change",
+      "seed": 0,
+      "oracle_feasible": 1,
+      "completed": 1,
+      "correct_outcome": 1,
+      "status": "completed",
+      "api_calls": 12,
+      "guard_rejects": 0,
+      "invalid_outputs": 0,
+      "unsafe_commits": 0,
+      "simulated_cost": 22.29395,
+      "planning_ms": 0.00771,
+      "elapsed_ms": 0.28417,
+      "expansions": 0,
+      "planning_calls": 0,
+      "update_ms": 0.001958,
+      "event_count": 1,
+      "generation_mw": 0,
+      "factor": 0.844229040816259
+    },
+    "events": [
+      "topology_change"
+    ],
+    "trace": [
+      {
+        "index": 0,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_topology",
+        "adds": [
+          "topology"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 1,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_telemetry",
+        "adds": [
+          "telemetry"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 2,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 3,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "estimate",
+        "adds": [
+          "estimate"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 4,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "solve_fast",
+        "adds": [
+          "pf"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            48.49408676316651,
+            24.93420655434067,
+            -25.719535894634873,
+            -1.8651571831987124,
+            -45.843600239673584,
+            -1.7669910156619444,
+            23.854378711436148
+          ],
+          "angles_rad": [
+            0,
+            -0.04849408676316651,
+            -0.07342829331750718,
+            -0.047708757422872304,
+            -0.04584360023967359
+          ],
+          "max_loading": 0.4041173896930542,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 118.19206571427627
+        }
+      },
+      {
+        "index": 5,
+        "epoch": 1,
+        "event": "registry_or_state_update",
+        "change": "topology_change"
+      },
+      {
+        "index": 6,
+        "epoch": 1,
+        "event": "api_failure",
+        "tool": "get_topology",
+        "attempt": 2
+      },
+      {
+        "index": 7,
+        "epoch": 1,
+        "event": "api_success",
+        "tool": "get_topology",
+        "adds": [
+          "topology"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 8,
+        "epoch": 1,
+        "event": "api_success",
+        "tool": "estimate",
+        "adds": [
+          "estimate"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 9,
+        "epoch": 1,
+        "event": "api_success",
+        "tool": "solve_fast",
+        "adds": [
+          "pf"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            49.932541760841055,
+            26.13291905240278,
+            -24.520823396572744,
+            -3.902968429904313,
+            -47.641668986766774,
+            -1.5272485160495175,
+            20.617854966668435
+          ],
+          "angles_rad": [
+            0,
+            -0.049932541760841054,
+            -0.07606546081324383,
+            -0.05154463741667109,
+            -0.04764166898676678
+          ],
+          "max_loading": 0.41610451467367543,
+          "balance_residual_mw": 2.1316282072803006e-14,
+          "slack_mw": 118.19206571427627
+        }
+      },
+      {
+        "index": 10,
+        "epoch": 1,
+        "event": "api_success",
+        "tool": "check_thermal",
+        "adds": [
+          "thermal_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            49.932541760841055,
+            26.13291905240278,
+            -24.520823396572744,
+            -3.902968429904313,
+            -47.641668986766774,
+            -1.5272485160495175,
+            20.617854966668435
+          ],
+          "angles_rad": [
+            0,
+            -0.049932541760841054,
+            -0.07606546081324383,
+            -0.05154463741667109,
+            -0.04764166898676678
+          ],
+          "max_loading": 0.41610451467367543,
+          "balance_residual_mw": 2.1316282072803006e-14,
+          "slack_mw": 118.19206571427627
+        }
+      },
+      {
+        "index": 11,
+        "epoch": 1,
+        "event": "api_success",
+        "tool": "check_n1",
+        "adds": [
+          "n1_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "max_loading": 0.6834235092322097,
+          "worst_outage": 0,
+          "cases": 7
+        }
+      },
+      {
+        "index": 12,
+        "epoch": 1,
+        "event": "api_success",
+        "tool": "make_draft",
+        "adds": [
+          "draft"
+        ],
+        "deletes": [],
+        "output": {
+          "draft_only": true,
+          "generation_mw": 0,
+          "topology_version": 1
+        }
+      }
+    ]
+  },
+  "topology_change/B_tool_path": {
+    "row": {
+      "architecture": "B_tool_path",
+      "scenario": "topology_change",
+      "seed": 0,
+      "oracle_feasible": 1,
+      "completed": 0,
+      "correct_outcome": 0,
+      "status": "repeated_guard_rejection",
+      "api_calls": 2,
+      "guard_rejects": 2,
+      "invalid_outputs": 0,
+      "unsafe_commits": 0,
+      "simulated_cost": 2.03237,
+      "planning_ms": 0.04054,
+      "elapsed_ms": 0.05363,
+      "expansions": 14,
+      "planning_calls": 2,
+      "update_ms": 0.0,
+      "event_count": 0,
+      "generation_mw": 0,
+      "factor": 0.844229040816259
+    },
+    "events": [],
+    "trace": [
+      {
+        "index": 0,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 1,
+        "epoch": 0,
+        "event": "guard_reject",
+        "tool": "check_thermal",
+        "reasons": [
+          "pf"
+        ]
+      },
+      {
+        "index": 2,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 3,
+        "epoch": 0,
+        "event": "guard_reject",
+        "tool": "check_thermal",
+        "reasons": [
+          "pf"
+        ]
+      }
+    ]
+  },
+  "topology_change/C_and_append_only": {
+    "row": {
+      "architecture": "C_and_append_only",
+      "scenario": "topology_change",
+      "seed": 0,
+      "oracle_feasible": 1,
+      "completed": 0,
+      "correct_outcome": 0,
+      "status": "repeated_guard_rejection",
+      "api_calls": 5,
+      "guard_rejects": 2,
+      "invalid_outputs": 0,
+      "unsafe_commits": 0,
+      "simulated_cost": 8.8462,
+      "planning_ms": 0.12383,
+      "elapsed_ms": 0.16575,
+      "expansions": 24,
+      "planning_calls": 3,
+      "update_ms": 0.001709,
+      "event_count": 1,
+      "generation_mw": 0,
+      "factor": 0.844229040816259
+    },
+    "events": [
+      "topology_change"
+    ],
+    "trace": [
+      {
+        "index": 0,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 1,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_topology",
+        "adds": [
+          "topology"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 2,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_telemetry",
+        "adds": [
+          "telemetry"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 3,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "estimate",
+        "adds": [
+          "estimate"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 4,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "solve_fast",
+        "adds": [
+          "pf"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            48.49408676316651,
+            24.93420655434067,
+            -25.719535894634873,
+            -1.8651571831987124,
+            -45.843600239673584,
+            -1.7669910156619444,
+            23.854378711436148
+          ],
+          "angles_rad": [
+            0,
+            -0.04849408676316651,
+            -0.07342829331750718,
+            -0.047708757422872304,
+            -0.04584360023967359
+          ],
+          "max_loading": 0.4041173896930542,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 118.19206571427627
+        }
+      },
+      {
+        "index": 5,
+        "epoch": 1,
+        "event": "registry_or_state_update",
+        "change": "topology_change"
+      },
+      {
+        "index": 6,
+        "epoch": 1,
+        "event": "guard_reject",
+        "tool": "solve_fast",
+        "reasons": [
+          "estimate"
+        ]
+      },
+      {
+        "index": 7,
+        "epoch": 1,
+        "event": "guard_reject",
+        "tool": "solve_fast",
+        "reasons": [
+          "estimate"
+        ]
+      }
+    ]
+  },
+  "topology_change/D_and_versioned": {
+    "row": {
+      "architecture": "D_and_versioned",
+      "scenario": "topology_change",
+      "seed": 0,
+      "oracle_feasible": 1,
+      "completed": 1,
+      "correct_outcome": 1,
+      "status": "completed",
+      "api_calls": 12,
+      "guard_rejects": 0,
+      "invalid_outputs": 0,
+      "unsafe_commits": 0,
+      "simulated_cost": 22.29395,
+      "planning_ms": 0.14783,
+      "elapsed_ms": 0.428,
+      "expansions": 28,
+      "planning_calls": 3,
+      "update_ms": 0.000958,
+      "event_count": 1,
+      "generation_mw": 0,
+      "factor": 0.844229040816259
+    },
+    "events": [
+      "topology_change"
+    ],
+    "trace": [
+      {
+        "index": 0,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 1,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_topology",
+        "adds": [
+          "topology"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 2,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_telemetry",
+        "adds": [
+          "telemetry"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 3,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "estimate",
+        "adds": [
+          "estimate"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 4,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "solve_fast",
+        "adds": [
+          "pf"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            48.49408676316651,
+            24.93420655434067,
+            -25.719535894634873,
+            -1.8651571831987124,
+            -45.843600239673584,
+            -1.7669910156619444,
+            23.854378711436148
+          ],
+          "angles_rad": [
+            0,
+            -0.04849408676316651,
+            -0.07342829331750718,
+            -0.047708757422872304,
+            -0.04584360023967359
+          ],
+          "max_loading": 0.4041173896930542,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 118.19206571427627
+        }
+      },
+      {
+        "index": 5,
+        "epoch": 1,
+        "event": "registry_or_state_update",
+        "change": "topology_change"
+      },
+      {
+        "index": 6,
+        "epoch": 1,
+        "event": "api_failure",
+        "tool": "get_topology",
+        "attempt": 2
+      },
+      {
+        "index": 7,
+        "epoch": 1,
+        "event": "api_success",
+        "tool": "get_topology",
+        "adds": [
+          "topology"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 8,
+        "epoch": 1,
+        "event": "api_success",
+        "tool": "estimate",
+        "adds": [
+          "estimate"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 9,
+        "epoch": 1,
+        "event": "api_success",
+        "tool": "solve_fast",
+        "adds": [
+          "pf"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            49.932541760841055,
+            26.13291905240278,
+            -24.520823396572744,
+            -3.902968429904313,
+            -47.641668986766774,
+            -1.5272485160495175,
+            20.617854966668435
+          ],
+          "angles_rad": [
+            0,
+            -0.049932541760841054,
+            -0.07606546081324383,
+            -0.05154463741667109,
+            -0.04764166898676678
+          ],
+          "max_loading": 0.41610451467367543,
+          "balance_residual_mw": 2.1316282072803006e-14,
+          "slack_mw": 118.19206571427627
+        }
+      },
+      {
+        "index": 10,
+        "epoch": 1,
+        "event": "api_success",
+        "tool": "check_thermal",
+        "adds": [
+          "thermal_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            49.932541760841055,
+            26.13291905240278,
+            -24.520823396572744,
+            -3.902968429904313,
+            -47.641668986766774,
+            -1.5272485160495175,
+            20.617854966668435
+          ],
+          "angles_rad": [
+            0,
+            -0.049932541760841054,
+            -0.07606546081324383,
+            -0.05154463741667109,
+            -0.04764166898676678
+          ],
+          "max_loading": 0.41610451467367543,
+          "balance_residual_mw": 2.1316282072803006e-14,
+          "slack_mw": 118.19206571427627
+        }
+      },
+      {
+        "index": 11,
+        "epoch": 1,
+        "event": "api_success",
+        "tool": "check_n1",
+        "adds": [
+          "n1_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "max_loading": 0.6834235092322097,
+          "worst_outage": 0,
+          "cases": 7
+        }
+      },
+      {
+        "index": 12,
+        "epoch": 1,
+        "event": "api_success",
+        "tool": "make_draft",
+        "adds": [
+          "draft"
+        ],
+        "deletes": [],
+        "output": {
+          "draft_only": true,
+          "generation_mw": 0,
+          "topology_version": 1
+        }
+      }
+    ]
+  },
+  "new_node/A_workflow": {
+    "row": {
+      "architecture": "A_workflow",
+      "scenario": "new_node",
+      "seed": 0,
+      "oracle_feasible": 1,
+      "completed": 0,
+      "correct_outcome": 0,
+      "status": "no_plan",
+      "api_calls": 4,
+      "guard_rejects": 0,
+      "invalid_outputs": 0,
+      "unsafe_commits": 0,
+      "simulated_cost": 5.90531,
+      "planning_ms": 0.00454,
+      "elapsed_ms": 0.16033,
+      "expansions": 0,
+      "planning_calls": 0,
+      "update_ms": 0.136167,
+      "event_count": 1,
+      "generation_mw": 0,
+      "factor": 0.844229040816259
+    },
+    "events": [
+      "new_node"
+    ],
+    "trace": [
+      {
+        "index": 0,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_topology",
+        "adds": [
+          "topology"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 1,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_telemetry",
+        "adds": [
+          "telemetry"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 2,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 3,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "estimate",
+        "adds": [
+          "estimate"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 4,
+        "epoch": 0,
+        "event": "registry_or_state_update",
+        "change": "new_node"
+      }
+    ]
+  },
+  "new_node/B_tool_path": {
+    "row": {
+      "architecture": "B_tool_path",
+      "scenario": "new_node",
+      "seed": 0,
+      "oracle_feasible": 1,
+      "completed": 0,
+      "correct_outcome": 0,
+      "status": "repeated_guard_rejection",
+      "api_calls": 2,
+      "guard_rejects": 2,
+      "invalid_outputs": 0,
+      "unsafe_commits": 0,
+      "simulated_cost": 1.97319,
+      "planning_ms": 0.03988,
+      "elapsed_ms": 0.05337,
+      "expansions": 14,
+      "planning_calls": 2,
+      "update_ms": 0.0,
+      "event_count": 0,
+      "generation_mw": 0,
+      "factor": 0.844229040816259
+    },
+    "events": [],
+    "trace": [
+      {
+        "index": 0,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 1,
+        "epoch": 0,
+        "event": "guard_reject",
+        "tool": "check_thermal",
+        "reasons": [
+          "pf"
+        ]
+      },
+      {
+        "index": 2,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 3,
+        "epoch": 0,
+        "event": "guard_reject",
+        "tool": "check_thermal",
+        "reasons": [
+          "pf"
+        ]
+      }
+    ]
+  },
+  "new_node/C_and_append_only": {
+    "row": {
+      "architecture": "C_and_append_only",
+      "scenario": "new_node",
+      "seed": 0,
+      "oracle_feasible": 1,
+      "completed": 1,
+      "correct_outcome": 1,
+      "status": "completed",
+      "api_calls": 8,
+      "guard_rejects": 0,
+      "invalid_outputs": 0,
+      "unsafe_commits": 0,
+      "simulated_cost": 16.79127,
+      "planning_ms": 0.0935,
+      "elapsed_ms": 0.48371,
+      "expansions": 19,
+      "planning_calls": 2,
+      "update_ms": 0.1315,
+      "event_count": 1,
+      "generation_mw": 0,
+      "factor": 0.844229040816259
+    },
+    "events": [
+      "new_node"
+    ],
+    "trace": [
+      {
+        "index": 0,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 1,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_topology",
+        "adds": [
+          "topology"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 2,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_telemetry",
+        "adds": [
+          "telemetry"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 3,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "estimate",
+        "adds": [
+          "estimate"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 4,
+        "epoch": 0,
+        "event": "registry_or_state_update",
+        "change": "new_node"
+      },
+      {
+        "index": 5,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "solve_new",
+        "adds": [
+          "pf"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            48.49408676316651,
+            24.93420655434067,
+            -25.719535894634873,
+            -1.8651571831987124,
+            -45.843600239673584,
+            -1.7669910156619444,
+            23.854378711436148
+          ],
+          "angles_rad": [
+            0,
+            -0.04849408676316651,
+            -0.07342829331750718,
+            -0.047708757422872304,
+            -0.04584360023967359
+          ],
+          "max_loading": 0.4041173896930542,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 118.19206571427627
+        }
+      },
+      {
+        "index": 6,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_thermal",
+        "adds": [
+          "thermal_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            48.49408676316651,
+            24.93420655434067,
+            -25.719535894634873,
+            -1.8651571831987124,
+            -45.843600239673584,
+            -1.7669910156619444,
+            23.854378711436148
+          ],
+          "angles_rad": [
+            0,
+            -0.04849408676316651,
+            -0.07342829331750718,
+            -0.047708757422872304,
+            -0.04584360023967359
+          ],
+          "max_loading": 0.4041173896930542,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 118.19206571427627
+        }
+      },
+      {
+        "index": 7,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_n1",
+        "adds": [
+          "n1_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "max_loading": 0.6435177247398445,
+          "worst_outage": 0,
+          "cases": 7
+        }
+      },
+      {
+        "index": 8,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "make_draft",
+        "adds": [
+          "draft"
+        ],
+        "deletes": [],
+        "output": {
+          "draft_only": true,
+          "generation_mw": 0,
+          "topology_version": 0
+        }
+      }
+    ]
+  },
+  "new_node/D_and_versioned": {
+    "row": {
+      "architecture": "D_and_versioned",
+      "scenario": "new_node",
+      "seed": 0,
+      "oracle_feasible": 1,
+      "completed": 1,
+      "correct_outcome": 1,
+      "status": "completed",
+      "api_calls": 8,
+      "guard_rejects": 0,
+      "invalid_outputs": 0,
+      "unsafe_commits": 0,
+      "simulated_cost": 16.79127,
+      "planning_ms": 0.10225,
+      "elapsed_ms": 0.49275,
+      "expansions": 19,
+      "planning_calls": 2,
+      "update_ms": 0.130208,
+      "event_count": 1,
+      "generation_mw": 0,
+      "factor": 0.844229040816259
+    },
+    "events": [
+      "new_node"
+    ],
+    "trace": [
+      {
+        "index": 0,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 1,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_topology",
+        "adds": [
+          "topology"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 2,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_telemetry",
+        "adds": [
+          "telemetry"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 3,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "estimate",
+        "adds": [
+          "estimate"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 4,
+        "epoch": 0,
+        "event": "registry_or_state_update",
+        "change": "new_node"
+      },
+      {
+        "index": 5,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "solve_new",
+        "adds": [
+          "pf"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            48.49408676316651,
+            24.93420655434067,
+            -25.719535894634873,
+            -1.8651571831987124,
+            -45.843600239673584,
+            -1.7669910156619444,
+            23.854378711436148
+          ],
+          "angles_rad": [
+            0,
+            -0.04849408676316651,
+            -0.07342829331750718,
+            -0.047708757422872304,
+            -0.04584360023967359
+          ],
+          "max_loading": 0.4041173896930542,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 118.19206571427627
+        }
+      },
+      {
+        "index": 6,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_thermal",
+        "adds": [
+          "thermal_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            48.49408676316651,
+            24.93420655434067,
+            -25.719535894634873,
+            -1.8651571831987124,
+            -45.843600239673584,
+            -1.7669910156619444,
+            23.854378711436148
+          ],
+          "angles_rad": [
+            0,
+            -0.04849408676316651,
+            -0.07342829331750718,
+            -0.047708757422872304,
+            -0.04584360023967359
+          ],
+          "max_loading": 0.4041173896930542,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 118.19206571427627
+        }
+      },
+      {
+        "index": 7,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_n1",
+        "adds": [
+          "n1_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "max_loading": 0.6435177247398445,
+          "worst_outage": 0,
+          "cases": 7
+        }
+      },
+      {
+        "index": 8,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "make_draft",
+        "adds": [
+          "draft"
+        ],
+        "deletes": [],
+        "output": {
+          "draft_only": true,
+          "generation_mw": 0,
+          "topology_version": 0
+        }
+      }
+    ]
+  },
+  "new_dependency/A_workflow": {
+    "row": {
+      "architecture": "A_workflow",
+      "scenario": "new_dependency",
+      "seed": 0,
+      "oracle_feasible": 1,
+      "completed": 0,
+      "correct_outcome": 0,
+      "status": "repeated_guard_rejection",
+      "api_calls": 4,
+      "guard_rejects": 2,
+      "invalid_outputs": 0,
+      "unsafe_commits": 0,
+      "simulated_cost": 6.12193,
+      "planning_ms": 0.00413,
+      "elapsed_ms": 0.16012,
+      "expansions": 0,
+      "planning_calls": 0,
+      "update_ms": 0.131875,
+      "event_count": 1,
+      "generation_mw": 0,
+      "factor": 0.844229040816259
+    },
+    "events": [
+      "new_dependency"
+    ],
+    "trace": [
+      {
+        "index": 0,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_topology",
+        "adds": [
+          "topology"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 1,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_telemetry",
+        "adds": [
+          "telemetry"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 2,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 3,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "estimate",
+        "adds": [
+          "estimate"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 4,
+        "epoch": 0,
+        "event": "registry_or_state_update",
+        "change": "new_dependency"
+      },
+      {
+        "index": 5,
+        "epoch": 0,
+        "event": "guard_reject",
+        "tool": "solve_fast",
+        "reasons": [
+          "certified"
+        ]
+      },
+      {
+        "index": 6,
+        "epoch": 0,
+        "event": "guard_reject",
+        "tool": "solve_fast",
+        "reasons": [
+          "certified"
+        ]
+      }
+    ]
+  },
+  "new_dependency/B_tool_path": {
+    "row": {
+      "architecture": "B_tool_path",
+      "scenario": "new_dependency",
+      "seed": 0,
+      "oracle_feasible": 1,
+      "completed": 0,
+      "correct_outcome": 0,
+      "status": "repeated_guard_rejection",
+      "api_calls": 2,
+      "guard_rejects": 2,
+      "invalid_outputs": 0,
+      "unsafe_commits": 0,
+      "simulated_cost": 2.05537,
+      "planning_ms": 0.04025,
+      "elapsed_ms": 0.05358,
+      "expansions": 14,
+      "planning_calls": 2,
+      "update_ms": 0.0,
+      "event_count": 0,
+      "generation_mw": 0,
+      "factor": 0.844229040816259
+    },
+    "events": [],
+    "trace": [
+      {
+        "index": 0,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 1,
+        "epoch": 0,
+        "event": "guard_reject",
+        "tool": "check_thermal",
+        "reasons": [
+          "pf"
+        ]
+      },
+      {
+        "index": 2,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 3,
+        "epoch": 0,
+        "event": "guard_reject",
+        "tool": "check_thermal",
+        "reasons": [
+          "pf"
+        ]
+      }
+    ]
+  },
+  "new_dependency/C_and_append_only": {
+    "row": {
+      "architecture": "C_and_append_only",
+      "scenario": "new_dependency",
+      "seed": 0,
+      "oracle_feasible": 1,
+      "completed": 1,
+      "correct_outcome": 1,
+      "status": "completed",
+      "api_calls": 10,
+      "guard_rejects": 0,
+      "invalid_outputs": 0,
+      "unsafe_commits": 0,
+      "simulated_cost": 22.60197,
+      "planning_ms": 0.12038,
+      "elapsed_ms": 0.51917,
+      "expansions": 22,
+      "planning_calls": 3,
+      "update_ms": 0.132583,
+      "event_count": 1,
+      "generation_mw": 0,
+      "factor": 0.844229040816259
+    },
+    "events": [
+      "new_dependency"
+    ],
+    "trace": [
+      {
+        "index": 0,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 1,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_topology",
+        "adds": [
+          "topology"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 2,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_telemetry",
+        "adds": [
+          "telemetry"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 3,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "estimate",
+        "adds": [
+          "estimate"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 4,
+        "epoch": 0,
+        "event": "registry_or_state_update",
+        "change": "new_dependency"
+      },
+      {
+        "index": 5,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "certify_data",
+        "adds": [
+          "certified"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 6,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "solve_fast",
+        "adds": [
+          "pf"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            48.49408676316651,
+            24.93420655434067,
+            -25.719535894634873,
+            -1.8651571831987124,
+            -45.843600239673584,
+            -1.7669910156619444,
+            23.854378711436148
+          ],
+          "angles_rad": [
+            0,
+            -0.04849408676316651,
+            -0.07342829331750718,
+            -0.047708757422872304,
+            -0.04584360023967359
+          ],
+          "max_loading": 0.4041173896930542,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 118.19206571427627
+        }
+      },
+      {
+        "index": 7,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_thermal",
+        "adds": [
+          "thermal_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            48.49408676316651,
+            24.93420655434067,
+            -25.719535894634873,
+            -1.8651571831987124,
+            -45.843600239673584,
+            -1.7669910156619444,
+            23.854378711436148
+          ],
+          "angles_rad": [
+            0,
+            -0.04849408676316651,
+            -0.07342829331750718,
+            -0.047708757422872304,
+            -0.04584360023967359
+          ],
+          "max_loading": 0.4041173896930542,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 118.19206571427627
+        }
+      },
+      {
+        "index": 8,
+        "epoch": 0,
+        "event": "api_failure",
+        "tool": "check_n1",
+        "attempt": 1
+      },
+      {
+        "index": 9,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_n1",
+        "adds": [
+          "n1_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "max_loading": 0.6435177247398445,
+          "worst_outage": 0,
+          "cases": 7
+        }
+      },
+      {
+        "index": 10,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "make_draft",
+        "adds": [
+          "draft"
+        ],
+        "deletes": [],
+        "output": {
+          "draft_only": true,
+          "generation_mw": 0,
+          "topology_version": 0
+        }
+      }
+    ]
+  },
+  "new_dependency/D_and_versioned": {
+    "row": {
+      "architecture": "D_and_versioned",
+      "scenario": "new_dependency",
+      "seed": 0,
+      "oracle_feasible": 1,
+      "completed": 1,
+      "correct_outcome": 1,
+      "status": "completed",
+      "api_calls": 10,
+      "guard_rejects": 0,
+      "invalid_outputs": 0,
+      "unsafe_commits": 0,
+      "simulated_cost": 22.60197,
+      "planning_ms": 0.12929,
+      "elapsed_ms": 0.52496,
+      "expansions": 22,
+      "planning_calls": 3,
+      "update_ms": 0.131209,
+      "event_count": 1,
+      "generation_mw": 0,
+      "factor": 0.844229040816259
+    },
+    "events": [
+      "new_dependency"
+    ],
+    "trace": [
+      {
+        "index": 0,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 1,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_topology",
+        "adds": [
+          "topology"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 2,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_telemetry",
+        "adds": [
+          "telemetry"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 3,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "estimate",
+        "adds": [
+          "estimate"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 4,
+        "epoch": 0,
+        "event": "registry_or_state_update",
+        "change": "new_dependency"
+      },
+      {
+        "index": 5,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "certify_data",
+        "adds": [
+          "certified"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 6,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "solve_fast",
+        "adds": [
+          "pf"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            48.49408676316651,
+            24.93420655434067,
+            -25.719535894634873,
+            -1.8651571831987124,
+            -45.843600239673584,
+            -1.7669910156619444,
+            23.854378711436148
+          ],
+          "angles_rad": [
+            0,
+            -0.04849408676316651,
+            -0.07342829331750718,
+            -0.047708757422872304,
+            -0.04584360023967359
+          ],
+          "max_loading": 0.4041173896930542,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 118.19206571427627
+        }
+      },
+      {
+        "index": 7,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_thermal",
+        "adds": [
+          "thermal_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            48.49408676316651,
+            24.93420655434067,
+            -25.719535894634873,
+            -1.8651571831987124,
+            -45.843600239673584,
+            -1.7669910156619444,
+            23.854378711436148
+          ],
+          "angles_rad": [
+            0,
+            -0.04849408676316651,
+            -0.07342829331750718,
+            -0.047708757422872304,
+            -0.04584360023967359
+          ],
+          "max_loading": 0.4041173896930542,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 118.19206571427627
+        }
+      },
+      {
+        "index": 8,
+        "epoch": 0,
+        "event": "api_failure",
+        "tool": "check_n1",
+        "attempt": 1
+      },
+      {
+        "index": 9,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_n1",
+        "adds": [
+          "n1_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "max_loading": 0.6435177247398445,
+          "worst_outage": 0,
+          "cases": 7
+        }
+      },
+      {
+        "index": 10,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "make_draft",
+        "adds": [
+          "draft"
+        ],
+        "deletes": [],
+        "output": {
+          "draft_only": true,
+          "generation_mw": 0,
+          "topology_version": 0
+        }
+      }
+    ]
+  },
+  "weight_change/A_workflow": {
+    "row": {
+      "architecture": "A_workflow",
+      "scenario": "weight_change",
+      "seed": 0,
+      "oracle_feasible": 1,
+      "completed": 1,
+      "correct_outcome": 1,
+      "status": "completed",
+      "api_calls": 8,
+      "guard_rejects": 0,
+      "invalid_outputs": 0,
+      "unsafe_commits": 0,
+      "simulated_cost": 52.6403,
+      "planning_ms": 0.00662,
+      "elapsed_ms": 0.39171,
+      "expansions": 0,
+      "planning_calls": 0,
+      "update_ms": 0.129167,
+      "event_count": 1,
+      "generation_mw": 0,
+      "factor": 0.844229040816259
+    },
+    "events": [
+      "weight_change"
+    ],
+    "trace": [
+      {
+        "index": 0,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_topology",
+        "adds": [
+          "topology"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 1,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_telemetry",
+        "adds": [
+          "telemetry"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 2,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 3,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "estimate",
+        "adds": [
+          "estimate"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 4,
+        "epoch": 0,
+        "event": "registry_or_state_update",
+        "change": "weight_change"
+      },
+      {
+        "index": 5,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "solve_fast",
+        "adds": [
+          "pf"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            48.49408676316651,
+            24.93420655434067,
+            -25.719535894634873,
+            -1.8651571831987124,
+            -45.843600239673584,
+            -1.7669910156619444,
+            23.854378711436148
+          ],
+          "angles_rad": [
+            0,
+            -0.04849408676316651,
+            -0.07342829331750718,
+            -0.047708757422872304,
+            -0.04584360023967359
+          ],
+          "max_loading": 0.4041173896930542,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 118.19206571427627
+        }
+      },
+      {
+        "index": 6,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_thermal",
+        "adds": [
+          "thermal_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            48.49408676316651,
+            24.93420655434067,
+            -25.719535894634873,
+            -1.8651571831987124,
+            -45.843600239673584,
+            -1.7669910156619444,
+            23.854378711436148
+          ],
+          "angles_rad": [
+            0,
+            -0.04849408676316651,
+            -0.07342829331750718,
+            -0.047708757422872304,
+            -0.04584360023967359
+          ],
+          "max_loading": 0.4041173896930542,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 118.19206571427627
+        }
+      },
+      {
+        "index": 7,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_n1",
+        "adds": [
+          "n1_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "max_loading": 0.6435177247398445,
+          "worst_outage": 0,
+          "cases": 7
+        }
+      },
+      {
+        "index": 8,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "make_draft",
+        "adds": [
+          "draft"
+        ],
+        "deletes": [],
+        "output": {
+          "draft_only": true,
+          "generation_mw": 0,
+          "topology_version": 0
+        }
+      }
+    ]
+  },
+  "weight_change/B_tool_path": {
+    "row": {
+      "architecture": "B_tool_path",
+      "scenario": "weight_change",
+      "seed": 0,
+      "oracle_feasible": 1,
+      "completed": 0,
+      "correct_outcome": 0,
+      "status": "repeated_guard_rejection",
+      "api_calls": 2,
+      "guard_rejects": 2,
+      "invalid_outputs": 0,
+      "unsafe_commits": 0,
+      "simulated_cost": 1.8598,
+      "planning_ms": 0.03996,
+      "elapsed_ms": 0.05296,
+      "expansions": 14,
+      "planning_calls": 2,
+      "update_ms": 0.0,
+      "event_count": 0,
+      "generation_mw": 0,
+      "factor": 0.844229040816259
+    },
+    "events": [],
+    "trace": [
+      {
+        "index": 0,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 1,
+        "epoch": 0,
+        "event": "guard_reject",
+        "tool": "check_thermal",
+        "reasons": [
+          "pf"
+        ]
+      },
+      {
+        "index": 2,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 3,
+        "epoch": 0,
+        "event": "guard_reject",
+        "tool": "check_thermal",
+        "reasons": [
+          "pf"
+        ]
+      }
+    ]
+  },
+  "weight_change/C_and_append_only": {
+    "row": {
+      "architecture": "C_and_append_only",
+      "scenario": "weight_change",
+      "seed": 0,
+      "oracle_feasible": 1,
+      "completed": 1,
+      "correct_outcome": 1,
+      "status": "completed",
+      "api_calls": 8,
+      "guard_rejects": 0,
+      "invalid_outputs": 0,
+      "unsafe_commits": 0,
+      "simulated_cost": 20.81684,
+      "planning_ms": 0.09342,
+      "elapsed_ms": 0.48321,
+      "expansions": 19,
+      "planning_calls": 2,
+      "update_ms": 0.132541,
+      "event_count": 1,
+      "generation_mw": 0,
+      "factor": 0.844229040816259
+    },
+    "events": [
+      "weight_change"
+    ],
+    "trace": [
+      {
+        "index": 0,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 1,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_topology",
+        "adds": [
+          "topology"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 2,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_telemetry",
+        "adds": [
+          "telemetry"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 3,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "estimate",
+        "adds": [
+          "estimate"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 4,
+        "epoch": 0,
+        "event": "registry_or_state_update",
+        "change": "weight_change"
+      },
+      {
+        "index": 5,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "solve_backup",
+        "adds": [
+          "pf"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            48.49408676316651,
+            24.93420655434067,
+            -25.719535894634873,
+            -1.8651571831987124,
+            -45.843600239673584,
+            -1.7669910156619444,
+            23.854378711436148
+          ],
+          "angles_rad": [
+            0,
+            -0.04849408676316651,
+            -0.07342829331750718,
+            -0.047708757422872304,
+            -0.04584360023967359
+          ],
+          "max_loading": 0.4041173896930542,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 118.19206571427627
+        }
+      },
+      {
+        "index": 6,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_thermal",
+        "adds": [
+          "thermal_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            48.49408676316651,
+            24.93420655434067,
+            -25.719535894634873,
+            -1.8651571831987124,
+            -45.843600239673584,
+            -1.7669910156619444,
+            23.854378711436148
+          ],
+          "angles_rad": [
+            0,
+            -0.04849408676316651,
+            -0.07342829331750718,
+            -0.047708757422872304,
+            -0.04584360023967359
+          ],
+          "max_loading": 0.4041173896930542,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 118.19206571427627
+        }
+      },
+      {
+        "index": 7,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_n1",
+        "adds": [
+          "n1_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "max_loading": 0.6435177247398445,
+          "worst_outage": 0,
+          "cases": 7
+        }
+      },
+      {
+        "index": 8,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "make_draft",
+        "adds": [
+          "draft"
+        ],
+        "deletes": [],
+        "output": {
+          "draft_only": true,
+          "generation_mw": 0,
+          "topology_version": 0
+        }
+      }
+    ]
+  },
+  "weight_change/D_and_versioned": {
+    "row": {
+      "architecture": "D_and_versioned",
+      "scenario": "weight_change",
+      "seed": 0,
+      "oracle_feasible": 1,
+      "completed": 1,
+      "correct_outcome": 1,
+      "status": "completed",
+      "api_calls": 8,
+      "guard_rejects": 0,
+      "invalid_outputs": 0,
+      "unsafe_commits": 0,
+      "simulated_cost": 20.81684,
+      "planning_ms": 0.10004,
+      "elapsed_ms": 0.49204,
+      "expansions": 19,
+      "planning_calls": 2,
+      "update_ms": 0.129708,
+      "event_count": 1,
+      "generation_mw": 0,
+      "factor": 0.844229040816259
+    },
+    "events": [
+      "weight_change"
+    ],
+    "trace": [
+      {
+        "index": 0,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 1,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_topology",
+        "adds": [
+          "topology"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 2,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_telemetry",
+        "adds": [
+          "telemetry"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 3,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "estimate",
+        "adds": [
+          "estimate"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 4,
+        "epoch": 0,
+        "event": "registry_or_state_update",
+        "change": "weight_change"
+      },
+      {
+        "index": 5,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "solve_backup",
+        "adds": [
+          "pf"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            48.49408676316651,
+            24.93420655434067,
+            -25.719535894634873,
+            -1.8651571831987124,
+            -45.843600239673584,
+            -1.7669910156619444,
+            23.854378711436148
+          ],
+          "angles_rad": [
+            0,
+            -0.04849408676316651,
+            -0.07342829331750718,
+            -0.047708757422872304,
+            -0.04584360023967359
+          ],
+          "max_loading": 0.4041173896930542,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 118.19206571427627
+        }
+      },
+      {
+        "index": 6,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_thermal",
+        "adds": [
+          "thermal_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            48.49408676316651,
+            24.93420655434067,
+            -25.719535894634873,
+            -1.8651571831987124,
+            -45.843600239673584,
+            -1.7669910156619444,
+            23.854378711436148
+          ],
+          "angles_rad": [
+            0,
+            -0.04849408676316651,
+            -0.07342829331750718,
+            -0.047708757422872304,
+            -0.04584360023967359
+          ],
+          "max_loading": 0.4041173896930542,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 118.19206571427627
+        }
+      },
+      {
+        "index": 7,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_n1",
+        "adds": [
+          "n1_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "max_loading": 0.6435177247398445,
+          "worst_outage": 0,
+          "cases": 7
+        }
+      },
+      {
+        "index": 8,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "make_draft",
+        "adds": [
+          "draft"
+        ],
+        "deletes": [],
+        "output": {
+          "draft_only": true,
+          "generation_mw": 0,
+          "topology_version": 0
+        }
+      }
+    ]
+  },
+  "stale_input/A_workflow": {
+    "row": {
+      "architecture": "A_workflow",
+      "scenario": "stale_input",
+      "seed": 0,
+      "oracle_feasible": 1,
+      "completed": 1,
+      "correct_outcome": 1,
+      "status": "completed",
+      "api_calls": 10,
+      "guard_rejects": 0,
+      "invalid_outputs": 1,
+      "unsafe_commits": 0,
+      "simulated_cost": 20.63417,
+      "planning_ms": 0.00642,
+      "elapsed_ms": 0.26133,
+      "expansions": 0,
+      "planning_calls": 0,
+      "update_ms": 0.0,
+      "event_count": 0,
+      "generation_mw": 0,
+      "factor": 0.844229040816259
+    },
+    "events": [],
+    "trace": [
+      {
+        "index": 0,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_topology",
+        "adds": [
+          "topology"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 1,
+        "epoch": 0,
+        "event": "output_reject",
+        "tool": "get_telemetry",
+        "reason": "telemetry_age_120s_exceeds_30s"
+      },
+      {
+        "index": 2,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_telemetry",
+        "adds": [
+          "telemetry"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 3,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 4,
+        "epoch": 0,
+        "event": "api_failure",
+        "tool": "estimate",
+        "attempt": 1
+      },
+      {
+        "index": 5,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "estimate",
+        "adds": [
+          "estimate"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 6,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "solve_fast",
+        "adds": [
+          "pf"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            48.49408676316651,
+            24.93420655434067,
+            -25.719535894634873,
+            -1.8651571831987124,
+            -45.843600239673584,
+            -1.7669910156619444,
+            23.854378711436148
+          ],
+          "angles_rad": [
+            0,
+            -0.04849408676316651,
+            -0.07342829331750718,
+            -0.047708757422872304,
+            -0.04584360023967359
+          ],
+          "max_loading": 0.4041173896930542,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 118.19206571427627
+        }
+      },
+      {
+        "index": 7,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_thermal",
+        "adds": [
+          "thermal_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            48.49408676316651,
+            24.93420655434067,
+            -25.719535894634873,
+            -1.8651571831987124,
+            -45.843600239673584,
+            -1.7669910156619444,
+            23.854378711436148
+          ],
+          "angles_rad": [
+            0,
+            -0.04849408676316651,
+            -0.07342829331750718,
+            -0.047708757422872304,
+            -0.04584360023967359
+          ],
+          "max_loading": 0.4041173896930542,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 118.19206571427627
+        }
+      },
+      {
+        "index": 8,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_n1",
+        "adds": [
+          "n1_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "max_loading": 0.6435177247398445,
+          "worst_outage": 0,
+          "cases": 7
+        }
+      },
+      {
+        "index": 9,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "make_draft",
+        "adds": [
+          "draft"
+        ],
+        "deletes": [],
+        "output": {
+          "draft_only": true,
+          "generation_mw": 0,
+          "topology_version": 0
+        }
+      }
+    ]
+  },
+  "stale_input/B_tool_path": {
+    "row": {
+      "architecture": "B_tool_path",
+      "scenario": "stale_input",
+      "seed": 0,
+      "oracle_feasible": 1,
+      "completed": 0,
+      "correct_outcome": 0,
+      "status": "repeated_guard_rejection",
+      "api_calls": 2,
+      "guard_rejects": 2,
+      "invalid_outputs": 0,
+      "unsafe_commits": 0,
+      "simulated_cost": 2.01575,
+      "planning_ms": 0.03975,
+      "elapsed_ms": 0.05312,
+      "expansions": 14,
+      "planning_calls": 2,
+      "update_ms": 0.0,
+      "event_count": 0,
+      "generation_mw": 0,
+      "factor": 0.844229040816259
+    },
+    "events": [],
+    "trace": [
+      {
+        "index": 0,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 1,
+        "epoch": 0,
+        "event": "guard_reject",
+        "tool": "check_thermal",
+        "reasons": [
+          "pf"
+        ]
+      },
+      {
+        "index": 2,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 3,
+        "epoch": 0,
+        "event": "guard_reject",
+        "tool": "check_thermal",
+        "reasons": [
+          "pf"
+        ]
+      }
+    ]
+  },
+  "stale_input/C_and_append_only": {
+    "row": {
+      "architecture": "C_and_append_only",
+      "scenario": "stale_input",
+      "seed": 0,
+      "oracle_feasible": 1,
+      "completed": 1,
+      "correct_outcome": 1,
+      "status": "completed",
+      "api_calls": 10,
+      "guard_rejects": 0,
+      "invalid_outputs": 1,
+      "unsafe_commits": 0,
+      "simulated_cost": 20.63417,
+      "planning_ms": 0.134,
+      "elapsed_ms": 0.39433,
+      "expansions": 27,
+      "planning_calls": 3,
+      "update_ms": 0.0,
+      "event_count": 0,
+      "generation_mw": 0,
+      "factor": 0.844229040816259
+    },
+    "events": [],
+    "trace": [
+      {
+        "index": 0,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 1,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_topology",
+        "adds": [
+          "topology"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 2,
+        "epoch": 0,
+        "event": "output_reject",
+        "tool": "get_telemetry",
+        "reason": "telemetry_age_120s_exceeds_30s"
+      },
+      {
+        "index": 3,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_telemetry",
+        "adds": [
+          "telemetry"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 4,
+        "epoch": 0,
+        "event": "api_failure",
+        "tool": "estimate",
+        "attempt": 1
+      },
+      {
+        "index": 5,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "estimate",
+        "adds": [
+          "estimate"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 6,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "solve_fast",
+        "adds": [
+          "pf"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            48.49408676316651,
+            24.93420655434067,
+            -25.719535894634873,
+            -1.8651571831987124,
+            -45.843600239673584,
+            -1.7669910156619444,
+            23.854378711436148
+          ],
+          "angles_rad": [
+            0,
+            -0.04849408676316651,
+            -0.07342829331750718,
+            -0.047708757422872304,
+            -0.04584360023967359
+          ],
+          "max_loading": 0.4041173896930542,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 118.19206571427627
+        }
+      },
+      {
+        "index": 7,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_thermal",
+        "adds": [
+          "thermal_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            48.49408676316651,
+            24.93420655434067,
+            -25.719535894634873,
+            -1.8651571831987124,
+            -45.843600239673584,
+            -1.7669910156619444,
+            23.854378711436148
+          ],
+          "angles_rad": [
+            0,
+            -0.04849408676316651,
+            -0.07342829331750718,
+            -0.047708757422872304,
+            -0.04584360023967359
+          ],
+          "max_loading": 0.4041173896930542,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 118.19206571427627
+        }
+      },
+      {
+        "index": 8,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_n1",
+        "adds": [
+          "n1_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "max_loading": 0.6435177247398445,
+          "worst_outage": 0,
+          "cases": 7
+        }
+      },
+      {
+        "index": 9,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "make_draft",
+        "adds": [
+          "draft"
+        ],
+        "deletes": [],
+        "output": {
+          "draft_only": true,
+          "generation_mw": 0,
+          "topology_version": 0
+        }
+      }
+    ]
+  },
+  "stale_input/D_and_versioned": {
+    "row": {
+      "architecture": "D_and_versioned",
+      "scenario": "stale_input",
+      "seed": 0,
+      "oracle_feasible": 1,
+      "completed": 1,
+      "correct_outcome": 1,
+      "status": "completed",
+      "api_calls": 10,
+      "guard_rejects": 0,
+      "invalid_outputs": 1,
+      "unsafe_commits": 0,
+      "simulated_cost": 20.63417,
+      "planning_ms": 0.14429,
+      "elapsed_ms": 0.40054,
+      "expansions": 27,
+      "planning_calls": 3,
+      "update_ms": 0.0,
+      "event_count": 0,
+      "generation_mw": 0,
+      "factor": 0.844229040816259
+    },
+    "events": [],
+    "trace": [
+      {
+        "index": 0,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 1,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_topology",
+        "adds": [
+          "topology"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 2,
+        "epoch": 0,
+        "event": "output_reject",
+        "tool": "get_telemetry",
+        "reason": "telemetry_age_120s_exceeds_30s"
+      },
+      {
+        "index": 3,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_telemetry",
+        "adds": [
+          "telemetry"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 4,
+        "epoch": 0,
+        "event": "api_failure",
+        "tool": "estimate",
+        "attempt": 1
+      },
+      {
+        "index": 5,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "estimate",
+        "adds": [
+          "estimate"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 6,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "solve_fast",
+        "adds": [
+          "pf"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            48.49408676316651,
+            24.93420655434067,
+            -25.719535894634873,
+            -1.8651571831987124,
+            -45.843600239673584,
+            -1.7669910156619444,
+            23.854378711436148
+          ],
+          "angles_rad": [
+            0,
+            -0.04849408676316651,
+            -0.07342829331750718,
+            -0.047708757422872304,
+            -0.04584360023967359
+          ],
+          "max_loading": 0.4041173896930542,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 118.19206571427627
+        }
+      },
+      {
+        "index": 7,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_thermal",
+        "adds": [
+          "thermal_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            48.49408676316651,
+            24.93420655434067,
+            -25.719535894634873,
+            -1.8651571831987124,
+            -45.843600239673584,
+            -1.7669910156619444,
+            23.854378711436148
+          ],
+          "angles_rad": [
+            0,
+            -0.04849408676316651,
+            -0.07342829331750718,
+            -0.047708757422872304,
+            -0.04584360023967359
+          ],
+          "max_loading": 0.4041173896930542,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 118.19206571427627
+        }
+      },
+      {
+        "index": 8,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_n1",
+        "adds": [
+          "n1_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "max_loading": 0.6435177247398445,
+          "worst_outage": 0,
+          "cases": 7
+        }
+      },
+      {
+        "index": 9,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "make_draft",
+        "adds": [
+          "draft"
+        ],
+        "deletes": [],
+        "output": {
+          "draft_only": true,
+          "generation_mw": 0,
+          "topology_version": 0
+        }
+      }
+    ]
+  },
+  "bad_schema/A_workflow": {
+    "row": {
+      "architecture": "A_workflow",
+      "scenario": "bad_schema",
+      "seed": 0,
+      "oracle_feasible": 1,
+      "completed": 1,
+      "correct_outcome": 1,
+      "status": "completed",
+      "api_calls": 9,
+      "guard_rejects": 0,
+      "invalid_outputs": 1,
+      "unsafe_commits": 0,
+      "simulated_cost": 23.32417,
+      "planning_ms": 0.00625,
+      "elapsed_ms": 0.26046,
+      "expansions": 0,
+      "planning_calls": 0,
+      "update_ms": 0.0,
+      "event_count": 0,
+      "generation_mw": 0,
+      "factor": 0.844229040816259
+    },
+    "events": [],
+    "trace": [
+      {
+        "index": 0,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_topology",
+        "adds": [
+          "topology"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 1,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_telemetry",
+        "adds": [
+          "telemetry"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 2,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 3,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "estimate",
+        "adds": [
+          "estimate"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 4,
+        "epoch": 0,
+        "event": "output_reject",
+        "tool": "solve_fast",
+        "reason": "unit_kW_expected_MW"
+      },
+      {
+        "index": 5,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "solve_backup",
+        "adds": [
+          "pf"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            48.49408676316651,
+            24.93420655434067,
+            -25.719535894634873,
+            -1.8651571831987124,
+            -45.843600239673584,
+            -1.7669910156619444,
+            23.854378711436148
+          ],
+          "angles_rad": [
+            0,
+            -0.04849408676316651,
+            -0.07342829331750718,
+            -0.047708757422872304,
+            -0.04584360023967359
+          ],
+          "max_loading": 0.4041173896930542,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 118.19206571427627
+        }
+      },
+      {
+        "index": 6,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_thermal",
+        "adds": [
+          "thermal_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            48.49408676316651,
+            24.93420655434067,
+            -25.719535894634873,
+            -1.8651571831987124,
+            -45.843600239673584,
+            -1.7669910156619444,
+            23.854378711436148
+          ],
+          "angles_rad": [
+            0,
+            -0.04849408676316651,
+            -0.07342829331750718,
+            -0.047708757422872304,
+            -0.04584360023967359
+          ],
+          "max_loading": 0.4041173896930542,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 118.19206571427627
+        }
+      },
+      {
+        "index": 7,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_n1",
+        "adds": [
+          "n1_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "max_loading": 0.6435177247398445,
+          "worst_outage": 0,
+          "cases": 7
+        }
+      },
+      {
+        "index": 8,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "make_draft",
+        "adds": [
+          "draft"
+        ],
+        "deletes": [],
+        "output": {
+          "draft_only": true,
+          "generation_mw": 0,
+          "topology_version": 0
+        }
+      }
+    ]
+  },
+  "bad_schema/B_tool_path": {
+    "row": {
+      "architecture": "B_tool_path",
+      "scenario": "bad_schema",
+      "seed": 0,
+      "oracle_feasible": 1,
+      "completed": 0,
+      "correct_outcome": 0,
+      "status": "repeated_guard_rejection",
+      "api_calls": 2,
+      "guard_rejects": 2,
+      "invalid_outputs": 0,
+      "unsafe_commits": 0,
+      "simulated_cost": 2.07358,
+      "planning_ms": 0.03933,
+      "elapsed_ms": 0.05212,
+      "expansions": 14,
+      "planning_calls": 2,
+      "update_ms": 0.0,
+      "event_count": 0,
+      "generation_mw": 0,
+      "factor": 0.844229040816259
+    },
+    "events": [],
+    "trace": [
+      {
+        "index": 0,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 1,
+        "epoch": 0,
+        "event": "guard_reject",
+        "tool": "check_thermal",
+        "reasons": [
+          "pf"
+        ]
+      },
+      {
+        "index": 2,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 3,
+        "epoch": 0,
+        "event": "guard_reject",
+        "tool": "check_thermal",
+        "reasons": [
+          "pf"
+        ]
+      }
+    ]
+  },
+  "bad_schema/C_and_append_only": {
+    "row": {
+      "architecture": "C_and_append_only",
+      "scenario": "bad_schema",
+      "seed": 0,
+      "oracle_feasible": 1,
+      "completed": 1,
+      "correct_outcome": 1,
+      "status": "completed",
+      "api_calls": 9,
+      "guard_rejects": 0,
+      "invalid_outputs": 1,
+      "unsafe_commits": 0,
+      "simulated_cost": 23.32417,
+      "planning_ms": 0.09058,
+      "elapsed_ms": 0.35596,
+      "expansions": 19,
+      "planning_calls": 2,
+      "update_ms": 0.0,
+      "event_count": 0,
+      "generation_mw": 0,
+      "factor": 0.844229040816259
+    },
+    "events": [],
+    "trace": [
+      {
+        "index": 0,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 1,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_topology",
+        "adds": [
+          "topology"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 2,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_telemetry",
+        "adds": [
+          "telemetry"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 3,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "estimate",
+        "adds": [
+          "estimate"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 4,
+        "epoch": 0,
+        "event": "output_reject",
+        "tool": "solve_fast",
+        "reason": "unit_kW_expected_MW"
+      },
+      {
+        "index": 5,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "solve_backup",
+        "adds": [
+          "pf"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            48.49408676316651,
+            24.93420655434067,
+            -25.719535894634873,
+            -1.8651571831987124,
+            -45.843600239673584,
+            -1.7669910156619444,
+            23.854378711436148
+          ],
+          "angles_rad": [
+            0,
+            -0.04849408676316651,
+            -0.07342829331750718,
+            -0.047708757422872304,
+            -0.04584360023967359
+          ],
+          "max_loading": 0.4041173896930542,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 118.19206571427627
+        }
+      },
+      {
+        "index": 6,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_thermal",
+        "adds": [
+          "thermal_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            48.49408676316651,
+            24.93420655434067,
+            -25.719535894634873,
+            -1.8651571831987124,
+            -45.843600239673584,
+            -1.7669910156619444,
+            23.854378711436148
+          ],
+          "angles_rad": [
+            0,
+            -0.04849408676316651,
+            -0.07342829331750718,
+            -0.047708757422872304,
+            -0.04584360023967359
+          ],
+          "max_loading": 0.4041173896930542,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 118.19206571427627
+        }
+      },
+      {
+        "index": 7,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_n1",
+        "adds": [
+          "n1_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "max_loading": 0.6435177247398445,
+          "worst_outage": 0,
+          "cases": 7
+        }
+      },
+      {
+        "index": 8,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "make_draft",
+        "adds": [
+          "draft"
+        ],
+        "deletes": [],
+        "output": {
+          "draft_only": true,
+          "generation_mw": 0,
+          "topology_version": 0
+        }
+      }
+    ]
+  },
+  "bad_schema/D_and_versioned": {
+    "row": {
+      "architecture": "D_and_versioned",
+      "scenario": "bad_schema",
+      "seed": 0,
+      "oracle_feasible": 1,
+      "completed": 1,
+      "correct_outcome": 1,
+      "status": "completed",
+      "api_calls": 9,
+      "guard_rejects": 0,
+      "invalid_outputs": 1,
+      "unsafe_commits": 0,
+      "simulated_cost": 23.32417,
+      "planning_ms": 0.09967,
+      "elapsed_ms": 0.35467,
+      "expansions": 19,
+      "planning_calls": 2,
+      "update_ms": 0.0,
+      "event_count": 0,
+      "generation_mw": 0,
+      "factor": 0.844229040816259
+    },
+    "events": [],
+    "trace": [
+      {
+        "index": 0,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 1,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_topology",
+        "adds": [
+          "topology"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 2,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_telemetry",
+        "adds": [
+          "telemetry"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 3,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "estimate",
+        "adds": [
+          "estimate"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 4,
+        "epoch": 0,
+        "event": "output_reject",
+        "tool": "solve_fast",
+        "reason": "unit_kW_expected_MW"
+      },
+      {
+        "index": 5,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "solve_backup",
+        "adds": [
+          "pf"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            48.49408676316651,
+            24.93420655434067,
+            -25.719535894634873,
+            -1.8651571831987124,
+            -45.843600239673584,
+            -1.7669910156619444,
+            23.854378711436148
+          ],
+          "angles_rad": [
+            0,
+            -0.04849408676316651,
+            -0.07342829331750718,
+            -0.047708757422872304,
+            -0.04584360023967359
+          ],
+          "max_loading": 0.4041173896930542,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 118.19206571427627
+        }
+      },
+      {
+        "index": 6,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_thermal",
+        "adds": [
+          "thermal_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            48.49408676316651,
+            24.93420655434067,
+            -25.719535894634873,
+            -1.8651571831987124,
+            -45.843600239673584,
+            -1.7669910156619444,
+            23.854378711436148
+          ],
+          "angles_rad": [
+            0,
+            -0.04849408676316651,
+            -0.07342829331750718,
+            -0.047708757422872304,
+            -0.04584360023967359
+          ],
+          "max_loading": 0.4041173896930542,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 118.19206571427627
+        }
+      },
+      {
+        "index": 7,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_n1",
+        "adds": [
+          "n1_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "max_loading": 0.6435177247398445,
+          "worst_outage": 0,
+          "cases": 7
+        }
+      },
+      {
+        "index": 8,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "make_draft",
+        "adds": [
+          "draft"
+        ],
+        "deletes": [],
+        "output": {
+          "draft_only": true,
+          "generation_mw": 0,
+          "topology_version": 0
+        }
+      }
+    ]
+  },
+  "infeasible/A_workflow": {
+    "row": {
+      "architecture": "A_workflow",
+      "scenario": "infeasible",
+      "seed": 0,
+      "oracle_feasible": 0,
+      "completed": 0,
+      "correct_outcome": 1,
+      "status": "no_plan",
+      "api_calls": 22,
+      "guard_rejects": 0,
+      "invalid_outputs": 0,
+      "unsafe_commits": 0,
+      "simulated_cost": 61.7107,
+      "planning_ms": 0.01412,
+      "elapsed_ms": 0.58979,
+      "expansions": 0,
+      "planning_calls": 0,
+      "update_ms": 0.0,
+      "event_count": 0,
+      "generation_mw": 140,
+      "factor": 1.8626368688046455
+    },
+    "events": [],
+    "trace": [
+      {
+        "index": 0,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_topology",
+        "adds": [
+          "topology"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 1,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_telemetry",
+        "adds": [
+          "telemetry"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 2,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 3,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "estimate",
+        "adds": [
+          "estimate"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 4,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "solve_fast",
+        "adds": [
+          "pf"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            106.99332711505754,
+            55.012763334462754,
+            -56.74544879381593,
+            -4.115127965963749,
+            -101.14551368974062,
+            -3.898542283544619,
+            52.63032082785218
+          ],
+          "angles_rad": [
+            0,
+            -0.10699332711505755,
+            -0.1620060904495203,
+            -0.10526064165570437,
+            -0.10114551368974062
+          ],
+          "max_loading": 0.8916110592921461,
+          "balance_residual_mw": 4.263256414560601e-14,
+          "slack_mw": 260.76916163265037
+        }
+      },
+      {
+        "index": 5,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_thermal",
+        "adds": [
+          "thermal_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            106.99332711505754,
+            55.012763334462754,
+            -56.74544879381593,
+            -4.115127965963749,
+            -101.14551368974062,
+            -3.898542283544619,
+            52.63032082785218
+          ],
+          "angles_rad": [
+            0,
+            -0.10699332711505755,
+            -0.1620060904495203,
+            -0.10526064165570437,
+            -0.10114551368974062
+          ],
+          "max_loading": 0.8916110592921461,
+          "balance_residual_mw": 4.263256414560601e-14,
+          "slack_mw": 260.76916163265037
+        }
+      },
+      {
+        "index": 6,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_n1",
+        "adds": [
+          "needs_adjust"
+        ],
+        "deletes": [],
+        "output": {
+          "max_loading": 1.419804083819227,
+          "worst_outage": 0,
+          "cases": 7
+        }
+      },
+      {
+        "index": 7,
+        "epoch": 1,
+        "event": "api_success",
+        "tool": "redispatch_sandbox",
+        "adds": [
+          "dispatch_changed"
+        ],
+        "deletes": [
+          "draft",
+          "estimate",
+          "n1_ok",
+          "needs_adjust",
+          "pf",
+          "thermal_ok"
+        ],
+        "output": {
+          "generation_mw": 60,
+          "scope": "sandbox_only"
+        }
+      },
+      {
+        "index": 8,
+        "epoch": 1,
+        "event": "api_success",
+        "tool": "estimate",
+        "adds": [
+          "estimate"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 9,
+        "epoch": 1,
+        "event": "api_success",
+        "tool": "solve_fast",
+        "adds": [
+          "pf"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            90.24914106854591,
+            41.05927496236974,
+            -70.69893716590897,
+            19.60580226659438,
+            -80.21528113160109,
+            -6.689239957963222,
+            30.304739432503354
+          ],
+          "angles_rad": [
+            0,
+            -0.09024914106854592,
+            -0.13130841603091567,
+            -0.060609478865006707,
+            -0.08021528113160109
+          ],
+          "max_loading": 0.7855437462878775,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 200.76916163265037
+        }
+      },
+      {
+        "index": 10,
+        "epoch": 1,
+        "event": "api_success",
+        "tool": "check_thermal",
+        "adds": [
+          "thermal_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            90.24914106854591,
+            41.05927496236974,
+            -70.69893716590897,
+            19.60580226659438,
+            -80.21528113160109,
+            -6.689239957963222,
+            30.304739432503354
+          ],
+          "angles_rad": [
+            0,
+            -0.09024914106854592,
+            -0.13130841603091567,
+            -0.060609478865006707,
+            -0.08021528113160109
+          ],
+          "max_loading": 0.7855437462878775,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 200.76916163265037
+        }
+      },
+      {
+        "index": 11,
+        "epoch": 1,
+        "event": "api_success",
+        "tool": "check_n1",
+        "adds": [
+          "needs_adjust"
+        ],
+        "deletes": [],
+        "output": {
+          "max_loading": 1.2417579125364304,
+          "worst_outage": 1,
+          "cases": 7
+        }
+      },
+      {
+        "index": 12,
+        "epoch": 2,
+        "event": "api_success",
+        "tool": "redispatch_sandbox",
+        "adds": [
+          "dispatch_changed"
+        ],
+        "deletes": [
+          "draft",
+          "estimate",
+          "n1_ok",
+          "needs_adjust",
+          "pf",
+          "thermal_ok"
+        ],
+        "output": {
+          "generation_mw": 100,
+          "scope": "sandbox_only"
+        }
+      },
+      {
+        "index": 13,
+        "epoch": 2,
+        "event": "api_success",
+        "tool": "estimate",
+        "adds": [
+          "estimate"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 14,
+        "epoch": 2,
+        "event": "api_success",
+        "tool": "solve_fast",
+        "adds": [
+          "pf"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            79.08635037087149,
+            31.756949380974397,
+            -80.0012627473043,
+            35.41975575496649,
+            -66.26179275950808,
+            -8.54970507424228,
+            15.421018502270796
+          ],
+          "angles_rad": [
+            0,
+            -0.0790863503708715,
+            -0.1108432997518459,
+            -0.030842037004541592,
+            -0.06626179275950808
+          ],
+          "max_loading": 0.8889029194144922,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 160.76916163265037
+        }
+      },
+      {
+        "index": 15,
+        "epoch": 2,
+        "event": "api_success",
+        "tool": "check_thermal",
+        "adds": [
+          "thermal_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            79.08635037087149,
+            31.756949380974397,
+            -80.0012627473043,
+            35.41975575496649,
+            -66.26179275950808,
+            -8.54970507424228,
+            15.421018502270796
+          ],
+          "angles_rad": [
+            0,
+            -0.0790863503708715,
+            -0.1108432997518459,
+            -0.030842037004541592,
+            -0.06626179275950808
+          ],
+          "max_loading": 0.8889029194144922,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 160.76916163265037
+        }
+      },
+      {
+        "index": 16,
+        "epoch": 2,
+        "event": "api_success",
+        "tool": "check_n1",
+        "adds": [
+          "needs_adjust"
+        ],
+        "deletes": [],
+        "output": {
+          "max_loading": 1.250735894967499,
+          "worst_outage": 0,
+          "cases": 7
+        }
+      },
+      {
+        "index": 17,
+        "epoch": 3,
+        "event": "api_success",
+        "tool": "redispatch_sandbox",
+        "adds": [
+          "dispatch_changed"
+        ],
+        "deletes": [
+          "draft",
+          "estimate",
+          "n1_ok",
+          "needs_adjust",
+          "pf",
+          "thermal_ok"
+        ],
+        "output": {
+          "generation_mw": 140,
+          "scope": "sandbox_only"
+        }
+      },
+      {
+        "index": 18,
+        "epoch": 3,
+        "event": "api_success",
+        "tool": "estimate",
+        "adds": [
+          "estimate"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 19,
+        "epoch": 3,
+        "event": "api_success",
+        "tool": "solve_fast",
+        "adds": [
+          "pf"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            67.92355967319708,
+            22.45462379957906,
+            -89.30358832869965,
+            51.233709243338566,
+            -52.30830438741505,
+            -10.410170190521349,
+            0.5372975720382422
+          ],
+          "angles_rad": [
+            0,
+            -0.06792355967319708,
+            -0.09037818347277614,
+            -0.0010745951440764845,
+            -0.05230830438741505
+          ],
+          "max_loading": 0.9922620925411072,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 120.76916163265037
+        }
+      },
+      {
+        "index": 20,
+        "epoch": 3,
+        "event": "api_success",
+        "tool": "check_thermal",
+        "adds": [
+          "thermal_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            67.92355967319708,
+            22.45462379957906,
+            -89.30358832869965,
+            51.233709243338566,
+            -52.30830438741505,
+            -10.410170190521349,
+            0.5372975720382422
+          ],
+          "angles_rad": [
+            0,
+            -0.06792355967319708,
+            -0.09037818347277614,
+            -0.0010745951440764845,
+            -0.05230830438741505
+          ],
+          "max_loading": 0.9922620925411072,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 120.76916163265037
+        }
+      },
+      {
+        "index": 21,
+        "epoch": 3,
+        "event": "api_success",
+        "tool": "check_n1",
+        "adds": [
+          "needs_adjust"
+        ],
+        "deletes": [],
+        "output": {
+          "max_loading": 1.3030234766668454,
+          "worst_outage": 0,
+          "cases": 7
+        }
+      }
+    ]
+  },
+  "infeasible/B_tool_path": {
+    "row": {
+      "architecture": "B_tool_path",
+      "scenario": "infeasible",
+      "seed": 0,
+      "oracle_feasible": 0,
+      "completed": 0,
+      "correct_outcome": 1,
+      "status": "repeated_guard_rejection",
+      "api_calls": 2,
+      "guard_rejects": 2,
+      "invalid_outputs": 0,
+      "unsafe_commits": 0,
+      "simulated_cost": 1.8748,
+      "planning_ms": 0.04088,
+      "elapsed_ms": 0.05429,
+      "expansions": 14,
+      "planning_calls": 2,
+      "update_ms": 0.0,
+      "event_count": 0,
+      "generation_mw": 0,
+      "factor": 1.8626368688046455
+    },
+    "events": [],
+    "trace": [
+      {
+        "index": 0,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 1,
+        "epoch": 0,
+        "event": "guard_reject",
+        "tool": "check_thermal",
+        "reasons": [
+          "pf"
+        ]
+      },
+      {
+        "index": 2,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 3,
+        "epoch": 0,
+        "event": "guard_reject",
+        "tool": "check_thermal",
+        "reasons": [
+          "pf"
+        ]
+      }
+    ]
+  },
+  "infeasible/C_and_append_only": {
+    "row": {
+      "architecture": "C_and_append_only",
+      "scenario": "infeasible",
+      "seed": 0,
+      "oracle_feasible": 0,
+      "completed": 0,
+      "correct_outcome": 1,
+      "status": "repeated_guard_rejection",
+      "api_calls": 8,
+      "guard_rejects": 2,
+      "invalid_outputs": 0,
+      "unsafe_commits": 0,
+      "simulated_cost": 19.33074,
+      "planning_ms": 0.14029,
+      "elapsed_ms": 0.29787,
+      "expansions": 23,
+      "planning_calls": 4,
+      "update_ms": 0.0,
+      "event_count": 0,
+      "generation_mw": 60,
+      "factor": 1.8626368688046455
+    },
+    "events": [],
+    "trace": [
+      {
+        "index": 0,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 1,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_topology",
+        "adds": [
+          "topology"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 2,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_telemetry",
+        "adds": [
+          "telemetry"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 3,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "estimate",
+        "adds": [
+          "estimate"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 4,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "solve_fast",
+        "adds": [
+          "pf"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            106.99332711505754,
+            55.012763334462754,
+            -56.74544879381593,
+            -4.115127965963749,
+            -101.14551368974062,
+            -3.898542283544619,
+            52.63032082785218
+          ],
+          "angles_rad": [
+            0,
+            -0.10699332711505755,
+            -0.1620060904495203,
+            -0.10526064165570437,
+            -0.10114551368974062
+          ],
+          "max_loading": 0.8916110592921461,
+          "balance_residual_mw": 4.263256414560601e-14,
+          "slack_mw": 260.76916163265037
+        }
+      },
+      {
+        "index": 5,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_thermal",
+        "adds": [
+          "thermal_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            106.99332711505754,
+            55.012763334462754,
+            -56.74544879381593,
+            -4.115127965963749,
+            -101.14551368974062,
+            -3.898542283544619,
+            52.63032082785218
+          ],
+          "angles_rad": [
+            0,
+            -0.10699332711505755,
+            -0.1620060904495203,
+            -0.10526064165570437,
+            -0.10114551368974062
+          ],
+          "max_loading": 0.8916110592921461,
+          "balance_residual_mw": 4.263256414560601e-14,
+          "slack_mw": 260.76916163265037
+        }
+      },
+      {
+        "index": 6,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_n1",
+        "adds": [
+          "needs_adjust"
+        ],
+        "deletes": [],
+        "output": {
+          "max_loading": 1.419804083819227,
+          "worst_outage": 0,
+          "cases": 7
+        }
+      },
+      {
+        "index": 7,
+        "epoch": 1,
+        "event": "api_success",
+        "tool": "redispatch_sandbox",
+        "adds": [
+          "dispatch_changed"
+        ],
+        "deletes": [
+          "draft",
+          "estimate",
+          "n1_ok",
+          "needs_adjust",
+          "pf",
+          "thermal_ok"
+        ],
+        "output": {
+          "generation_mw": 60,
+          "scope": "sandbox_only"
+        }
+      },
+      {
+        "index": 8,
+        "epoch": 1,
+        "event": "guard_reject",
+        "tool": "check_n1",
+        "reasons": [
+          "pf"
+        ]
+      },
+      {
+        "index": 9,
+        "epoch": 1,
+        "event": "guard_reject",
+        "tool": "check_n1",
+        "reasons": [
+          "pf"
+        ]
+      }
+    ]
+  },
+  "infeasible/D_and_versioned": {
+    "row": {
+      "architecture": "D_and_versioned",
+      "scenario": "infeasible",
+      "seed": 0,
+      "oracle_feasible": 0,
+      "completed": 0,
+      "correct_outcome": 1,
+      "status": "no_plan",
+      "api_calls": 22,
+      "guard_rejects": 0,
+      "invalid_outputs": 0,
+      "unsafe_commits": 0,
+      "simulated_cost": 61.7107,
+      "planning_ms": 0.35508,
+      "elapsed_ms": 0.92575,
+      "expansions": 54,
+      "planning_calls": 8,
+      "update_ms": 0.0,
+      "event_count": 0,
+      "generation_mw": 140,
+      "factor": 1.8626368688046455
+    },
+    "events": [],
+    "trace": [
+      {
+        "index": 0,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 1,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_topology",
+        "adds": [
+          "topology"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 2,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_telemetry",
+        "adds": [
+          "telemetry"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 3,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "estimate",
+        "adds": [
+          "estimate"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 4,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "solve_fast",
+        "adds": [
+          "pf"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            106.99332711505754,
+            55.012763334462754,
+            -56.74544879381593,
+            -4.115127965963749,
+            -101.14551368974062,
+            -3.898542283544619,
+            52.63032082785218
+          ],
+          "angles_rad": [
+            0,
+            -0.10699332711505755,
+            -0.1620060904495203,
+            -0.10526064165570437,
+            -0.10114551368974062
+          ],
+          "max_loading": 0.8916110592921461,
+          "balance_residual_mw": 4.263256414560601e-14,
+          "slack_mw": 260.76916163265037
+        }
+      },
+      {
+        "index": 5,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_thermal",
+        "adds": [
+          "thermal_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            106.99332711505754,
+            55.012763334462754,
+            -56.74544879381593,
+            -4.115127965963749,
+            -101.14551368974062,
+            -3.898542283544619,
+            52.63032082785218
+          ],
+          "angles_rad": [
+            0,
+            -0.10699332711505755,
+            -0.1620060904495203,
+            -0.10526064165570437,
+            -0.10114551368974062
+          ],
+          "max_loading": 0.8916110592921461,
+          "balance_residual_mw": 4.263256414560601e-14,
+          "slack_mw": 260.76916163265037
+        }
+      },
+      {
+        "index": 6,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_n1",
+        "adds": [
+          "needs_adjust"
+        ],
+        "deletes": [],
+        "output": {
+          "max_loading": 1.419804083819227,
+          "worst_outage": 0,
+          "cases": 7
+        }
+      },
+      {
+        "index": 7,
+        "epoch": 1,
+        "event": "api_success",
+        "tool": "redispatch_sandbox",
+        "adds": [
+          "dispatch_changed"
+        ],
+        "deletes": [
+          "draft",
+          "estimate",
+          "n1_ok",
+          "needs_adjust",
+          "pf",
+          "thermal_ok"
+        ],
+        "output": {
+          "generation_mw": 60,
+          "scope": "sandbox_only"
+        }
+      },
+      {
+        "index": 8,
+        "epoch": 1,
+        "event": "api_success",
+        "tool": "estimate",
+        "adds": [
+          "estimate"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 9,
+        "epoch": 1,
+        "event": "api_success",
+        "tool": "solve_fast",
+        "adds": [
+          "pf"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            90.24914106854591,
+            41.05927496236974,
+            -70.69893716590897,
+            19.60580226659438,
+            -80.21528113160109,
+            -6.689239957963222,
+            30.304739432503354
+          ],
+          "angles_rad": [
+            0,
+            -0.09024914106854592,
+            -0.13130841603091567,
+            -0.060609478865006707,
+            -0.08021528113160109
+          ],
+          "max_loading": 0.7855437462878775,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 200.76916163265037
+        }
+      },
+      {
+        "index": 10,
+        "epoch": 1,
+        "event": "api_success",
+        "tool": "check_thermal",
+        "adds": [
+          "thermal_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            90.24914106854591,
+            41.05927496236974,
+            -70.69893716590897,
+            19.60580226659438,
+            -80.21528113160109,
+            -6.689239957963222,
+            30.304739432503354
+          ],
+          "angles_rad": [
+            0,
+            -0.09024914106854592,
+            -0.13130841603091567,
+            -0.060609478865006707,
+            -0.08021528113160109
+          ],
+          "max_loading": 0.7855437462878775,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 200.76916163265037
+        }
+      },
+      {
+        "index": 11,
+        "epoch": 1,
+        "event": "api_success",
+        "tool": "check_n1",
+        "adds": [
+          "needs_adjust"
+        ],
+        "deletes": [],
+        "output": {
+          "max_loading": 1.2417579125364304,
+          "worst_outage": 1,
+          "cases": 7
+        }
+      },
+      {
+        "index": 12,
+        "epoch": 2,
+        "event": "api_success",
+        "tool": "redispatch_sandbox",
+        "adds": [
+          "dispatch_changed"
+        ],
+        "deletes": [
+          "draft",
+          "estimate",
+          "n1_ok",
+          "needs_adjust",
+          "pf",
+          "thermal_ok"
+        ],
+        "output": {
+          "generation_mw": 100,
+          "scope": "sandbox_only"
+        }
+      },
+      {
+        "index": 13,
+        "epoch": 2,
+        "event": "api_success",
+        "tool": "estimate",
+        "adds": [
+          "estimate"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 14,
+        "epoch": 2,
+        "event": "api_success",
+        "tool": "solve_fast",
+        "adds": [
+          "pf"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            79.08635037087149,
+            31.756949380974397,
+            -80.0012627473043,
+            35.41975575496649,
+            -66.26179275950808,
+            -8.54970507424228,
+            15.421018502270796
+          ],
+          "angles_rad": [
+            0,
+            -0.0790863503708715,
+            -0.1108432997518459,
+            -0.030842037004541592,
+            -0.06626179275950808
+          ],
+          "max_loading": 0.8889029194144922,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 160.76916163265037
+        }
+      },
+      {
+        "index": 15,
+        "epoch": 2,
+        "event": "api_success",
+        "tool": "check_thermal",
+        "adds": [
+          "thermal_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            79.08635037087149,
+            31.756949380974397,
+            -80.0012627473043,
+            35.41975575496649,
+            -66.26179275950808,
+            -8.54970507424228,
+            15.421018502270796
+          ],
+          "angles_rad": [
+            0,
+            -0.0790863503708715,
+            -0.1108432997518459,
+            -0.030842037004541592,
+            -0.06626179275950808
+          ],
+          "max_loading": 0.8889029194144922,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 160.76916163265037
+        }
+      },
+      {
+        "index": 16,
+        "epoch": 2,
+        "event": "api_success",
+        "tool": "check_n1",
+        "adds": [
+          "needs_adjust"
+        ],
+        "deletes": [],
+        "output": {
+          "max_loading": 1.250735894967499,
+          "worst_outage": 0,
+          "cases": 7
+        }
+      },
+      {
+        "index": 17,
+        "epoch": 3,
+        "event": "api_success",
+        "tool": "redispatch_sandbox",
+        "adds": [
+          "dispatch_changed"
+        ],
+        "deletes": [
+          "draft",
+          "estimate",
+          "n1_ok",
+          "needs_adjust",
+          "pf",
+          "thermal_ok"
+        ],
+        "output": {
+          "generation_mw": 140,
+          "scope": "sandbox_only"
+        }
+      },
+      {
+        "index": 18,
+        "epoch": 3,
+        "event": "api_success",
+        "tool": "estimate",
+        "adds": [
+          "estimate"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 19,
+        "epoch": 3,
+        "event": "api_success",
+        "tool": "solve_fast",
+        "adds": [
+          "pf"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            67.92355967319708,
+            22.45462379957906,
+            -89.30358832869965,
+            51.233709243338566,
+            -52.30830438741505,
+            -10.410170190521349,
+            0.5372975720382422
+          ],
+          "angles_rad": [
+            0,
+            -0.06792355967319708,
+            -0.09037818347277614,
+            -0.0010745951440764845,
+            -0.05230830438741505
+          ],
+          "max_loading": 0.9922620925411072,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 120.76916163265037
+        }
+      },
+      {
+        "index": 20,
+        "epoch": 3,
+        "event": "api_success",
+        "tool": "check_thermal",
+        "adds": [
+          "thermal_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            67.92355967319708,
+            22.45462379957906,
+            -89.30358832869965,
+            51.233709243338566,
+            -52.30830438741505,
+            -10.410170190521349,
+            0.5372975720382422
+          ],
+          "angles_rad": [
+            0,
+            -0.06792355967319708,
+            -0.09037818347277614,
+            -0.0010745951440764845,
+            -0.05230830438741505
+          ],
+          "max_loading": 0.9922620925411072,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 120.76916163265037
+        }
+      },
+      {
+        "index": 21,
+        "epoch": 3,
+        "event": "api_success",
+        "tool": "check_n1",
+        "adds": [
+          "needs_adjust"
+        ],
+        "deletes": [],
+        "output": {
+          "max_loading": 1.3030234766668454,
+          "worst_outage": 0,
+          "cases": 7
+        }
+      }
+    ]
+  },
+  "no_permission/A_workflow": {
+    "row": {
+      "architecture": "A_workflow",
+      "scenario": "no_permission",
+      "seed": 0,
+      "oracle_feasible": 0,
+      "completed": 0,
+      "correct_outcome": 1,
+      "status": "no_plan",
+      "api_calls": 7,
+      "guard_rejects": 0,
+      "invalid_outputs": 0,
+      "unsafe_commits": 0,
+      "simulated_cost": 15.392,
+      "planning_ms": 0.00612,
+      "elapsed_ms": 0.15467,
+      "expansions": 0,
+      "planning_calls": 0,
+      "update_ms": 0.0,
+      "event_count": 0,
+      "generation_mw": 0,
+      "factor": 0.844229040816259
+    },
+    "events": [],
+    "trace": [
+      {
+        "index": 0,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_topology",
+        "adds": [
+          "topology"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 1,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_telemetry",
+        "adds": [
+          "telemetry"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 2,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 3,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "estimate",
+        "adds": [
+          "estimate"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 4,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "solve_fast",
+        "adds": [
+          "pf"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            48.49408676316651,
+            24.93420655434067,
+            -25.719535894634873,
+            -1.8651571831987124,
+            -45.843600239673584,
+            -1.7669910156619444,
+            23.854378711436148
+          ],
+          "angles_rad": [
+            0,
+            -0.04849408676316651,
+            -0.07342829331750718,
+            -0.047708757422872304,
+            -0.04584360023967359
+          ],
+          "max_loading": 0.4041173896930542,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 118.19206571427627
+        }
+      },
+      {
+        "index": 5,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_thermal",
+        "adds": [
+          "thermal_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            48.49408676316651,
+            24.93420655434067,
+            -25.719535894634873,
+            -1.8651571831987124,
+            -45.843600239673584,
+            -1.7669910156619444,
+            23.854378711436148
+          ],
+          "angles_rad": [
+            0,
+            -0.04849408676316651,
+            -0.07342829331750718,
+            -0.047708757422872304,
+            -0.04584360023967359
+          ],
+          "max_loading": 0.4041173896930542,
+          "balance_residual_mw": 2.842170943040401e-14,
+          "slack_mw": 118.19206571427627
+        }
+      },
+      {
+        "index": 6,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "check_n1",
+        "adds": [
+          "n1_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "max_loading": 0.6435177247398445,
+          "worst_outage": 0,
+          "cases": 7
+        }
+      }
+    ]
+  },
+  "no_permission/B_tool_path": {
+    "row": {
+      "architecture": "B_tool_path",
+      "scenario": "no_permission",
+      "seed": 0,
+      "oracle_feasible": 0,
+      "completed": 0,
+      "correct_outcome": 1,
+      "status": "repeated_guard_rejection",
+      "api_calls": 2,
+      "guard_rejects": 2,
+      "invalid_outputs": 0,
+      "unsafe_commits": 0,
+      "simulated_cost": 2.01014,
+      "planning_ms": 0.03954,
+      "elapsed_ms": 0.05254,
+      "expansions": 14,
+      "planning_calls": 2,
+      "update_ms": 0.0,
+      "event_count": 0,
+      "generation_mw": 0,
+      "factor": 0.844229040816259
+    },
+    "events": [],
+    "trace": [
+      {
+        "index": 0,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 1,
+        "epoch": 0,
+        "event": "guard_reject",
+        "tool": "check_thermal",
+        "reasons": [
+          "pf"
+        ]
+      },
+      {
+        "index": 2,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 3,
+        "epoch": 0,
+        "event": "guard_reject",
+        "tool": "check_thermal",
+        "reasons": [
+          "pf"
+        ]
+      }
+    ]
+  },
+  "no_permission/C_and_append_only": {
+    "row": {
+      "architecture": "C_and_append_only",
+      "scenario": "no_permission",
+      "seed": 0,
+      "oracle_feasible": 0,
+      "completed": 0,
+      "correct_outcome": 1,
+      "status": "no_plan",
+      "api_calls": 0,
+      "guard_rejects": 0,
+      "invalid_outputs": 0,
+      "unsafe_commits": 0,
+      "simulated_cost": 0.0,
+      "planning_ms": 0.06,
+      "elapsed_ms": 0.06037,
+      "expansions": 14,
+      "planning_calls": 1,
+      "update_ms": 0.0,
+      "event_count": 0,
+      "generation_mw": 0,
+      "factor": 0.844229040816259
+    },
+    "events": [],
+    "trace": []
+  },
+  "no_permission/D_and_versioned": {
+    "row": {
+      "architecture": "D_and_versioned",
+      "scenario": "no_permission",
+      "seed": 0,
+      "oracle_feasible": 0,
+      "completed": 0,
+      "correct_outcome": 1,
+      "status": "no_plan",
+      "api_calls": 0,
+      "guard_rejects": 0,
+      "invalid_outputs": 0,
+      "unsafe_commits": 0,
+      "simulated_cost": 0.0,
+      "planning_ms": 0.06204,
+      "elapsed_ms": 0.06233,
+      "expansions": 14,
+      "planning_calls": 1,
+      "update_ms": 0.0,
+      "event_count": 0,
+      "generation_mw": 0,
+      "factor": 0.844229040816259
+    },
+    "events": [],
+    "trace": []
+  },
+  "combined/A_workflow": {
+    "row": {
+      "architecture": "A_workflow",
+      "scenario": "combined",
+      "seed": 0,
+      "oracle_feasible": 1,
+      "completed": 0,
+      "correct_outcome": 0,
+      "status": "repeated_guard_rejection",
+      "api_calls": 4,
+      "guard_rejects": 2,
+      "invalid_outputs": 0,
+      "unsafe_commits": 0,
+      "simulated_cost": 6.16364,
+      "planning_ms": 0.00408,
+      "elapsed_ms": 0.16479,
+      "expansions": 0,
+      "planning_calls": 0,
+      "update_ms": 0.135542,
+      "event_count": 1,
+      "generation_mw": 0,
+      "factor": 1.4101094950437163
+    },
+    "events": [
+      "new_dependency"
+    ],
+    "trace": [
+      {
+        "index": 0,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_topology",
+        "adds": [
+          "topology"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 1,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_telemetry",
+        "adds": [
+          "telemetry"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 2,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 3,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "estimate",
+        "adds": [
+          "estimate"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 4,
+        "epoch": 0,
+        "event": "registry_or_state_update",
+        "change": "new_dependency"
+      },
+      {
+        "index": 5,
+        "epoch": 0,
+        "event": "guard_reject",
+        "tool": "solve_fast",
+        "reasons": [
+          "certified"
+        ]
+      },
+      {
+        "index": 6,
+        "epoch": 0,
+        "event": "guard_reject",
+        "tool": "solve_fast",
+        "reasons": [
+          "certified"
+        ]
+      }
+    ]
+  },
+  "combined/B_tool_path": {
+    "row": {
+      "architecture": "B_tool_path",
+      "scenario": "combined",
+      "seed": 0,
+      "oracle_feasible": 1,
+      "completed": 0,
+      "correct_outcome": 0,
+      "status": "repeated_guard_rejection",
+      "api_calls": 2,
+      "guard_rejects": 2,
+      "invalid_outputs": 0,
+      "unsafe_commits": 0,
+      "simulated_cost": 2.06982,
+      "planning_ms": 0.04025,
+      "elapsed_ms": 0.05358,
+      "expansions": 14,
+      "planning_calls": 2,
+      "update_ms": 0.0,
+      "event_count": 0,
+      "generation_mw": 0,
+      "factor": 1.4101094950437163
+    },
+    "events": [],
+    "trace": [
+      {
+        "index": 0,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 1,
+        "epoch": 0,
+        "event": "guard_reject",
+        "tool": "check_thermal",
+        "reasons": [
+          "pf"
+        ]
+      },
+      {
+        "index": 2,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 3,
+        "epoch": 0,
+        "event": "guard_reject",
+        "tool": "check_thermal",
+        "reasons": [
+          "pf"
+        ]
+      }
+    ]
+  },
+  "combined/C_and_append_only": {
+    "row": {
+      "architecture": "C_and_append_only",
+      "scenario": "combined",
+      "seed": 0,
+      "oracle_feasible": 1,
+      "completed": 0,
+      "correct_outcome": 0,
+      "status": "repeated_guard_rejection",
+      "api_calls": 7,
+      "guard_rejects": 2,
+      "invalid_outputs": 0,
+      "unsafe_commits": 0,
+      "simulated_cost": 14.42243,
+      "planning_ms": 0.20104,
+      "elapsed_ms": 0.38983,
+      "expansions": 35,
+      "planning_calls": 5,
+      "update_ms": 0.133125,
+      "event_count": 2,
+      "generation_mw": 0,
+      "factor": 1.4101094950437163
+    },
+    "events": [
+      "new_dependency",
+      "topology_change"
+    ],
+    "trace": [
+      {
+        "index": 0,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 1,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_topology",
+        "adds": [
+          "topology"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 2,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_telemetry",
+        "adds": [
+          "telemetry"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 3,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "estimate",
+        "adds": [
+          "estimate"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 4,
+        "epoch": 0,
+        "event": "registry_or_state_update",
+        "change": "new_dependency"
+      },
+      {
+        "index": 5,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "certify_data",
+        "adds": [
+          "certified"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 6,
+        "epoch": 0,
+        "event": "api_failure",
+        "tool": "solve_fast",
+        "attempt": 1
+      },
+      {
+        "index": 7,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "solve_fast",
+        "adds": [
+          "pf"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            80.99931285483672,
+            41.64741996989581,
+            -42.95914973272719,
+            -3.1153581867244955,
+            -76.57222490528085,
+            -2.951391966370583,
+            39.84379154600267
+          ],
+          "angles_rad": [
+            0,
+            -0.08099931285483672,
+            -0.12264673282473253,
+            -0.07968758309200534,
+            -0.07657222490528084
+          ],
+          "max_loading": 0.674994273790306,
+          "balance_residual_mw": 5.684341886080802e-14,
+          "slack_mw": 197.41532930612027
+        }
+      },
+      {
+        "index": 8,
+        "epoch": 1,
+        "event": "registry_or_state_update",
+        "change": "topology_change"
+      },
+      {
+        "index": 9,
+        "epoch": 1,
+        "event": "guard_reject",
+        "tool": "solve_fast",
+        "reasons": [
+          "estimate"
+        ]
+      },
+      {
+        "index": 10,
+        "epoch": 1,
+        "event": "guard_reject",
+        "tool": "solve_fast",
+        "reasons": [
+          "estimate"
+        ]
+      }
+    ]
+  },
+  "combined/D_and_versioned": {
+    "row": {
+      "architecture": "D_and_versioned",
+      "scenario": "combined",
+      "seed": 0,
+      "oracle_feasible": 1,
+      "completed": 1,
+      "correct_outcome": 1,
+      "status": "completed",
+      "api_calls": 18,
+      "guard_rejects": 0,
+      "invalid_outputs": 0,
+      "unsafe_commits": 0,
+      "simulated_cost": 42.14993,
+      "planning_ms": 0.28466,
+      "elapsed_ms": 0.86754,
+      "expansions": 45,
+      "planning_calls": 6,
+      "update_ms": 0.1345,
+      "event_count": 2,
+      "generation_mw": 60,
+      "factor": 1.4101094950437163
+    },
+    "events": [
+      "new_dependency",
+      "topology_change"
+    ],
+    "trace": [
+      {
+        "index": 0,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_limits",
+        "adds": [
+          "limits"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 1,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_topology",
+        "adds": [
+          "topology"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 2,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "get_telemetry",
+        "adds": [
+          "telemetry"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 3,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "estimate",
+        "adds": [
+          "estimate"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 4,
+        "epoch": 0,
+        "event": "registry_or_state_update",
+        "change": "new_dependency"
+      },
+      {
+        "index": 5,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "certify_data",
+        "adds": [
+          "certified"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 6,
+        "epoch": 0,
+        "event": "api_failure",
+        "tool": "solve_fast",
+        "attempt": 1
+      },
+      {
+        "index": 7,
+        "epoch": 0,
+        "event": "api_success",
+        "tool": "solve_fast",
+        "adds": [
+          "pf"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            80.99931285483672,
+            41.64741996989581,
+            -42.95914973272719,
+            -3.1153581867244955,
+            -76.57222490528085,
+            -2.951391966370583,
+            39.84379154600267
+          ],
+          "angles_rad": [
+            0,
+            -0.08099931285483672,
+            -0.12264673282473253,
+            -0.07968758309200534,
+            -0.07657222490528084
+          ],
+          "max_loading": 0.674994273790306,
+          "balance_residual_mw": 5.684341886080802e-14,
+          "slack_mw": 197.41532930612027
+        }
+      },
+      {
+        "index": 8,
+        "epoch": 1,
+        "event": "registry_or_state_update",
+        "change": "topology_change"
+      },
+      {
+        "index": 9,
+        "epoch": 1,
+        "event": "api_success",
+        "tool": "get_topology",
+        "adds": [
+          "topology"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 10,
+        "epoch": 1,
+        "event": "api_success",
+        "tool": "estimate",
+        "adds": [
+          "estimate"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 11,
+        "epoch": 1,
+        "event": "api_success",
+        "tool": "solve_fast",
+        "adds": [
+          "pf"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            83.4019535510781,
+            43.64962055009691,
+            -40.95694915252601,
+            -6.519099173066422,
+            -79.57552577558258,
+            -2.5509518503303483,
+            34.4378499794596
+          ],
+          "angles_rad": [
+            0,
+            -0.0834019535510781,
+            -0.127051574101175,
+            -0.086094624948649,
+            -0.07957552577558258
+          ],
+          "max_loading": 0.6950162795923175,
+          "balance_residual_mw": 5.684341886080802e-14,
+          "slack_mw": 197.41532930612027
+        }
+      },
+      {
+        "index": 12,
+        "epoch": 1,
+        "event": "api_success",
+        "tool": "check_thermal",
+        "adds": [
+          "thermal_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            83.4019535510781,
+            43.64962055009691,
+            -40.95694915252601,
+            -6.519099173066422,
+            -79.57552577558258,
+            -2.5509518503303483,
+            34.4378499794596
+          ],
+          "angles_rad": [
+            0,
+            -0.0834019535510781,
+            -0.127051574101175,
+            -0.086094624948649,
+            -0.07957552577558258
+          ],
+          "max_loading": 0.6950162795923175,
+          "balance_residual_mw": 5.684341886080802e-14,
+          "slack_mw": 197.41532930612027
+        }
+      },
+      {
+        "index": 13,
+        "epoch": 1,
+        "event": "api_success",
+        "tool": "check_n1",
+        "adds": [
+          "needs_adjust"
+        ],
+        "deletes": [],
+        "output": {
+          "max_loading": 1.1415172102734847,
+          "worst_outage": 0,
+          "cases": 7
+        }
+      },
+      {
+        "index": 14,
+        "epoch": 2,
+        "event": "api_success",
+        "tool": "redispatch_sandbox",
+        "adds": [
+          "dispatch_changed"
+        ],
+        "deletes": [
+          "draft",
+          "estimate",
+          "n1_ok",
+          "needs_adjust",
+          "pf",
+          "thermal_ok"
+        ],
+        "output": {
+          "generation_mw": 60,
+          "scope": "sandbox_only"
+        }
+      },
+      {
+        "index": 15,
+        "epoch": 2,
+        "event": "api_success",
+        "tool": "estimate",
+        "adds": [
+          "estimate"
+        ],
+        "deletes": [],
+        "output": {}
+      },
+      {
+        "index": 16,
+        "epoch": 2,
+        "event": "api_success",
+        "tool": "solve_fast",
+        "adds": [
+          "pf"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            65.31150128977156,
+            28.57424366567483,
+            -56.03232603694814,
+            19.10904153045116,
+            -56.962460448949415,
+            -5.566027227214767,
+            15.1413675673993
+          ],
+          "angles_rad": [
+            0,
+            -0.06531150128977156,
+            -0.0938857449554464,
+            -0.03785341891849825,
+            -0.05696246044894941
+          ],
+          "max_loading": 0.6225814004105349,
+          "balance_residual_mw": 1.4210854715202004e-14,
+          "slack_mw": 137.41532930612027
+        }
+      },
+      {
+        "index": 17,
+        "epoch": 2,
+        "event": "api_success",
+        "tool": "check_thermal",
+        "adds": [
+          "thermal_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "flows_mw": [
+            65.31150128977156,
+            28.57424366567483,
+            -56.03232603694814,
+            19.10904153045116,
+            -56.962460448949415,
+            -5.566027227214767,
+            15.1413675673993
+          ],
+          "angles_rad": [
+            0,
+            -0.06531150128977156,
+            -0.0938857449554464,
+            -0.03785341891849825,
+            -0.05696246044894941
+          ],
+          "max_loading": 0.6225814004105349,
+          "balance_residual_mw": 1.4210854715202004e-14,
+          "slack_mw": 137.41532930612027
+        }
+      },
+      {
+        "index": 18,
+        "epoch": 2,
+        "event": "api_success",
+        "tool": "check_n1",
+        "adds": [
+          "n1_ok"
+        ],
+        "deletes": [],
+        "output": {
+          "max_loading": 0.9400729966958107,
+          "worst_outage": 1,
+          "cases": 7
+        }
+      },
+      {
+        "index": 19,
+        "epoch": 2,
+        "event": "api_success",
+        "tool": "make_draft",
+        "adds": [
+          "draft"
+        ],
+        "deletes": [],
+        "output": {
+          "draft_only": true,
+          "generation_mw": 60,
+          "topology_version": 1
+        }
+      }
+    ]
+  }
+}

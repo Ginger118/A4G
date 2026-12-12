@@ -1,0 +1,29 @@
+{
+  "checks": [
+    "only the actual A4G Python entry point is recognized",
+    "foreign port owner is preserved",
+    "migrated engineering catalogs cannot be replaced by demo seed",
+    "portable copy leaves another A4G installation running",
+    "preflight and initial snapshot precede stopping the older service",
+    "starting a healthy matching instance twice does not spawn another",
+    "reuse drains the identified second A4G instance",
+    "failed cutover attempts to restore the prior desktop service",
+    "permission failure occurs before any stop signal",
+    "health distinguishes the unified application",
+    "asset index and agent catalog are protected before login",
+    "page / loads on the same origin",
+    "page /?view=assets loads on the same origin",
+    "page /?view=harness loads on the same origin",
+    "page /wave/ loads on the same origin",
+    "built HTML resolves its scripts and styles",
+    "every available catalog entry opens on the same origin",
+    "authenticated composer completes document tool chain",
+    "downloaded Word contains the requested text",
+    "PDF original downloads through the same application",
+    "conversation restores the two document cards",
+    "logout revokes access to document originals"
+  ],
+  "count": 22,
+  "ready_catalog_entries": 19,
+  "scope": "Disposable accounts and ASGI requests; lifecycle decisions use controlled process doubles."
+}

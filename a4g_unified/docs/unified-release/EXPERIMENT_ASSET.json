@@ -1,0 +1,15 @@
+{
+  "title": "序流 A4G 单端口软件资产",
+  "group": "编排与模型对照",
+  "kind": "系统迭代",
+  "date": "2026-12-10",
+  "purpose": "同一回环端口运行对话、智能体、BOS 和软件资产目录，恢复本机资料并支持教学软件包分发。",
+  "research_direction": "账号隔离下的智能体工具调用、实时检索、可恢复运行档案与可携带工程资产",
+  "entry": "系统架构图.html",
+  "evidence": "验证报告.pdf",
+  "work": "@release_work/a4g/a4g_unified",
+  "command": "python3 start.py --open",
+  "url": "http://127.0.0.1:53513/?view=assets",
+  "reproduce_command": ".venv/bin/python verify_runtime_profile.py && .venv/bin/python verify_workbench_assets.py && .venv/bin/python scripts/verify_bos_bundle.py",
+  "scope": "本机档案副本与合成故障测试、两套 BOS 数据、静态资源及进程内 HTTP；当前真实端口验证旧实例。教程与复验命令见操作手册。"
+}

@@ -1,0 +1,86 @@
+{
+  "method": "FastAPI TestClient + Node graph evaluation",
+  "profiles": {
+    "demo": {
+      "authorized": true,
+      "unauthorized_denials": 6,
+      "static_dependencies": 19,
+      "chat_business_catalog": {
+        "source_matches_profile": true,
+        "revision_matches_file": true,
+        "categories": 9,
+        "subcategories": 27,
+        "updated_catalog_visible_on_next_query": true
+      },
+      "field_definitions": 6,
+      "device_models": 2,
+      "rpc_declarations": 3,
+      "graph": {
+        "nodes": 63,
+        "edges": 73,
+        "sites": 4
+      },
+      "source_workbooks": 0,
+      "tables": 11,
+      "table_entity_records": 11,
+      "export_rows": 12,
+      "periods": 48,
+      "study_digest_matches": true,
+      "live_tasks": {
+        "load_peak": "complete",
+        "residual": "complete",
+        "limit_ratio": "missing",
+        "bids": "complete"
+      },
+      "missing_field": true,
+      "batch_recovery": true,
+      "invalid_window_denied": true
+    },
+    "local": {
+      "authorized": true,
+      "unauthorized_denials": 6,
+      "static_dependencies": 19,
+      "chat_business_catalog": {
+        "source_matches_profile": true,
+        "revision_matches_file": true,
+        "categories": 9,
+        "subcategories": 27,
+        "updated_catalog_visible_on_next_query": true
+      },
+      "field_definitions": 2408,
+      "device_models": 42,
+      "rpc_declarations": 1572,
+      "graph": {
+        "nodes": 825,
+        "edges": 1175,
+        "sites": 27
+      },
+      "source_workbooks": 6,
+      "tables": 47,
+      "table_entity_records": 589,
+      "export_rows": 3563,
+      "periods": 8760,
+      "study_digest_matches": true,
+      "live_tasks": {
+        "load_peak": "complete",
+        "residual": "complete",
+        "limit_ratio": "missing",
+        "bids": "complete"
+      },
+      "missing_field": true,
+      "batch_recovery": true,
+      "invalid_window_denied": true
+    }
+  },
+  "source_verification": {
+    "sheets": 47,
+    "exported_rows": 3563,
+    "time_slots": 28005720,
+    "independently_checked_cells": 316175
+  },
+  "study_recomputation": {
+    "same_as_installed": true,
+    "examples": 144,
+    "best_policy": "kes"
+  }
+}

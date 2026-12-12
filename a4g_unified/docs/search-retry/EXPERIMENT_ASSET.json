@@ -1,0 +1,15 @@
+{
+  "title": "A4G 聊天联网追问与来源核验",
+  "group": "编排与模型对照",
+  "kind": "系统迭代",
+  "date": "2026-12-10",
+  "purpose": "在同一普通对话中重试公开查询，区分搜索执行情况和摘要对结论的支持程度。",
+  "research_direction": "用户授权范围内的上下文选择、联网搜索和来源核验",
+  "entry": "系统架构图.html",
+  "evidence": "验证报告.pdf",
+  "work": "@release_work/a4g/a4g_unified",
+  "command": "python3 start.py --open",
+  "url": "http://127.0.0.1:53513/",
+  "reproduce_command": ".venv/bin/python verify_chat_web.py && .venv/bin/python verify_search_providers.py",
+  "scope": "截图双轮问句、临时会话档案、公共搜索与模型替身。在线现场的事实核验需打开原始来源。"
+}

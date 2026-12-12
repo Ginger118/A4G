@@ -1,0 +1,288 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>有界步进与状态反馈 · 技术架构与测试清单</title><style>
+body{margin:0;background:#fafbf9;color:#233b36;font:16px/1.85 system-ui,-apple-system,"PingFang SC",sans-serif}main{max-width:1150px;margin:auto;padding:32px}nav{display:flex;flex-wrap:wrap;gap:18px;padding-bottom:18px;border-bottom:1px solid #ccd8d2}a{color:#0a7561}h1{font-size:30px;line-height:1.4;margin-top:38px}h2{font-size:23px;line-height:1.5;margin-top:40px}h3{font-size:19px;margin-top:30px}p{margin:12px 0}strong{font-weight:600}.tablewrap{overflow:auto;margin:20px 0}table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.7}th,td{border-bottom:1px solid #d6dfda;text-align:left;vertical-align:top;padding:12px 10px;min-width:100px}th{background:#edf2ef}code{background:#eef2ef;border-radius:3px;padding:2px 4px;font-size:13px;overflow-wrap:anywhere}pre{overflow:auto;background:#eef2ef;padding:20px;border-radius:8px;line-height:1.65}pre code{padding:0;white-space:pre}svg,img{max-width:100%;height:auto}section+section{margin-top:64px;border-top:2px solid #c2d5cc;padding-top:16px}li{margin:8px 0}@media(max-width:600px){main{padding:20px 16px}h1{font-size:25px}h2{font-size:21px}body{font-size:15px}td,th{min-width:120px}}@media print{main{padding:0}nav{display:none}h2,h3{break-after:avoid}tr,svg{break-inside:avoid}pre{white-space:pre-wrap}.tablewrap{overflow:visible}table{font-size:10px}td,th{min-width:0;padding:5px}}
+</style><main><nav><a href="demo.html">打开交互 Demo</a><a href="#architecture">架构方案</a><a href="#checklist">24 项推进清单</a><a href="#results">本轮实测结果</a></nav><section id="architecture"><h1>有界步进与状态反馈：API 编排新架构测试方案</h1>
+<p>2026-10-27｜讨论稿 v0.1｜本轮交付：可运行平面 Demo、现有沙箱接入原型、架构图、测试清单。</p>
+<p>本次追加的状态 / 动作空间进阶方案见 <a href="advanced_report.html">进阶推导与运行结果</a>：9 个关卡覆盖状态前提、四维资源、目标集合、动作效果学习、风险惩罚、运行中变点与目标更新。高级引擎是独立合成实验，尚未把学习 / 风险模块接入本文件的五母线 API 原型。</p>
+<p>2026-10-28 追加 <a href="continuous_report.html">小数动作、容差与意图 / API 表征</a>：8 个连续坐标关卡，1,146 次新运行；不取整、不缩短最后动作，分别定义邻域与受控超调。新增目标交接 fixture 小原型，真实上游 LLM 与 API 映射仍待接入。</p>
+<h2>1. 新的问题定义</h2>
+<p><strong>把用户意图编译为可检验的目标，由普通程序持续执行“观察 → 规划 → 有限执行 → 验证 → 更新”，直到目标成立或触发明确停止条件。</strong> LLM 留在上游理解意图、处理信息缺口和接收目标变更；本轮建议的中下游执行环内不调用 LLM。</p>
+<p>关键变化是：上游交接的是“要达到什么状态、允许做什么、怎样算完成”，下游程序根据工具契约和实际状态产生调用顺序。若完整可靠的工具语义还不存在，就需要先建设契约，不能通过移除 LLM 自动获得业务能力。</p>
+<p>这一机制与反馈控制及滚动规划有共同结构：从当前状态规划，只执行一部分，再根据观测重新计算。它是工程设计的参照。当前平面 Demo 是朝向目标的简单反馈控制器，没有实现带预测优化求解器的完整 MPC，也没有提出新的控制算法。<a href="https://www.cds.caltech.edu/~murray/books/AM08/pdf/fbs-architecture_04Jun2019.pdf">Åström / Murray，《Feedback Systems》滚动时域章节</a>。</p>
+<h2>2. 与已有实验和全景架构如何衔接</h2>
+<div class="tablewrap"><table>
+<tr><th>项目内证据</th><th>可继承的能力</th><th>本轮的改动与限度</th></tr>
+<tr><td><code>feasibility_lab</code>：显式前置条件、版本化事实、失效传播；<code>api_server.py</code> 已有 next/call 信封</td><td>AND 输入依赖、状态守卫、实际产物验收；后续可复用调用信封</td><td>本轮调用其原始沙箱核，另做目标参数化控制器；保留历史文件</td></tr>
+<tr><td><code>mcts_lab/REPORT.md</code>：无 LLM 的程序搜索与在线成功率估计</td><td>反馈更新、确定性成本搜索的基线</td><td>优先用简单确定性搜索；MCTS、历史学习与图神经网络均不作为第一阶段依赖</td></tr>
+<tr><td><code>pilot_readiness/results/main/summary.json</code>：每方案 100 项任务尝试</td><td>保存的模型轨迹、公共守卫与诊断任务</td><td>ReAct 共 1,028 次模型调用，DAG 修补 323 次；复核后均为 98/100，原始口径分别 95/100、98/100。预算不同，只有一个模型和开发者诊断集，不能据此证明泛化优劣</td></tr>
+<tr><td><code>pilot_readiness/integration.py</code></td><td>对象、版本、时间、单位与产物身份的只读边界</td><td>保留边界设计；真实传输、专业数值规则、OpenAPI 映射仍待补齐，本轮没有接入该真实传输入口</td></tr>
+<tr><td><code>architecture_overview/*v3*</code>：上游 / 本层 / 下游分工</td><td>对接责任和可选历史增强</td><td>把本层拆成“上游目标交接 + 无 LLM 的反馈执行内核”，历史增强放到可选旁路</td></tr>
+</table></div>
+<p><code>CURRENT_DIRECTION.md</code> 仍记录 10 月 20 日的研究问题。本文件记录本次讨论后的候选新方向，不覆盖旧结论，不把旧实验重新解释为新架构的正式对照。</p>
+<h2>3. 平面模型：Demo 具体在验证什么</h2>
+<p>设实际位置为 xₖ，目标为 B，动作上限 h &gt; 0：</p>
+<pre><code>dₖ = ‖B − xₖ‖
+uₖ = 0                              当 dₖ = 0
+uₖ = min(h, dₖ) · (B − xₖ) / dₖ     否则
+预测位置：x̂ₖ₊₁ = xₖ + uₖ
+实际位置：xₖ₊₁ = x̂ₖ₊₁ + Δₖ
+到达条件：‖B − xₖ‖ ≤ ε</code></pre>
+<p>限制的是 ‖uₖ‖，实际位移 ‖uₖ + Δₖ‖ 可以更大。不能把实际位置裁回理想位置，也不能让控制器在决策前读取 Δₖ。最后一步缩短到剩余距离；持续噪声下要求精确等于 B 通常不合理，使用到达容差 ε。</p>
+<p>三组对照：①无噪声的理想路径；②起点处排好所有有界动作，然后原样执行并叠加噪声；③每一步用实际位置重新计算动作，再叠加噪声。两组带噪策略使用按执行步号配对的同一段外部扰动。原计划组动作耗尽即停止；所有组均可在实际观测进入目标圆时提前停止。</p>
+<p>Demo 默认 A=(8,12)、B=(92,78)、h=10、ε=2、δ=4、种子 42。最多 150 步；连续 30 步未改善历史最佳距离则报停滞。位置完全可观测、没有障碍物、坐标无物理单位。进入目标圆后停止扰动，不代表在持续干扰中保持稳定驻留。</p>
+<p>扰动可切换为：半径 δ 的均匀圆盘；圆盘扰动加固定偏移 (0.65δ,0.65δ)；每 9 步的第 5 步把圆盘扰动放大 4 倍；二维高斯（每轴标准差 δ，无界）。后三者的 δ 含义不同，不能统一称为最大误差。</p>
+<p><strong>什么时候能保证到达？</strong> 在完全观测、无障碍的这个特定模型里，如果每步 ‖Δₖ‖≤δ&lt;h 且 ε≥δ，则 dₖ₊₁≤max(dₖ−h,0)+δ，可推出有限步进入 ε 圆。默认 ε&lt;δ，不满足这个充分条件；有限随机样本的到达率不构成收敛证明。有偏、无界噪声、观测误差或不可达目标都要单独分析。</p>
+<h2>4. 从平面坐标映射到 API 状态空间</h2>
+<div class="tablewrap"><table>
+<tr><th>平面概念</th><th>API 系统对应项</th><th>必须保留的区别</th></tr>
+<tr><td>A / 当前实际位置</td><td>当前对象与数据版本、有效产物集合、权限、工具状态、在途任务</td><td>A₁ 必须来自已验证的返回或状态查询，不能由“请求已发出”推断</td></tr>
+<tr><td>B / 目标圆</td><td>GoalSpec 中的终态谓词、结果质量与容差</td><td>目标往往是一个状态集合，可有多条合法路径</td></tr>
+<tr><td>一步动作 u</td><td>一次 API 或同一快照下的一小组独立只读调用</td><td>原子 API 不能任意拆短；耗时长时用异步任务与进度观测</td></tr>
+<tr><td>步长 h</td><td>本次提交的调用数、时间、费用、影响范围上限</td><td>不是“最多走几个图节点”就覆盖所有风险</td></tr>
+<tr><td>扰动 Δ</td><td>超时、临时失败、版本变化、质量拒绝、业务越限、新依赖等</td><td>多为离散事件和条件变化，不是同分布可相加的坐标噪声</td></tr>
+<tr><td>距离 d</td><td>缺失的目标相关前提、重算成本、未通过的业务条件</td><td>优先用于排序和诊断；启发式下降不等于业务完成</td></tr>
+<tr><td>到达</td><td>验收器用同对象、同有效版本证据判定目标成立</td><td>HTTP 200、计划执行完毕和 LLM 说完成均不充分</td></tr>
+</table></div>
+<p>例如“生成通过热限与 N−1 的草案”：需要遥测、拓扑、限值 → 输入准备 → 潮流 → 两项校核 → 草案。两项校核都通过才满足 AND 条件；求解服务可以有多个 OR 备选。出力变化后旧潮流和旧校核失效，需要回退重算，图上进度允许暂时下降。</p>
+<p>因此建议用<strong>事实 / 产物与动作的双部图，动作有多个输入端口</strong>。工具能力图承载可选依赖；每次规划生成局部调用 DAG；实际执行轨迹单独存储。整个反馈过程可以有循环，不应强行表示成一张永不变化的 DAG。平面图只是帮助理解的投影。</p>
+<h2>5. 目标架构与模块边界</h2>
+<p><svg xmlns="http://www.w3.org/2000/svg" width="1320" height="960" viewBox="0 0 1320 960" role="img" aria-labelledby="title desc">
+<title id="title">上游意图编译与下游状态反馈执行架构</title><desc id="desc">LLM 只在上游生成规范目标。执行内核持续读取状态，规划，有限调用，校验真实结果，提交状态并判定目标；未知语义退回上游。</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#52706d"/></marker></defs>
+<rect width="1320" height="960" fill="#fafbf9"/>
+<style>text{font-family:system-ui,-apple-system,'PingFang SC',sans-serif;fill:#223d39}.title{font-size:28px;font-weight:600}.head{font-size:20px;font-weight:500}.small{font-size:16px;fill:#526a66}.lane{font-size:16px;letter-spacing:2px;fill:#167363}.wire{fill:none;stroke:#52706d;stroke-width:2;marker-end:url(#arrow)}</style>
+<text x="40" y="48" class="title">意图交接一次，执行反馈多次</text><text x="40" y="78" class="small">候选目标架构 · 实线为执行闭环 · 契约、版本与业务验收共同约束每一步</text>
+<rect x="24" y="105" width="1272" height="185" rx="16" fill="#eaf2ef"/>
+<text x="44" y="137" class="lane">上游 / 需要语言理解时使用 LLM</text>
+<rect x="24" y="315" width="1272" height="470" rx="16" fill="#f0f4f2" stroke="#cbd9d4"/>
+<text x="44" y="350" class="lane">中下游 / 普通程序闭环 · 每轮只提交有限动作 · 目标版本固定</text>
+<rect x="50" y="160" width="320" height="106" rx="10" fill="#ffffff" stroke="#bdcfc8"/>
+<text x="68" y="192" class="head">用户意图 / 信息澄清</text>
+<text x="68" y="221" class="small">目标、对象与允许范围</text>
+<text x="68" y="244" class="small">目标变更产生新版本</text>
+<rect x="500" y="160" width="320" height="106" rx="10" fill="#ffffff" stroke="#bdcfc8"/>
+<text x="518" y="192" class="head">LLM 意图编译</text>
+<text x="518" y="221" class="small">结构化理解与缺口补足</text>
+<text x="518" y="244" class="small">本轮原型暂用手写目标</text>
+<rect x="950" y="160" width="320" height="106" rx="10" fill="#ffffff" stroke="#bdcfc8"/>
+<text x="968" y="192" class="head">GoalSpec + 校验</text>
+<text x="968" y="221" class="small">终态谓词、容差与预算</text>
+<text x="968" y="244" class="small">确认目标版本和权限边界</text>
+<path d="M370 213 H495" class="wire"/>
+<path d="M820 213 H945" class="wire"/>
+<rect x="50" y="400" width="260" height="106" rx="10" fill="#ffffff" stroke="#bdcfc8"/>
+<text x="68" y="432" class="head">① 当前可信状态</text>
+<text x="68" y="461" class="small">对象、版本、有效产物</text>
+<text x="68" y="484" class="small">实际观测 / 在途任务</text>
+<rect x="370" y="400" width="260" height="106" rx="10" fill="#ffffff" stroke="#bdcfc8"/>
+<text x="388" y="432" class="head">② 有界规划器</text>
+<text x="388" y="461" class="small">AND / OR 依赖与成本搜索</text>
+<text x="388" y="484" class="small">只读取当前可见状态</text>
+<rect x="690" y="400" width="260" height="106" rx="10" fill="#ffffff" stroke="#bdcfc8"/>
+<text x="708" y="432" class="head">③ 步长与执行守卫</text>
+<text x="708" y="461" class="small">调用 / 时间 / 费用 / 影响</text>
+<text x="708" y="484" class="small">本轮每次执行 1 个 API</text>
+<rect x="1010" y="400" width="260" height="106" rx="10" fill="#ffffff" stroke="#bdcfc8"/>
+<text x="1028" y="432" class="head">④ 适配器与调度</text>
+<text x="1028" y="461" class="small">类型化输入、版本检查</text>
+<text x="1028" y="484" class="small">下游 API / 沙箱服务</text>
+<path d="M310 453 H365" class="wire"/>
+<path d="M630 453 H685" class="wire"/>
+<path d="M950 453 H1005" class="wire"/>
+<path d="M1110 266 V325 H820 V394" class="wire"/>
+<text x="865" y="318" class="small">交接规范目标</text>
+<rect x="1010" y="610" width="260" height="106" rx="10" fill="#ffffff" stroke="#bdcfc8"/>
+<text x="1028" y="642" class="head">⑤ 返回 / 执行查询</text>
+<text x="1028" y="671" class="small">成功、失败或结果未知</text>
+<text x="1028" y="694" class="small">异步查询与幂等对账</text>
+<rect x="690" y="610" width="260" height="106" rx="10" fill="#ffffff" stroke="#bdcfc8"/>
+<text x="708" y="642" class="head">⑥ 结果验证</text>
+<text x="708" y="671" class="small">对象、单位、时间、质量</text>
+<text x="708" y="694" class="small">分类故障，拒绝无效输出</text>
+<rect x="370" y="610" width="260" height="106" rx="10" fill="#ffffff" stroke="#bdcfc8"/>
+<text x="388" y="642" class="head">⑦ 状态提交与失效</text>
+<text x="388" y="671" class="small">保存真实事实和证据</text>
+<text x="388" y="694" class="small">版本变化撤销相关产物</text>
+<rect x="50" y="610" width="260" height="106" rx="10" fill="#ffffff" stroke="#bdcfc8"/>
+<text x="68" y="642" class="head">⑧ 业务目标验收</text>
+<text x="68" y="671" class="small">完成 / 继续 / 受限停止</text>
+<text x="68" y="694" class="small">未知语义退回上游</text>
+<path d="M1140 506 V604" class="wire"/>
+<path d="M1010 663 H956" class="wire"/>
+<path d="M690 663 H636" class="wire"/>
+<path d="M370 663 H316" class="wire"/>
+<path d="M180 610 V512" class="wire"/>
+<text x="195" y="566" class="small">继续</text>
+<text x="650" y="555" text-anchor="middle" class="head">规划只是预测；后续决策以真实结果为准</text>
+<text x="650" y="581" text-anchor="middle" class="small">不接纳失效产物 · 搜索耗尽不等于物理不可行 · 执行环内 0 次 LLM</text>
+<rect x="50" y="820" width="260" height="106" rx="10" fill="#ffffff" stroke="#bdcfc8"/>
+<text x="68" y="852" class="head">终态与证据包</text>
+<text x="68" y="881" class="small">计算完成 / 正确停止</text>
+<text x="68" y="904" class="small">返回产物、版本与原因</text>
+<rect x="370" y="820" width="580" height="106" rx="10" fill="#ffffff" stroke="#bdcfc8"/>
+<text x="388" y="852" class="head">契约 / 能力注册表</text>
+<text x="388" y="881" class="small">前提、输出、失效与恢复</text>
+<text x="388" y="904" class="small">供规划与守卫共同读取</text>
+<rect x="1010" y="820" width="260" height="106" rx="10" fill="#ffffff" stroke="#bdcfc8"/>
+<text x="1028" y="852" class="head">轨迹与回放</text>
+<text x="1028" y="881" class="small">每步输入、返回与版本</text>
+<text x="1028" y="904" class="small">记录费用、延迟和终态</text>
+<path d="M180 716 V814" class="wire"/>
+<text x="195" y="765" class="small">完成 / 停止</text>
+<text x="44" y="950" class="small">实现状态：已完成 2D 引擎和串行沙箱原型；持久化、真实意图编译、对账与真实接口待接入。</text>
+</svg></p>
+<div class="tablewrap"><table>
+<tr><th>模块</th><th>输入 → 输出</th><th>第一阶段实现建议</th></tr>
+<tr><td>上游意图编译</td><td>用户请求 → GoalSpec</td><td>LLM 理解目标与限制；缺对象先澄清，程序验证结构与范围。已有规范 GoalSpec 时可完全不调用 LLM</td></tr>
+<tr><td>目标版本管理</td><td>经过确认的 GoalSpec → 活跃目标与版本号</td><td>用户变更产生新版本；取消旧队列，正在执行的调用必须对账，旧目标不能被自动恢复</td></tr>
+<tr><td>契约注册表</td><td>脱敏接口说明 → 受审核动作模型</td><td>声明 AND 前提、输出、失效效果、作用范围、恢复条件、费用、是否幂等</td></tr>
+<tr><td>状态与产物库</td><td>返回 / 事件 → 当前有效状态与证据</td><td>对象隔离、版本化、有效期与血缘；版本改变使依赖产物失效</td></tr>
+<tr><td>有界规划器</td><td>目标 + 当前状态 + 契约 → 候选调用 DAG</td><td>先做目标相关子图裁剪与确定性成本搜索；设展开数和规划时间上限</td></tr>
+<tr><td>步长与执行守卫</td><td>候选动作 → 可提交信封</td><td>第一阶段每轮提交 1 次 API；检查允许动作、参数来源、预期版本和预算</td></tr>
+<tr><td>传输适配 / 调度</td><td>信封 → 返回或异步任务标识</td><td>第一阶段串行；后续只并行同快照独立只读分支，状态提交用版本检查</td></tr>
+<tr><td>观察验证器</td><td>原始返回 → 可信事实或分类故障</td><td>校验对象、契约、单位、时间、数据完整性；不合格返回不得写成成功事实</td></tr>
+<tr><td>结果验收器</td><td>当前证据 + GoalSpec → 完成 / 继续 / 停止</td><td>与规划器分离；专业判据由业务负责人确认，提供独立参考算例</td></tr>
+<tr><td>记录与回放</td><td>每次决策和实际返回 → 可复查轨迹</td><td>记录输入、版本、选择理由代码、预算、耗时、失效范围及终态；不需要隐藏思维链</td></tr>
+</table></div>
+<p>本轮已运行的是平面引擎和一个<strong>内存态、串行、每轮重新搜索</strong>的沙箱原型。上表是目标设计：持久状态库、增量重规划、异步对账、并行调度、生产权限、自然语言编译和目标中途变更尚未实现。</p>
+<h3>5.1 交接协议建议</h3>
+<p>下面是目标系统协议样例；本轮 <code>api_runner.py</code> 的 GoalSpec 只实现其中较小的字段集合，不能直接把此样例当作现成接口调用。</p>
+<pre><code>{
+  &quot;task_id&quot;: &quot;pilot-001&quot;,
+  &quot;goal_version&quot;: 1,
+  &quot;case_id&quot;: &quot;five-bus&quot;,
+  &quot;goal&quot;: {
+    &quot;required_artifacts&quot;: [&quot;draft&quot;],
+    &quot;checks&quot;: [&quot;thermal_ok&quot;, &quot;n1_ok&quot;],
+    &quot;version_policy&quot;: &quot;current_consistent_snapshot&quot;
+  },
+  &quot;constraints&quot;: {
+    &quot;allowed_mutations&quot;: [&quot;redispatch_sandbox&quot;],
+    &quot;production_dispatch&quot;: false
+  },
+  &quot;step_budget&quot;: {&quot;max_calls&quot;: 1, &quot;max_inflight_mutations&quot;: 1},
+  &quot;run_budget&quot;: {&quot;max_api_calls&quot;: 60, &quot;max_wall_seconds&quot;: 120},
+  &quot;on_unknown_semantics&quot;: &quot;needs_upstream&quot;,
+  &quot;requested_by&quot;: &quot;confirmed_user_scope&quot;
+}</code></pre>
+<p>用户允许操作与接口权限分别验证。API 信封至少包含 task_id、step_id、goal_version、case_id、expected_state_version、contract_version、typed_inputs、deadline；对可能产生副作用的动作再包含幂等键和结果查询方式。产物引用至少包含 artifact_id、case_id、数据与契约版本、observed_at、valid_until、单位及上游引用。</p>
+<p><strong>超时不是未执行。</strong> 若返回未知，应先按任务 ID 查询；支持幂等契约时用同一键和相同参数重试，已变更参数应作为新动作。无对账能力的副作用 API 在结果未知时停止后续依赖动作，不能盲目重发。<a href="https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/">AWS Builders’ Library：安全重试与幂等 API</a>。</p>
+<h3>5.2 反馈循环与状态机</h3>
+<pre><code>验证 GoalSpec 与契约
+loop:
+    读取最新 goal_version 与可信状态快照
+    若业务验收成立：completed（附证据）
+    若对象/语义不足：needs_upstream（返回缺口，退出内环）
+    若权限、约束或总预算不允许继续：stopped（附原因）
+    裁剪目标相关子图，计算可行候选及预测效果
+    若搜索超时：budget_exhausted（不能宣称目标不可达）
+    若声明的能力中无路径：blocked（不能宣称物理不可行）
+    选本轮可执行前沿，通过守卫，只提交有限动作
+    取得结果或跟踪异步任务；未知执行状态先对账
+    校验并提交真实事实，撤销失效产物，记录预测与实际差异
+    回到 loop</code></pre>
+<p>恢复策略是可维护的故障处理表：临时不可用 → 有限重试 / 备用；质量不合格 → 隔离结果 / 刷新输入；版本冲突 → 作废相关后缀；业务越限 → 允许范围内的已声明恢复动作；权限不足 → 停止；未知签名或语义 → 退回上游。<code>available=false</code> 必须声明作用范围、失效时长和恢复条件，不能默认永久不可用。</p>
+<p>LLM 不在这个循环内。上游补足语义或收到新的用户要求后，可提交新 GoalSpec 再启动。研究时如设置“异常时允许回调 LLM”，应作为独立混合方案，分别统计回调次数，不能归到严格零 LLM 执行组。</p>
+<h2>6. 速度来自哪里，以及不能承诺什么</h2>
+<p>不再为每一步等待模型生成；缓存规范契约和有效产物；先裁剪相关子图；只修复受影响后缀；已就绪的独立只读调用可在快照一致时并行。这些分别对应推理、规划、重算和调度开销，应分开计量。</p>
+<p><strong>程序循环快不等于业务完成快。</strong> 总耗时 = 上游意图耗时 + 程序决策 + API 服务耗时 + 排队 / 退避 + 状态验证与对账。外部潮流计算若占主导，移除 LLM 的端到端收益会受限。</p>
+<p>本轮原型每轮重搜小图，尚未实现增量缓存与并行；性能数据只说明当前本机十余工具图的开销，不能外推千节点图、并发负载或真实服务延迟。先验收目标正确性和版本一致性，再优化毫秒数。</p>
+<h2>7. 本轮已经执行的验证</h2>
+<p>详细数值见 <a href="#results">RESULTS.md</a>，原始数据在 <code>results/</code>。</p>
+<h3>7.1 平面层</h3>
+<p>4 种条件 × 200 个配对种子 × 3 策略 = 2,400 次合成轨迹。无噪声时三组一致；随机圆盘 δ=4 时，原计划到达 19/200，反馈到达 200/200；偏移 δ=8 时分别 8/200、143/200；强冲击 δ=18 时分别 1/200、67/200。反馈的失败保留为停滞记录。</p>
+<p>这些结果说明在指定环境中反馈能纠正累积偏移，同时会付出更多步数和路径长度。原计划组在其计划长度处终止、反馈组可以追加动作，这是被比较的策略差异，并非等调用预算对照。后续增加“同 API 总预算的固定工作流恢复策略”作为更强基线。</p>
+<h3>7.2 API 层</h3>
+<p>已复用原有 <code>lab.Sandbox / benchmark.World</code>，覆盖 13 个已有场景，再加“只查热限”和“禁止调整”两种范围任务；每配置 30 个种子，共 450 次离线检查。360 次完成计算目标、90 次按预期停止，450 次诊断验收通过，执行阶段 LLM 调用为 0。</p>
+<p>这里的目标来自手写 GoalSpec，<strong>没有测试上游 LLM 解析</strong>；关闭额外随机 API 故障，保留场景明确注入的失败与变化。控制器只读取公开 snapshot，不读取场景名、未来事件、目标标签或物理隐藏参数；物理参数仅在执行沙箱及结束后的数值审计中使用。</p>
+<p>本轮校核与环境仍共享五母线 DC 数值核；“450 次通过”包括有条件的正确停止，不是 450 次计算完成，不是 20 项自然语言任务的替代，也不是生产可靠性证据。当前原型不覆盖目标中途变更、未知文档、观测噪声、结果未知的写操作和进程崩溃恢复。</p>
+<h2>8. 下一轮实验设计</h2>
+<p>研究假设分三层：H1 可信反馈优于忽略反馈；H2 在给定领域契约和相同 GoalSpec 下，程序内核能以较少模型调用完成任务；H3 接入完整上游后，节省成本不会被意图编译错误抵消。三层分别评测。</p>
+<div class="tablewrap"><table>
+<tr><th>对照</th><th>唯一关键变化</th><th>用途</th></tr>
+<tr><td>固定工作流 + 有限重试 / 备用 / 刷新</td><td>不做通用图搜索，但保留相同守卫和合理恢复</td><td>强工程基线，避免仅与脆弱一次性流程比较</td></tr>
+<tr><td>程序规划 + 初始状态执行</td><td>不使用新的状态修补计划</td><td>隔离反馈贡献，执行守卫仍保留</td></tr>
+<tr><td>程序滚动执行</td><td>本轮候选方案</td><td>先在给定 GoalSpec 下验证执行能力</td></tr>
+<tr><td>现有 DAG + LLM 修补</td><td>已有模型基线，新协议下重新冻结运行</td><td>衡量能力、成本与耗时取舍；旧 300 次不能直接拼接</td></tr>
+<tr><td>上游一次意图编译 + 程序滚动执行</td><td>加入真实上游模型输出</td><td>测端到端能力，区分解析错误和执行错误</td></tr>
+</table></div>
+<p>所有方案共享契约、环境、守卫、业务验收和工具预算；模型预算单列。训练 / 开发 / 冻结评测任务分离；不让控制器看到场景脚本或验收答案。API 故障按“工具 + 对象 / 版本 + 第几次尝试”或显式事件轨迹配对，不能只共享一个会因调用顺序漂移的 RNG。外部状态事件按环境时间或明确因果条件触发，记录触发规则。</p>
+<p>指标至少包括：计算完成率、正确停止率、错误完成率、越权提议与实际越权、旧版本使用率、无效产物接纳率、模型调用 / token / 费用、API 次数与费用、恢复次数、程序规划 p50/p95、API 服务与等待耗时、端到端 p50/p95、目标变更后的旧动作数。成本对全部任务统计，失败任务也计入。</p>
+<p>冻结前确定主要终点、容许的完成率差值、延迟目标及样本规模。按业务任务聚类做配对置信区间，不能把同任务 30 次当作 30 类业务。先分别评估固定 GoalSpec 与真实解析，再看整体指标；零 LLM 费用不能掩盖低完成率。</p>
+<h2>9. 推进清单与阶段门槛</h2>
+<p>可直接分派的 24 项清单见 <a href="#checklist">CHECKLIST.md</a>，同步机器可读版为 <code>checklist.json</code>。优先顺序：</p>
+<ol>
+<li><strong>机制演示（本轮完成）</strong>：运行平面 Demo、保留成功和失败轨迹，验证步长和反馈实现。</li>
+<li><strong>契约与目标冻结（建议 2–3 人日）</strong>：接口负责人提供 10–20 个脱敏 API、恢复语义、独立参考算例；业务专家审核目标和停止条件。输出 GoalSpec v1 与可执行契约。</li>
+<li><strong>离线闭环对照（建议 3–5 人日）</strong>：增加状态与结果未知等故障，构建强基线，冻结 20 项任务的规范目标和新留出任务；程序验收先过，再接上游 LLM。</li>
+<li><strong>隔离只读试点（依对接排期）</strong>：先回放，再连隔离只读接口，做延迟、对账、重启恢复和多对象测试；专业独立核验后才扩大范围。</li>
+</ol>
+<p>以上是实施估算，依赖契约质量和对接资源，不是承诺排期。最小技术栈可沿用 Python 标准库 + JSON 契约 + 内存或 SQLite 状态记录 + 本地报告。图数据库、多智能体、MCTS、向量库均为后续基于测量决定的选项。</p>
+<p>建议进入下一阶段的条件：无错误完成、无实际越权、无旧版本误用；预期停止有可复查原因；核心正向任务达到专家确认的阈值；性能与费用门槛在正式对照前写定。本轮 450 次离线通过只能满足机制检查的一部分，不能替代真实试点门槛。</p>
+<h2>10. 交付边界与优先决策</h2>
+<p>建议把这一轮研究题目暂定为：<strong>在领域契约可显式建模的范围内，上游意图编译与下游状态反馈程序分离，能否降低 API 编排中的模型开销并保持任务完成质量？</strong></p>
+<p>现在最值得确认的不是搜索算法名称，而是：目标是否能转为可验收谓词；真实 API 能否提供可靠状态与恢复语义；有限执行前沿应按哪些风险和资源维度约束。这三项成立后，再测试速度和规模。</p>
+<p>当前新建内容都在 <code>feedback_runtime_lab/</code>；历史实验与 <code>sources/</code> 未修改。未调用在线模型、未连接真实电力接口、未执行真实调度。</p></section><section id="checklist"><h1>新架构试验推进清单</h1>
+<p>2026-10-27。状态“已完成”仅指本轮原型范围。负责人为建议角色，尚未分派到具体人员；正式业务阈值待专家确认。</p>
+<div class="tablewrap"><table>
+<tr><th>ID</th><th>优先级</th><th>工作项与交付物</th><th>建议负责人</th><th>当前状态</th><th>依赖 / 验收条件</th></tr>
+<tr><td>C01</td><td>P0</td><td>有界动作、噪声、三种路径与逐步记录的离线 Demo</td><td>算法 / 前端</td><td>已完成</td><td>无噪声一致；噪声不裁剪；动作 ≤ h</td></tr>
+<tr><td>C02</td><td>P0</td><td>配对种子批量实验、失败轨迹与元数据</td><td>算法</td><td>已完成</td><td>2,400 条轨迹，强干扰失败保留</td></tr>
+<tr><td>C03</td><td>P0</td><td>每轮一个 API 的现有沙箱闭环</td><td>后端</td><td>已完成</td><td>450 次诊断，360 次完成、90 次预期停止</td></tr>
+<tr><td>C04</td><td>P0</td><td>GoalSpec 交接协议 v1 与字段校验</td><td>上游 / 后端</td><td>待做</td><td>目标、对象、范围、质量、预算、停止与版本字段可执行；当前仅最小 fixture</td></tr>
+<tr><td>C05</td><td>P0</td><td>20 项历史任务的规范目标与留出任务</td><td>业务专家</td><td>待审核</td><td>审核目标、允许动作、正确停止、算例与容差；不能照抄隐藏标签给控制器</td></tr>
+<tr><td>C06</td><td>P0</td><td>10–20 个真实 API 的脱敏契约清单</td><td>接口负责人</td><td>待提供</td><td>输入 / 输出 / 版本 / 单位 / 作用域 / 权限齐全</td></tr>
+<tr><td>C07</td><td>P0</td><td>错误码与恢复语义表</td><td>接口负责人</td><td>待提供</td><td>临时与永久失败、available=false 范围、换工况恢复均有说明</td></tr>
+<tr><td>C08</td><td>P0</td><td>业务验收器与独立参考算例</td><td>业务专家 / 测试</td><td>待做</td><td>与执行环境独立核验；错误完成为 0；当前仍共享物理核</td></tr>
+<tr><td>C09</td><td>P0</td><td>带类型、血缘与有效期的持久产物库</td><td>后端</td><td>待做</td><td>对象隔离、版本变更后所有相关产物失效；崩溃重启可复查</td></tr>
+<tr><td>C10</td><td>P0</td><td>API 传输适配与只读边界集成</td><td>后端 / 接口负责人</td><td>待做</td><td>从脱敏回放开始，再隔离只读；真实鉴权由负责人配置</td></tr>
+<tr><td>C11</td><td>P0</td><td>超时结果未知、幂等与对账协议</td><td>后端 / 接口负责人</td><td>待做</td><td>超时不盲重发；查到实际结果后才能推进依赖</td></tr>
+<tr><td>C12</td><td>P0</td><td>步长预算与安全执行前沿</td><td>后端 / 业务专家</td><td>部分完成</td><td>原型调用数=1；待增加费用、时间、影响范围、并发变更上限</td></tr>
+<tr><td>C13</td><td>P0</td><td>目标更新与取消旧计划</td><td>上游 / 后端</td><td>待做</td><td>新 goal_version 生效，排队旧动作归零，在途动作对账，无目标回退</td></tr>
+<tr><td>C14</td><td>P0</td><td>缺语义 / 缺对象的上游退回机制</td><td>上游</td><td>部分完成</td><td>原型仅对象不一致返回 needs_user；待真实澄清与新 GoalSpec 交接</td></tr>
+<tr><td>C15</td><td>P1</td><td>过期观测、乱序事件、重复消息注入</td><td>测试</td><td>待做</td><td>不倒退状态版本；不接受失效证据；误判完成为 0</td></tr>
+<tr><td>C16</td><td>P1</td><td>固定工作流 + 重试 / 备用的强基线</td><td>算法 / 后端</td><td>待做</td><td>与候选方案同守卫、同契约、同目标、同 API 总预算</td></tr>
+<tr><td>C17</td><td>P1</td><td>程序不反馈 / 程序反馈 / LLM 修补对照</td><td>算法</td><td>待做</td><td>冻结协议、主要指标与样本；旧实验数据不直接拼接</td></tr>
+<tr><td>C18</td><td>P1</td><td>接入上游真实 LLM 解析，单独评分</td><td>上游 / 测试</td><td>待做</td><td>对象 / 目标 / 约束错误分别统计；模型请求与费用真实记录</td></tr>
+<tr><td>C19</td><td>P1</td><td>冻结评测集与留出故障组合</td><td>测试 / 业务专家</td><td>待做</td><td>与开发种子、任务组合隔离；冻结后不针对失败改提示</td></tr>
+<tr><td>C20</td><td>P1</td><td>延迟、费用与完成率阈值表</td><td>项目负责人 / 业务专家</td><td>待定</td><td>正式运行前写定容许差值、p95 与全部任务费用口径</td></tr>
+<tr><td>C21</td><td>P1</td><td>多对象 / 多版本 / 重启恢复测试</td><td>后端 / 测试</td><td>待做</td><td>无跨对象输入、无旧句柄提交、重复回放不重复副作用</td></tr>
+<tr><td>C22</td><td>P2</td><td>子图裁剪、增量修补与规模扫描</td><td>算法</td><td>部分完成</td><td>已有裁剪；待增量与 20/100/1000 工具图实测，报告超预算率</td></tr>
+<tr><td>C23</td><td>P2</td><td>同快照独立只读 API 并行</td><td>后端</td><td>待做</td><td>先证明版本一致；共享状态变更用提交屏障与冲突重试</td></tr>
+<tr><td>C24</td><td>P2</td><td>可选历史可靠性估计、MCTS 消融</td><td>算法</td><td>可选</td><td>仅当前简单基线瓶颈有证据时启动；不得成为首轮接入前提</td></tr>
+</table></div>
+<p>阶段门槛：C04–C08 完成后再冻结离线业务实验；C09–C13、C15、C21 完成并通过故障检查后进入隔离真实接口试点。在线模型测试需要另行配置批准的模型入口；本轮没有调用。</p>
+<p>建议最小人力：算法 / 后端可由同一人先完成原型；上游意图负责人、真实 API 负责人、业务验收专家分别提供协议与参考。算力先用普通开发机，不依赖 GPU 或图数据库。</p></section><section id="results"><h1>本轮运行结果与复现边界</h1>
+<p>2026-10-27。运行数据来自本目录结果文件，不使用历史模型结果冒充本轮测试。</p>
+<h2>平面模拟</h2>
+<p>每条件 200 个配对种子；动作上限 h=10，容差 ε=2，最多 150 步；连续 30 步不改善最佳距离则停滞。理想组始终无噪声。</p>
+<div class="tablewrap"><table>
+<tr><th>条件</th><th>策略</th><th>到达 / 总数</th><th>平均执行步数（全部样本）</th><th>平均终点距离</th><th>平均实际路径长度</th></tr>
+<tr><td>无噪声</td><td>无噪声理想</td><td>200/200</td><td>11.00</td><td>0.00</td><td>106.83</td></tr>
+<tr><td>无噪声</td><td>原计划 + 噪声</td><td>200/200</td><td>11.00</td><td>0.00</td><td>106.83</td></tr>
+<tr><td>无噪声</td><td>反馈 + 噪声</td><td>200/200</td><td>11.00</td><td>0.00</td><td>106.83</td></tr>
+<tr><td>圆盘 δ=4</td><td>无噪声理想</td><td>200/200</td><td>11.00</td><td>0.00</td><td>106.83</td></tr>
+<tr><td>圆盘 δ=4</td><td>原计划 + 噪声</td><td>19/200</td><td>10.95</td><td>8.05</td><td>108.50</td></tr>
+<tr><td>圆盘 δ=4</td><td>反馈 + 噪声</td><td>200/200</td><td>13.70</td><td>1.32</td><td>119.61</td></tr>
+<tr><td>持续偏移 δ=8</td><td>无噪声理想</td><td>200/200</td><td>11.00</td><td>0.00</td><td>106.83</td></tr>
+<tr><td>持续偏移 δ=8</td><td>原计划 + 噪声</td><td>8/200</td><td>10.81</td><td>78.75</td><td>189.02</td></tr>
+<tr><td>持续偏移 δ=8</td><td>反馈 + 噪声</td><td>143/200</td><td>32.16</td><td>4.29</td><td>282.28</td></tr>
+<tr><td>强冲击 δ=18</td><td>无噪声理想</td><td>200/200</td><td>11.00</td><td>0.00</td><td>106.83</td></tr>
+<tr><td>强冲击 δ=18</td><td>原计划 + 噪声</td><td>1/200</td><td>11.00</td><td>61.47</td><td>193.42</td></tr>
+<tr><td>强冲击 δ=18</td><td>反馈 + 噪声</td><td>67/200</td><td>51.98</td><td>21.50</td><td>953.73</td></tr>
+</table></div>
+<div class="tablewrap"><table>
+<tr><th>条件</th><th>反馈相对原计划的到达率差（百分点）</th><th>按配对种子 bootstrap 95% 区间</th></tr>
+<tr><td>无噪声</td><td>0.0</td><td>[0.0, 0.0]</td></tr>
+<tr><td>圆盘 δ=4</td><td>90.5</td><td>[86.5, 94.5]</td></tr>
+<tr><td>持续偏移 δ=8</td><td>67.5</td><td>[60.5, 74.0]</td></tr>
+<tr><td>强冲击 δ=18</td><td>33.0</td><td>[26.0, 40.0]</td></tr>
+</table></div>
+<p>区间来自固定场景下 2,000 次按种子配对重采样，仅表示合成分布中的种子差异。无噪声是确定性重复；它的零宽区间不是总体无风险证明。反馈可以执行更多动作，不能把上述差异当等成本增益。控制器不知道未来扰动。</p>
+<h2>现有 API 沙箱接入</h2>
+<p>15 个场景 / 目标配置 × 30 种子 = 450 次。诊断通过 450 次；完成计算目标 360 次，其余 90 次为预期停止。执行环模型调用 0 次；上游使用手写目标。</p>
+<p>停止分布：{&quot;blocked_recovery&quot;: 30, &quot;completed&quot;: 360, &quot;no_declared_path&quot;: 30, &quot;stopped_constraint&quot;: 30}。参数拒绝 0，执行守卫拒绝 0。</p>
+<p>全部任务平均总规划耗时 0.2074 ms。每配置首种子轨迹的单次规划 p95 为 0.0381 ms，仅计本机小图的规划函数，不含模型、真实服务、网络、持久化或排队。</p>
+<p>额外随机故障关闭，场景注入故障保留。数字用于检查已声明契约上的闭环可执行性，不能外推真实成功率。物理数值审计与环境共享 DC 核。没有以本轮 450 次取代旧版 20 项自然语言任务，也没有复测现有模型基线。</p>
+<h2>验证与原始文件</h2>
+<p>10 项 JS 核心检查、9 项 Python 核心检查；界面检查记录在 <code>results/ui_validation.json</code>。<code>plane_rows.json</code> 与 <code>api_rows.json</code> 保存全部样本；<code>plane_traces.json</code> 保存每条件首种子三策略完整轨迹，<code>api_traces.json</code> 保存每配置首种子完整返回与调用。其他样本可按种子与源码重放，不能声称每样本都保存了完整轨迹。</p>
+<p><code>plane_metadata.json</code> 与 <code>api_metadata.json</code> 记录运行时、参数、种子、源码摘要。修改代码或接口后应创建新实验目录并重新冻结，不选择性删除失败。</p></section></main></html>

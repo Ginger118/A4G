@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>实体文件夹图谱</title><style>
+:root {color-scheme:light dark;--page:light-dark(#faf9fc,#1e1b25);--card:light-dark(#fff,#292531);--text:light-dark(#292332,#e9e4ef);--soft:light-dark(#675e72,#bfb3cd);--border:light-dark(#dbd7e1,#423c49);--accent:light-dark(#694799,#c8afe9)}
+* {box-sizing:border-box}
+body {font:14px/1.55 system-ui,sans-serif;margin:0;padding:clamp(12px,2vw,28px);color:var(--fg,var(--text));background:var(--surface-page,var(--page))}
+header {border-radius:12px;padding:16px 18px;background:var(--surface-card,var(--card));border:1px solid var(--stroke,var(--border))}
+h1 {margin:0 0 4px;font-size:23px}
+header p,.count {color:var(--fg-muted,var(--soft));margin:0}
+form {display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0}
+input,select,button {font:inherit;border:1px solid var(--stroke,var(--border));border-radius:6px;padding:6px 10px;color:inherit;background:var(--surface-card,var(--card))}
+input {flex:1 1 170px;min-width:0}button,select,summary {cursor:pointer}
+.count {margin-bottom:8px}details {padding-left:12px;border-left:1px solid var(--stroke,var(--border))}
+summary {padding:5px 0}#tree>details {border-left:0;border-bottom:1px solid var(--stroke,var(--border));padding:6px 0}
+details[data-match] {border-left:3px solid var(--accent)}
+dl {display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 15px;margin:3px 0 10px;font-size:13px}dt {color:var(--fg-muted,var(--soft))}dd {margin:0;overflow-wrap:anywhere}
+code {font-family:ui-monospace,monospace;font-size:.94em}a {color:var(--purple,var(--accent))}
+@media(max-width:540px){body{padding:10px}form{gap:5px}dl{gap:5px 8px}}
+</style></head><body data-mode="domain">
+<header><h1>实体文件夹图谱</h1><p>公开合成样例。展开实体或层级，可查看每个字段的定义、单位和来源。</p></header>
+<form><select id="order" aria-label="目录顺序"><option value="domain">实体 → 分层</option><option value="layer">分层 → 实体</option></select>
+<input id="search" type="search" aria-label="搜索样例目录" placeholder="搜索字段、名称或接口">
+<button type="button" data-open="true">全部展开</button><button type="button" data-open="false">全部收起</button></form>
+<p class="count" id="count" aria-live="polite"></p><main id="tree" aria-label="样例目录"></main>
+<script id="records" type="application/json">[{"entity":"样例交流线路","table":"sample_line","field":"id","layer":"L1","key":"interplantACLine.Ontology.lineId","label":"线路编号","unit":null,"comment":"三个虚构线路编号用于跨断面对齐记录。","source":"data/bos_catalog_seed.json","pointer":"/fields/0","operations":[{"id":"sample.line.ReadPower","label":"读取断面有功"},{"id":"sample.line.ReadLimit","label":"读取给定限值"}]},{"entity":"样例交流线路","table":"sample_line","field":"limit_mw","layer":"L1","key":"interplantACLine.Para.lineStaticActivePowerLimit","label":"给定有功限值","unit":"MW","comment":"演示场景为每条线路指定的正数分母。","source":"data/bos_catalog_seed.json","pointer":"/fields/1","adapter_input":"limit_mw","operations":[{"id":"sample.line.ReadLimit","label":"读取给定限值"},{"id":"sample.line.ComputeRatio","label":"计算有功限值比"}]},{"entity":"样例交流线路","table":"sample_line","field":"power_mw","layer":"L2","key":"interplantACLine.State.bus1P","label":"断面有功","unit":"MW","comment":"一个采样时点的带符号有功，正负沿样例定义的线路方向。","source":"data/bos_catalog_seed.json","pointer":"/fields/2","adapter_input":"active_power_mw","operations":[{"id":"sample.line.ReadPower","label":"读取断面有功"},{"id":"sample.line.ComputeRatio","label":"计算有功限值比"}]},{"entity":"样例交流线路","table":"sample_line","field":"ratio_pct","layer":"L3","key":"interplantACLine.Indicator.activePowerLimitRatio","label":"有功限值比","unit":"%","comment":"把同一条线路的有功绝对值除以给定限值并乘一百。","source":"data/bos_catalog_seed.json","pointer":"/fields/3","operations":[{"id":"sample.line.ComputeRatio","label":"计算有功限值比"}]},{"entity":"样例母线","table":"sample_bus","field":"id","layer":"L1","key":"bus.Ontology.sampleNodeId","label":"母线编号","unit":null,"comment":"虚构母线的目录标识。","source":"data/bos_catalog_seed.json","pointer":"/fields/4","operations":[]},{"entity":"样例母线","table":"sample_bus","field":"voltage_kv","layer":"L2","key":"bus.State.sampleVoltageKv","label":"断面电压","unit":"kV","comment":"样例定义的电压幅值；初次启动时无观测。","source":"data/bos_catalog_seed.json","pointer":"/fields/5","operations":[]}]</script><script>
+const records=JSON.parse(document.getElementById('records').textContent);
+const isField=document.body.dataset.mode==='domain';
+const order=document.getElementById('order');
+const search=document.getElementById('search');
+const tree=document.getElementById('tree');
+const layerNames={L1:'L1 · 固定参数',L2:'L2 · 断面状态',L3:'L3 · 派生指标'};
+function node(tag,parent,text){
+  const element=document.createElement(tag);
+  if(text!==undefined)element.textContent=text;
+  if(parent)parent.append(element);
+  return element;
+}
+function folder(parent,title){
+  const el=node('details',parent);
+  node('summary',el,title);
+  return el;
+}
+function pair(list,name,text){
+  node('dt',list,name);
+  return node('dd',list,text);
+}
+function fieldBody(el,row){
+  const dl=node('dl',el);
+  pair(dl,'实体',row.entity);
+  pair(dl,'分类',layerNames[row.layer]);
+  node('code',pair(dl,'字段键'),row.key);
+  node('code',pair(dl,'样例表字段'),row.table+'.'+row.field);
+  if(row.unit)pair(dl,'单位',row.unit);
+  pair(dl,'含义',row.comment);
+  node('code',pair(dl,'定义位置'),row.source+'#'+row.pointer);
+  if(row.operations?.length){
+    const contents=pair(dl,'关联接口');
+    for(const op of row.operations){
+      const holder=node('div',contents);
+      const a=node('a',holder,op.label+' · '+op.id);
+      a.href='/api/reference/bos_action_dictionary/index.html#'+new URLSearchParams({rpc:op.id});
+    }
+  }
+}
+function rpcBody(el,row){
+  const dl=node('dl',el);
+  pair(dl,'用途',row.description);
+  node('code',pair(dl,'接口签名'),row.signature);
+  for(const group of ['input','output']){
+    const box=pair(dl,group==='input'?'输入':'输出');
+    for(const map of row.mapping.filter(x=>x.direction===group)){
+      const entry=node('div',box);
+      node('code',entry,map.port+' → ');
+      const a=node('a',entry,map.field+' · '+map.layer);
+      a.href='/api/reference/bos_domain_dictionary/index.html#'+new URLSearchParams({source:map.source,pointer:map.pointer});
+    }
+  }
+}
+function group(map,key){
+  if(!map.has(key))map.set(key,new Map());
+  return map.get(key);
+}
+function build(){
+  const term=search.value.trim().toLocaleLowerCase();
+  const rows=records.filter(r=>!term||JSON.stringify(r).toLocaleLowerCase().includes(term));
+  const hierarchy=new Map();
+  for(const row of rows){
+    const paths=isField?
+      (order.value==='domain'?[[row.entity,layerNames[row.layer]]]:[[layerNames[row.layer],row.entity]]):
+      (order.value==='domain'?[[row.domain,row.business]]:[...new Set(row.mapping.map(x=>x.layer))].map(layer=>[layerNames[layer],row.business]));
+    for(const [one,two] of paths)group(group(hierarchy,one),two).set(row.key||row.id,row);
+  }
+  tree.replaceChildren();
+  document.getElementById('count').textContent=rows.length+' '+(isField?'个字段':'个接口');
+  const hash=new URLSearchParams(location.hash.slice(1));
+  let target=null;
+  for(const [one,middle] of hierarchy){
+    const branch=folder(tree,one);branch.open=true;
+    for(const [two,entries] of middle){
+      const groupNode=folder(branch,two+' · '+entries.size);groupNode.open=Boolean(term)||middle.size===1;
+      for(const row of entries.values()){
+        const leaf=folder(groupNode,row.label+' · '+(isField?row.field:row.id));
+        if(isField)fieldBody(leaf,row);else rpcBody(leaf,row);
+        const hit=isField?hash.get('source')===row.source&&hash.get('pointer')===row.pointer:hash.get('rpc')===row.id;
+        if(hit&&!target){target=leaf;leaf.open=groupNode.open=branch.open=true;leaf.dataset.match='true'}
+      }
+    }
+  }
+  if(target)target.scrollIntoView({block:'nearest'});
+}
+search.addEventListener('input',build);
+order.addEventListener('change',build);
+window.addEventListener('hashchange',build);
+document.querySelector('form').addEventListener('submit',e=>e.preventDefault());
+document.querySelectorAll('button[data-open]').forEach(b=>b.addEventListener('click',()=>{
+  tree.querySelectorAll('details').forEach(el=>{el.open=b.dataset.open==='true'});
+}));
+build();
+</script></body></html>

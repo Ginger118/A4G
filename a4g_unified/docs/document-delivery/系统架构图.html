@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>A4G · 账号与对话系统架构</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f3f0;color:#262138;font:16px/1.65 system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:44px 22px 72px}header{border-bottom:2px solid #3c2d50;padding-bottom:18px}h1,h2,h3,p{margin:.3em 0}h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.15}h2{margin-top:1.5em;font-size:1.45rem}a{color:#674699}label,output{display:block}textarea{font:inherit;width:100%;padding:12px;border:1px solid #a69bb5;border-radius:8px;background:white;color:inherit}output{font-size:1.2rem;font-weight:650;color:#59358a}.samples,nav{display:flex;gap:.6em;flex-wrap:wrap;margin:.6em 0}button{font:inherit;font-size:.9rem;color:#493166;background:#f8f4ff;border:1px solid #bbb0c9;border-radius:6px;padding:.25em .6em;cursor:pointer}section{margin:1.4em 0}.box{background:white;padding:18px 21px;border:1px solid #dbd6df;border-radius:10px}.routes{display:grid;gap:10px}.routes>div{padding:10px 14px;border-left:4px solid #765b98;background:#f1edf6}.routes p{font-size:.92rem}.wrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:.92rem}td,th{text-align:left;vertical-align:top;border-bottom:1px solid #d8d4db;padding:.6em .8em}th{background:#eae4f0}code{overflow-wrap:anywhere;color:#553c6f;font-size:.88em}summary{cursor:pointer;font-weight:650}small{color:#5b5566}
+</style><main><header><small>序流 A4G / 2026.12.10</small><h1>账号与对话系统架构</h1><nav><a href="http://127.0.0.1:53513/">对话首页</a><a href="http://127.0.0.1:53513/?view=harness">智能体工作台</a><a href="操作手册.md">启动与配置</a><a href="验证报告.pdf">验证报告</a></nav></header>
+<section class="box"><h2 style="margin-top:0">发送前的意图识别</h2><p>直接试写一句话。此页运行发行版前端的分类函数，所有输入只在当前页面计算。</p><label for="prompt">草稿</label><textarea id="prompt" rows="2" maxlength="6000" placeholder="查询数据库最新观测，然后导出 Word"></textarea><div class="samples"><button>聊聊电网</button><button>查询数据库最新观测</button><button>查询最新观测，导出 Word，但不要上传</button></div><output id="prediction" aria-live="polite"></output></section>
+<h2>从输入到结果</h2><section class="box routes"><div><strong>草稿 → 本地预测 → 模式提示</strong><p>结合当前文本、附件类型和上一轮模式。用户可以修改草稿或手动选择；发送动作才会开始服务端处理。</p></div><div><strong>发送 → 意图解析 → 工具选择</strong><p>聊天走流式回答，资料走带来源的 RAG 或实时库查询，工作交给规划器。请求含复合意图时顺序执行查询、生成文件和明确指定的网盘写入。</p></div><div><strong>读取 → 生成 → 回执 → 对话历史</strong><p>每步使用当前账号 ID。数据库返回来源和读取时间；原件与搜索文本分别保存。网盘成功回执挂在文件上，恢复对话时重新读取。</p></div></section>
+<h2>身份认证</h2><section class="box routes"><div><strong>邮箱／手机号 → 图形验证码 → 密码哈希校验 → 会话</strong><p>SQLite 保存规范化标识与账号 ID。验证码单次使用，过期失效；正确旧口令在本次登录升级。密码和会话令牌各有独立的存储方式。</p></div><div><strong>第三方授权 → 回调绑定核验 → 提供方身份 → A4G 会话</strong><p>Google 和 Apple 验签及核验 nonce、受众、签发方和期限。微信由服务器凭授权码向微信取得 openid。绑定流程关联发起浏览器和当时的有效会话。</p></div></section>
+<h2>源码索引</h2><section class="box wrap"><table><thead><tr><th>路径（相对应用根目录）</th><th>关键符号与调用职责</th></tr></thead><tbody>
+<tr><td><code>src/frontend/src/main.tsx<br>src/frontend/src/components/IdentityControls.tsx</code></td><td>AuthScreen、HumanCheck、AccountLinks 分别管理登录注册、验证码、授权入口和已绑定状态。</td></tr>
+<tr><td><code>src/backend/app/accounts.py<br>src/backend/app/storage.py</code></td><td>init 回填标识，verify_human 消费挑战，login 调用 password_verify，create_session 签发 Cookie，actor 校验请求对应的账号。</td></tr>
+<tr><td><code>src/backend/app/social.py</code></td><td>start → claim_flow → exchange → resolve_identity。授权应用、浏览器绑定、第三方主体与 A4G 账号在此关联。</td></tr>
+<tr><td><code>data/composer-intent.json<br>src/frontend/src/components/rag-intent.ts</code></td><td>predictDraft 与 inferMode 综合共享规则和上下文，返回模式、判断状态及理由。</td></tr>
+<tr><td><code>src/frontend/src/components/ChatWorkspace.tsx<br>src/frontend/src/components/HarnessPanel.tsx</code></td><td>对话发送与工作台执行入口均使用草稿预判。主对话处理手动选择、输入法状态、流事件与文件卡片。</td></tr>
+<tr><td><code>src/backend/app/harness/routes.py<br>src/backend/app/harness/service.py<br>src/backend/app/harness/planner.py</code></td><td>resolve 处理分流，submit 创建任务，HarnessPlanner 根据执行状态选择下一步，定时任务共用执行器。</td></tr>
+<tr><td><code>src/backend/app/harness/skills.py<br>src/backend/app/harness/tools.py</code></td><td>catalog、match、load 按需识别和加载技能；注册表提供工具描述与执行函数。</td></tr>
+<tr><td><code>src/backend/app/harness/intent.py<br>src/backend/app/harness/delivery.py<br>src/backend/app/harness/records.py</code></td><td>classify 提取操作，next_step 串联查询／生成／写盘；lookup 每次重新读取当前数据。</td></tr>
+<tr><td><code>src/backend/app/harness/record_sources.py</code></td><td>lookup 匹配账号可见的命名数据源，read 在只读 SQLite 事务内按授权表、列及行范围筛选与计数。</td></tr>
+<tr><td><code>src/backend/app/harness/documents.py<br>src/backend/app/harness/drives.py</code></td><td>draft、persist 生成原件，export 调用 local_put 或 dav_put，再保存成功回执。</td></tr>
+<tr><td><code>src/backend/app/sessions.py<br>src/backend/app/streaming.py<br>src/frontend/src/components/DocumentCards.tsx</code></td><td>任务完成事件或历史查询交付可下载文件、来源和网盘回执，卡片支持再次保存。</td></tr></tbody></table></section>
+<small>可复现实验使用临时账号、合成 BOS 观测及提供方协议替身，详细边界见验证报告。</small></main>
+<script id="engine">(function(){const target={}; (function(exports){"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.opLabels = exports.axisLabels = exports.targetLabels = void 0;
+exports.parseKesGoal = parseKesGoal;
+exports.targetLabels = { space: '空间聚合', time: '时间聚合', spacetime: '时空聚合', all: '全部三个聚合' };
+exports.axisLabels = ['平均限值比', '最大限值比', '越限占比'];
+exports.opLabels = { gte: '≥ 至少', lte: '≤ 至多', gt: '> 大于', lt: '< 小于', eq: '= 等于' };
+const aliases = {
+    '平均限值比': /(?:平均(?:有功)?(?:限值|极限)比(?:值)?|(?:有功)?限值比(?:值)?(?:的)?(?:平均值|均值)|平均值|均值)/g,
+    '最大限值比': /(?:最大(?:有功)?(?:限值|极限)比(?:值)?|(?:有功)?限值比(?:值)?(?:的)?(?:最大值|峰值)|最大值|峰值)/g,
+    '越限占比': /(?:越限|超限)(?:样本)?(?:的)?(?:占比|比例|率)/g,
+};
+const comparatorPattern = /大于等于|小于等于|不大于|不小于|不低于|不高于|不超过|不少于|不多于|不能超过|至少|至多|最多|以上|以下|以内|及以上|及以下|控制在|保持在|升(?:高)?[到至]|提高[到至]|提升[到至]|增加[到至]|增长[到至]|降(?:低)?[到至]|下调[到至]|减少[到至]|减小[到至]|压(?:低)?[到至]|达到|超过|高于|大于|小于|低于|等于|设为|调整[到至]|>=|<=|==|≥|≤|>|<|=/g;
+function comparator(term) {
+    if (term === '控制在' || term === '保持在')
+        return null;
+    if (/^(?:小于等于|不大于|不高于|不超过|不能超过|不多于|至多|最多|及以下|以下|以内|降|下调|减少|减小|压|<=|≤)/.test(term))
+        return 'lte';
+    if (/^(?:大于等于|不小于|不低于|不少于|至少|及以上|以上|升|提高|提升|增加|增长|达到|>=|≥)/.test(term))
+        return 'gte';
+    if (/^(?:小于|低于|<)$/.test(term))
+        return 'lt';
+    if (/^(?:大于|高于|超过|>)$/.test(term))
+        return 'gt';
+    return 'eq';
+}
+// Only the local fixture's aggregate scopes, axes and absolute percentages are executable.
+function parseKesGoal(text) {
+    const input = text.normalize('NFKC').replace(/\s+/g, '').replace(/百分之([+-]?(?:\d+(?:\.\d+)?|\.\d+))/g, '$1%').toLowerCase();
+    if (!input || /^(?:(?:请|帮我)?(?:先)?(?:不要|别|取消|暂停|停止|先别)|别再)/.test(input))
+        return null;
+    if (/解释|是什么意思|是什么|怎么(?:读|理解|计算)|如何(?:理解|计算)|为什么|区别|原理|如何使用|怎么用|如何用/.test(input))
+        return null;
+    const namedPlanner = input.includes('kes');
+    const explicitDemo = /^(?:请|帮我)?(?:开始|启动|运行|播放|展示)(?:全部|本地|时间|空间|时空|聚合|指标|雷达图?)*演示[。！!]*$/.test(input) || /^(?:start|run)(?:local)?demo[.!]*$/.test(input);
+    if (!namedPlanner && !explicitDemo) {
+        // Document/field lookups and requests for reports keep their existing workflow.
+        if (/图表|报告|pdf|csv|字段定义|指标定义|知识库|字段字典|原文|引用来源/.test(input))
+            return null;
+        const hasScope = /聚合|雷达|时间指标|空间指标|时空指标|全部指标|所有指标/.test(input);
+        const hasDomain = /bos|聚合|雷达|指标|限值比|越限占比|电网|母线|电流|电压|功率|线路|断面/.test(input);
+        const hasCondition = /降低|提高|提升|达到|减少|[升降][至到]|控制在|保持在|设为|[以之][上下内]|降幅|增加|压[至到]|不超过|不高于|不低于|至少|至多|小于|大于|等于|低于|高于|[≥≤<>=]|(?:目标|判断|判定).*%/.test(input);
+        const scopeAction = /目标|规划|计算|验证|判断|判定|查询|查验|开始|启动|运行|演示|优化/.test(input);
+        if (!(hasScope && scopeAction) && !(hasDomain && hasCondition))
+            return null;
+    }
+    const result = { text, target: null, axis: null, op: null, threshold: null, issue: null };
+    const fail = (issue) => ({ ...result, issue });
+    if (/不(?:是|要|需|必)|不要|除外|除了|改为|而是|并非|不等于|≠|!=|或(?:者)?|任(?:一|意)|任选|分别/.test(input))
+        return fail('这句话包含排除、选择或多个目标。请给出一个聚合范围、一个指标轴和一个条件。');
+    if (/真实|生产|远程|当前项目|全网|给定项目|指定项目|项目看板|[零一二三四五六七八九十\d]+号线|线路\s*[a-z]?\d|\bl\d{2}\b/i.test(input))
+        return fail('此处支持固定本地算例。指定项目、线路、断面或真实读数需要对应的数据与动作。');
+    if (/百分[点點]|相对|增幅|降幅|比原来|比当前|翻倍|(?:提升|升高|提高|增加|增长|降低|下降|上调|下调|减少|减小)(?:了)?(?:百分之|[+\-]?\d)/.test(input))
+        return fail('当前可以判断绝对目标。请把“变化多少”改为“提高到 60%”或“降到 20%”这样的最终数值。');
+    if (/兆瓦|千瓦|安培|伏特|兆伏安|mw|mvar|kv|kwh|mva|毫秒|小时|分钟/.test(input))
+        return fail('当前三个雷达轴使用百分比。请使用一个受支持的指标轴与百分比条件。');
+    let rest = input.replace(/(?:三维)?状态空间|统合编排/g, '');
+    const scopes = new Set();
+    rest = rest.replace(/时空|空间|时间|全部(?:三个|三类|三项)?(?:聚合|指标)|所有(?:聚合|指标)/g, word => {
+        scopes.add(word === '时空' ? 'spacetime' : word === '空间' ? 'space' : word === '时间' ? 'time' : 'all');
+        return '';
+    });
+    if (scopes.size > 1)
+        return fail('一句话中出现了多个范围。请选一个聚合范围，或明确要求全部三个聚合。');
+    result.target = [...scopes][0] ?? (explicitDemo ? 'all' : null);
+    const axes = new Set();
+    for (const axis of exports.axisLabels) {
+        rest = rest.replace(aliases[axis], () => { axes.add(axis); return ''; });
+    }
+    if (axes.size > 1)
+        return fail('一次只能判定一个指标轴，请分别提交。');
+    result.axis = [...axes][0] ?? null;
+    const values = [];
+    rest = rest.replace(/([+\-]?(?:\d+(?:\.\d+)?|\.\d+))%/g, (_, n) => { values.push(Number(n)); return ''; });
+    if (values.length > 1)
+        return fail('当前只接受一个最终百分比。起始值由本地样本计算，请只写目标值。');
+    if (values.length) {
+        result.threshold = values[0];
+        if (result.threshold < 0 || result.threshold > 150)
+            return fail('本地目标百分比的范围为 0% 到 150%。');
+    }
+    if (/\d|百分之|%/.test(rest))
+        return fail('请用数字和百分号写明一个最终目标，例如 60%。');
+    const ops = new Set();
+    let hasComparison = false;
+    rest = rest.replace(comparatorPattern, term => {
+        hasComparison = true;
+        const op = comparator(term);
+        if (op)
+            ops.add(op);
+        return '';
+    });
+    if (ops.size > 1)
+        return fail('出现了相互冲突的比较方向，请保留一个条件。');
+    result.op = [...ops][0] ?? null;
+    if (result.threshold === null && (hasComparison || /提升|提高|降低|下降|减少|调节|增加/.test(rest)))
+        return fail('请写出最终的百分比和比较方向，例如“越限占比不超过 30%”。');
+    // Keep arbitrary engineering axes and qualifiers out of the built-in three-axis planner.
+    const unparsed = rest.replace(/开始|启动|运行|播放|展示|演示|验证|校验|检查|查验|计算|查询|查看|判断|判定|规划|选用|采用|使用|通过|利用|完成|实现|目标|条件|业务|当前|现在|数值|比值|本地|算例|状态空间|雷达图?|聚合|模型|各个|所有|指标轴|指标|维度|这一|这个|帮我|请把|请将|我希望|我想要?|给我|帮忙|一下|试一下|执行|kes|bos|local|start|run|demo|全部|提升|优化|能否|是否|看看|问题|一个|某个|从|把|将|请|让|对|用|其|的|中|为|值|轴|到|至|[“”‘’"'（）()、,，。.;；:：!?！？]/g, '');
+    if (unparsed)
+        return fail('该目标含有本地算例尚未支持的字段或条件。支持空间、时间、时空聚合的平均限值比、最大限值比和越限占比。');
+    return result;
+}
+})(target);const result={}; (function(exports,require){"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.actionMode = actionMode;
+exports.predictDraft = predictDraft;
+exports.inferMode = inferMode;
+const composer_intent_json_1 = __importDefault(require("../../../../data/composer-intent.json"));
+const kes_goal_1 = require("./kes-goal");
+const modeNames = { 聊天: 'chat', 资料检索: 'upstream', 资料问答: 'upstream', 工作: 'unified' };
+const sourceRequest = /(?:根据|依据|参照|按照|参考|对照|结合|查询|检索|搜索|查一下|只用).{0,24}(?:资料|文档|附件|规范|手册|论文|知识库|原文)|(?:资料|文档|附件|论文|规范|报告|手册)(?:里|中|第.{0,3}页|怎么写|是怎么|写了|提到|规定)|(?:从|在).{0,9}(?:文档|资料|附件|知识库)|(?:引用|找出|查找|标出|摘录).{0,12}(?:原文|出处|来源|条款|片段)|原文|知识库|刚才那份|这份(?:资料|文档|附件|论文)|(?:according to|based on) (?:the |this )?(?:file|document|attachment)/;
+const publicSearch = /(?:联网|上网|网上|网页|互联网上|公开网站).{0,10}(?:搜|查|核实|核查|检索|找)|(?:查|搜|找).{0,12}(?:网页|公开消息|公开新闻|公开资料)|search (?:the )?web/;
+const explanation = /^(?:解释|科普|聊聊|谈谈|讲讲|讲个|讲一个|什么是|什么叫|为什么|为啥|怎么理解|如何理解|怎样理解|如何|怎样|怎么)|(?:是什么|是什么意思|有什么区别|有何区别|有什么用|的原理|怎么理解|如何理解)[呢吗啊?？。！!\s]*$/;
+const social = /^(?:你好(?:呀|啊)?|您好|早上好|下午好|晚上好|谢谢(?:你)?|辛苦了|hi|hello|thanks)[啊呀!！。,.，\s]*$/;
+const workflow = /(?:生成|导出|出具|制作|绘制|画出|创建|输出|写一份).{0,14}(?:报告|图表|曲线|pdf)|(?:开始|运行|启动|执行|播放).{0,12}(?:演示|编排|业务|任务|仿真|潮流计算|kes)|(?:分析|统计|检查|校验|计算|筛选|评估).{0,16}(?:线路|断面|csv|越限|负载率)|(?:查询|读取|录入|更新).{0,12}(?:bos|设备状态)|(?:生成|开始|执行).{0,6}指令规划|(?:generate|export) (?:a |the )?(?:report|chart|pdf)/;
+const continuation = /^(?:(?:那|那么)[，,\s]*)?(?:它|其中|上一个|上一轮|刚才的|上面的|前面那个|接着|继续|然后呢|再说说|还有呢|再举个例子)|^(?:为什么呢|还有吗|再详细点|再详细一点)[?？。！!\s]*$/;
+const patterns = Object.fromEntries(Object.entries(composer_intent_json_1.default).map(([k, v]) => [k, new RegExp(v, k === 'neg' ? 'gi' : 'i')]));
+function actionMode(text) {
+    const positive = text.normalize('NFKC').split(/(?:正文|原文|内容)\s*[:：]/, 1)[0].replace(patterns.neg, '');
+    const clauses = positive.split(/[，,。；;！!\n]|(?:而是|但请|然后请)/).filter(s => !patterns.concept.test(s));
+    const q = clauses.join('，');
+    if (patterns.document.test(q) || patterns.drive.test(q) || /\$[a-z0-9][a-z0-9-]*/i.test(q))
+        return 'unified';
+    if (patterns.database.test(q))
+        return 'upstream';
+    return null;
+}
+function predictDraft(text, hasDocument = false, hasDataset = false, previous = 'chat') {
+    const mode = inferMode(text, hasDocument, hasDataset, previous), q = text.trim();
+    if (!q || /^(?:请|请问|帮我|帮我查|给我|我想|把|根据|查询?|生成|导出|保存到?)$/.test(q))
+        return { mode, confidence: 'pending', reason: '继续输入后判断' };
+    if (mode === 'upstream')
+        return { mode, confidence: 'likely', reason: actionMode(q) === 'upstream' ? '查询后端记录' : '查找资料依据' };
+    if (mode === 'unified')
+        return { mode, confidence: 'likely', reason: '执行操作或生成文件' };
+    return { mode, confidence: explanation.test(q) || social.test(q) ? 'likely' : 'tentative', reason: explanation.test(q) || social.test(q) ? '交流或解释概念' : '暂按普通对话' };
+}
+/** Decide each new turn independently. Only an unresolved follow-up borrows the prior route. */
+function inferMode(text, hasDocument = false, hasDataset = false, previous = 'chat') {
+    const normalized = text.normalize('NFKC').trim().toLowerCase();
+    // A user can abandon a topic without detaching older files from the conversation.
+    const q = normalized.replace(/^.*(?:换个话题|换一个话题|先不(?:用|看|查)(?:这些|这份)?(?:资料|文档|附件))[，,。:：\s]*/, '')
+        .replace(/^(?:请问|麻烦你|请|帮我|给我)\s*/, '');
+    const switchTo = q.match(/^(?:(?:切换(?:到|成|为)?|换到|改用|进入|转到|用)\s*(聊天|资料检索|资料问答|工作)(?:模式)?(?=[，,：:\s]|回答|$)|(聊天|资料检索|资料问答|工作)模式(?=[，,：:\s]|$))/);
+    if (switchTo)
+        return modeNames[switchTo[1] || switchTo[2]];
+    const topic = q.replace(patterns.neg, '').replace(/^(?:继续|接着)[，,。:\s]*/, '');
+    if (/^(?:什么是(?:知识库|资料检索|原文引用)|(?:知识库|资料检索|原文引用)(?:是什么|是什么意思))[?？。!！\s]*$/.test(topic))
+        return 'chat';
+    const action = actionMode(topic);
+    if (action)
+        return action;
+    if (sourceRequest.test(topic))
+        return 'upstream';
+    if (/^(?:它|其中|该(?:条|项|段)|这个(?:结果|数值)|这(?:个|一)?(?:规定|条款)).{0,20}(?:是什么意思|是什么|是多少|怎么算|为什么)[?？。!！\s]*$/.test(q))
+        return previous;
+    if (publicSearch.test(topic) || explanation.test(topic) || social.test(topic))
+        return 'chat';
+    if (workflow.test(topic))
+        return 'unified';
+    if (/(?:规划|目标|达到|聚合|至少|至多|控制在|提高到|降低到|不超过|(?:限值比|占比).{0,20}(?:%|百分之)|运行|用\s*kes|run\s*demo)/.test(topic) && (0, kes_goal_1.parseKesGoal)(topic))
+        return 'unified';
+    if (hasDataset && /分析|检查|报告|计算|画图|统计|汇总/.test(topic))
+        return 'unified';
+    if (/^(?:再查一次|再查一遍|更新后呢|现在呢)[?？。!！\s]*$/.test(q))
+        return previous === 'chat' ? 'chat' : 'upstream';
+    if (continuation.test(q))
+        return previous;
+    if (hasDocument && /概括|总结|摘录|提炼|主要观点|主要内容|出处|条款|作者|在哪一页|(?:限值|比例|额度|上限|阈值|金额|编号|期限|要求|条件|单位)(?:是|有)?(?:多少|什么|哪些)|(?:本合同|本规范|本项目|示例线路|单位制度)/.test(topic))
+        return 'upstream';
+    return 'chat';
+}
+})(result,id=>id.endsWith('.json')?{__esModule:true,default:{
+  "document": "(?:生成|导出|输出|制作|整理成|整理(?:一份|一个)|写(?:一份|个|份)|写成|做(?:成|一份|个)|给我(?:一份|个)|转(?:换)?(?:成|为)|另存为|排成|打包成|create|generate|export|convert|make|draft|write).{0,35}(?:word|docx|pdf|markdown|txt|文档|纪要|简报|说明书)|(?:word|docx|pdf|markdown|txt)\\s*(?:版|格式).{0,8}(?:发我|给我|导出)|(?:出(?:一份|个)|形成).{0,15}(?:简报|文档|纪要)",
+  "drive": "(?:保存|存(?:入|到|进|至|一份)|备份|同步|上传|传到|放(?:入|到)|发到|save|upload|sync).{0,28}(?:网盘|云盘|云端|onedrive|nextcloud|webdav|icloud|dropbox|google\\s*drive|坚果云|百度盘|阿里云盘|drive)|(?:网盘|云盘).{0,8}(?:备份|保存一份)",
+  "database": "(?:数据库|数据表|业务目录|业务分类|字段字典|动作字典|接口目录|接口字典|RPC\\b|观测记录|最新观测|最新读数|任务记录|执行记录|文件记录|库中|库里).{0,55}(?:多少|哪些|最新|最近|查|统计|列|定义|是什|是什么|内容|子项|数量|记录|值|接口|字段|观测|业务)|(?:检索|查询|查看|列出|查一下|查下|查查|取出|读出|统计|搜索|搜一下|告诉我).{0,28}(?:数据库|后端库|资料库中的记录|业务目录|业务分类|字段字典|动作字典|接口目录|接口字典|RPC\\b|最新观测|观测记录|最新读数|执行记录|任务记录|文件记录|BOS.{0,10}(?:字段|读数|观测|接口))|(?:多[少]|几)(?:个|类|项|条).{0,8}(?:业务分类|业务子项|RPC|数据库字段)|(?:BOS|字段).{0,40}(?:最新(?:值|观测|数据)|最近读数)|(?:后台|后端|数据库)(?:里|中)?(?:都有|有|接入了)(?:哪些|什么)(?:表|数据|记录|内容)?|(?:查询|检索|读取|列出|查看|搜索|查一下)(?:外部|业务)?数据源",
+  "concept": "(?:如何|怎么|怎样|为什么|原理|教程|举例说明|如何才能|what is|how (?:can|do|to)).{0,24}(?:生成|导出|上传|同步|保存|接入|网盘|数据库|pdf|word|文档)|(?:什么是|解释一下|介绍一下)\\s*(?:数据库|网盘|word|pdf|webdav)|(?:能不能|是否支持|能否|支持).{0,15}(?:网盘|导出|文档).{0,8}(?:功能|能力|吗|么)[?？。!！\\s]*$",
+  "neg": "(?:不要|不用|不必|无需|别|禁止|暂不|先不|do not|don't|without)\\s*(?:(?:自动|再|帮我|把.{0,12}?)\\s*)?(?:生成|导出|制作|查询|检索|查|上传|保存|同步|存|备份|发到|upload|save|export|generate)[^，,。；;！!\\n]*"
+}
+}:target);window.a4gDraft=result.predictDraft;})();</script><script>
+const box=document.querySelector('#prompt'),out=document.querySelector('#prediction'),names={chat:'聊天',upstream:'资料检索',unified:'工作'};
+function draw(){const r=window.a4gDraft(box.value);out.textContent=r.confidence==='pending'?'继续输入后判断':names[r.mode]+' · '+r.reason}
+let composing=false;box.addEventListener('compositionstart',()=>{composing=true;out.textContent='正在判断意图…'});box.addEventListener('compositionend',()=>{composing=false;draw()});box.addEventListener('input',()=>{if(!composing)draw()});for(const b of document.querySelectorAll('.samples button'))b.onclick=()=>{box.value=b.textContent;draw();box.focus()};draw();
+</script></html>

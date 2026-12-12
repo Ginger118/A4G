@@ -1,0 +1,908 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>A4G · 统一工作台系统架构图</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #142b35;
+        --muted: #435c64;
+        --line: #c9d9da;
+        --accent: #006762;
+        --light: #e6f6f1;
+        --paper: #fff;
+        --bg: #f5f8f6;
+        --nav: #123739;
+        font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        line-height: 1.65;
+      }
+      main,
+      header > div,
+      footer {
+        max-width: 1140px;
+        margin: auto;
+        padding-inline: clamp(16px, 4vw, 48px);
+      }
+      header {
+        background: var(--nav);
+        color: #fff;
+      }
+      header > div {
+        padding-block: 28px 26px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(26px, 4.6vw, 46px);
+        letter-spacing: -0.035em;
+        line-height: 1.2;
+      }
+      h2 {
+        font-size: clamp(21px, 3vw, 30px);
+        line-height: 1.3;
+      }
+      h3 {
+        font-size: 16px;
+      }
+      header p {
+        color: #d4e8e3;
+        margin: 0.5rem 0 1rem;
+      }
+      header nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      header a {
+        color: #e5f6ed;
+        border: 1px solid #77978e;
+        border-radius: 6px;
+        text-decoration: none;
+        padding: 3px 12px;
+      }
+      header a:hover {
+        background: #255053;
+      }
+      header a:focus-visible {
+        outline-color: #f7ca76;
+      }
+      .skip {
+        position: absolute;
+        left: -5000px;
+        background: #fff;
+        color: var(--ink);
+      }
+      .skip:focus {
+        left: 12px;
+        top: 8px;
+        z-index: 5;
+      }
+      main {
+        padding-block: 22px 0;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 175px minmax(0, 1fr);
+        gap: 22px;
+        align-items: start;
+      }
+      .aside,
+      section.panel {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+      }
+      .aside {
+        padding: 9px;
+        position: sticky;
+        top: 12px;
+      }
+      .aside h2 {
+        font-size: 14px;
+        color: var(--muted);
+        padding: 5px 8px;
+      }
+      .tabs {
+        display: grid;
+        gap: 3px;
+      }
+      .tabs button,
+      .branches button {
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--ink);
+        font: inherit;
+        cursor: pointer;
+      }
+      .tabs button {
+        text-align: left;
+        padding: 8px 10px;
+        border-radius: 5px;
+      }
+      .tabs button[aria-selected="true"] {
+        color: var(--accent);
+        background: var(--light);
+        font-weight: 700;
+        border-color: #a4d7c6;
+      }
+      .tabs button:hover,
+      .branches button:hover {
+        background: #edf4f0;
+      }
+      .panel {
+        padding: clamp(14px, 2.5vw, 27px);
+      }
+      .panel > .lead {
+        margin-top: 6px;
+        color: var(--muted);
+      }
+      .branches {
+        display: flex;
+        gap: 7px;
+        flex-wrap: wrap;
+        margin: 20px 0 14px;
+      }
+      .branches button {
+        font-size: 14px;
+        border-color: var(--line);
+        padding: 4px 11px;
+        border-radius: 30px;
+      }
+      .branches button[aria-pressed="true"] {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: white;
+      }
+      button:focus-visible,
+      a:focus-visible,
+      [tabindex]:focus-visible {
+        outline: 3px solid #ae630d;
+        outline-offset: 3px;
+      }
+      .flow {
+        margin: 0 0 12px;
+        padding: 6px 0 4px;
+        list-style: none;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 28px;
+      }
+      .flow li {
+        position: relative;
+        min-width: 0;
+        border-radius: 8px;
+        background: #eff4f3;
+        border: 1px solid #c4d4d0;
+        padding: 12px 11px;
+      }
+      .flow li:last-child {
+        background: #e5f4ed;
+        border-color: #b7d5c3;
+      }
+      .flow li + li:before {
+        content: "";
+        position: absolute;
+        right: calc(100% + 6px);
+        top: 50%;
+        width: 17px;
+        border-top: 2px solid #63857a;
+      }
+      .flow li + li:after {
+        content: "";
+        position: absolute;
+        right: calc(100% + 5px);
+        top: calc(50% - 3px);
+        border: 4px solid transparent;
+        border-right: 0;
+        border-left: 6px solid #63857a;
+      }
+      .flow small {
+        display: block;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .flow strong {
+        display: block;
+        font-size: 15px;
+        margin: 3px 0;
+      }
+      .flow span {
+        display: block;
+        font-size: 13px;
+        line-height: 1.55;
+      }
+      .decision {
+        margin: 4px 0 22px;
+        padding: 8px 12px;
+        border-left: 3px solid #aa792b;
+        background: #fbf7ed;
+        color: #553f1b;
+        font-size: 14px;
+      }
+      .tablebox {
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+        font-size: 13px;
+      }
+      th,
+      td {
+        text-align: left;
+        vertical-align: top;
+        padding: 8px 5px;
+        border-bottom: 1px solid #dce4e1;
+      }
+      thead th {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      th:first-child {
+        width: 47%;
+      }
+      td code {
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+        font-size: 12px;
+        overflow-wrap: anywhere;
+        line-height: 1.45;
+        display: block;
+      }
+      td b {
+        font-size: 12px;
+        font-weight: 550;
+        color: var(--accent);
+        overflow-wrap: anywhere;
+      }
+      .hint,
+      footer {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .hint {
+        margin-top: 12px;
+      }
+      footer {
+        padding-block: 22px;
+      }
+      .printonly {
+        display: none;
+      }
+      @media (max-width: 760px) {
+        .grid {
+          grid-template-columns: 1fr;
+          gap: 10px;
+        }
+        .aside {
+          position: static;
+        }
+        .tabs {
+          display: flex;
+          flex-wrap: wrap;
+        }
+        .tabs button {
+          font-size: 14px;
+          padding: 4px 7px;
+        }
+      }
+      @media (max-width: 540px) {
+        .flow {
+          grid-template-columns: 1fr;
+          gap: 17px;
+        }
+        .flow li + li:before {
+          height: 11px;
+          width: 0;
+          left: 17px;
+          top: -15px;
+          border-top: 0;
+          border-left: 2px solid #63857a;
+        }
+        .flow li + li:after {
+          left: 14px;
+          right: auto;
+          top: -7px;
+          border: 4px solid transparent;
+          border-top: 5px solid #63857a;
+          border-bottom: 0;
+        }
+        th:first-child {
+          width: 48%;
+        }
+        .hint {
+          display: none;
+        }
+      }
+      @media print {
+        header {
+          background: #fff;
+          color: #123739;
+        }
+        header p {
+          color: #435c64;
+        }
+        header nav,
+        .aside,
+        .panel,
+        .skip,
+        .hint {
+          display: none !important;
+        }
+        .grid {
+          display: block;
+        }
+        .printonly {
+          display: block;
+        }
+        .printonly article {
+          break-inside: avoid;
+          margin: 0 0 14px;
+        }
+        .printonly h2 {
+          font-size: 18px;
+        }
+        .printonly p,
+        .printonly li {
+          font-size: 11px;
+        }
+        main,
+        header > div,
+        footer {
+          padding: 8px;
+        }
+        body {
+          background: #fff;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#panel">跳到调用图</a>
+    <header>
+      <div>
+        <h1>A4G 统一工作台 · 系统架构图</h1>
+        <p>从同一端口进入四个工作界面，沿功能路径查看数据经过的判断、执行函数和返回结果。</p>
+        <nav aria-label="本机产品入口">
+          <a href="http://127.0.0.1:53513/">对话首页 ↗</a
+          ><a href="http://127.0.0.1:53513/?view=harness">Harness ↗</a
+          ><a href="http://127.0.0.1:53513/?view=assets">资产工作台 ↗</a
+          ><a href="http://127.0.0.1:53513/wave/">BOS 工作台 ↗</a>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <div class="grid">
+        <aside class="aside">
+          <h2 id="routes-label">功能路径</h2>
+          <div
+            id="tabs"
+            class="tabs"
+            role="tablist"
+            aria-labelledby="routes-label"
+            aria-orientation="vertical"
+          ></div>
+        </aside>
+        <section class="panel" id="panel" role="tabpanel" tabindex="0">
+          <h2 id="title">统一启动与进程切换</h2>
+          <p class="lead" id="desc"></p>
+          <div class="branches" id="branches" role="group" aria-label="切换判断分支"></div>
+          <div aria-live="polite" aria-atomic="true">
+            <ol id="flow" class="flow" aria-label="调用顺序"></ol>
+            <p id="decision" class="decision"></p>
+          </div>
+          <h3>对应源码</h3>
+          <div class="tablebox">
+            <table>
+              <thead>
+                <tr>
+                  <th>文件与入口</th>
+                  <th>职责与调用关系</th>
+                </tr>
+              </thead>
+              <tbody id="code"></tbody>
+            </table>
+          </div>
+          <p class="hint">方向键切换功能路径或判断分支。Home 和 End 跳到首尾，Tab 移动焦点。</p>
+        </section>
+      </div>
+      <div class="printonly" id="print"></div>
+      <noscript><p>交互图需启用本页内置 JavaScript。工作台就绪后，可从页首四个链接进入。</p></noscript>
+    </main>
+    <footer>
+      适用于 2026 年 12 月 10 日统一发行源码。框图描述调用关系；本机服务当前状态以启动器健康检查为准。
+    </footer>
+    <script>
+      "use strict";
+      const paths = [
+        {
+          id: "startup",
+          tab: "启动与进程",
+          title: "统一启动与进程切换",
+          desc: "启动器在同一个交接锁内核对监听者、执行服务预检，再决定复用实例或切换版本。",
+          branches: [
+            [
+              "切换宿主",
+              ["启动命令", "start.py 装入运行模式与后端配置。"],
+              ["预检与停机", "核验路由和档案，向已核实的旧实例发送 SIGTERM。"],
+              ["就绪检查", "排空旧请求后复查档案，启动 run.py 并核对预期构建标识。"],
+              "监听使用 127.0.0.1:53513。健康接口返回符合预期的服务和构建标识后，启动器才报告成功。",
+            ],
+            [
+              "复用当前版本",
+              ["读取现场", "比对服务标识、版本指纹与请求模式。"],
+              ["实例匹配", "当前版本可复用且未要求重启。"],
+              ["返回同一入口", "清理经核实的旧别名端口，按需打开浏览器。"],
+              "旧端口 53514、53522、53524、53525 仅用于识别既有 A4G 进程。",
+            ],
+            [
+              "身份或启动异常",
+              ["发现占用", "读取监听进程的工作目录与具体启动命令。"],
+              ["复核归属", "53513 被未知实例占用时保留监听者并给出错误。"],
+              ["切换失败", "旧版来自另一目录、已被停下且健康接口不可达时，尝试恢复原宿主。"],
+              "回环端口探测和服务预检都在停止已有实例之前执行。恢复动作受原进程归属和服务健康状态约束。",
+            ],
+          ],
+          refs: [
+            ["start.py", "main · environment", "选择启动模式和模型配置，调用 manage。"],
+            [
+              "scripts/local_service.py",
+              "manage · listeners · recognized_command · stop_verified",
+              "凭目录和命令确定归属，停机前重新核对。",
+            ],
+            [
+              "scripts/local_service.py",
+              "preflight · spawn · wait_ready",
+              "临时档案运行 ASGI 预检，单独验证真实子进程的 HTTP 健康响应。",
+            ],
+            ["run.py", "uvicorn", "运行 FastAPI，由统一回环端口承载 API 和静态界面。"],
+          ],
+        },
+        {
+          id: "profile",
+          tab: "档案与恢复",
+          title: "账号、对话和原件随同一档案迁移",
+          desc: "选择器用已提交的数据库内容、文件指纹和选中档案记录判断每一侧是否独立更新。",
+          branches: [
+            [
+              "首次与单边更新",
+              ["识别来源", "桌面主库可用时检查发行原库的历史。"],
+              ["建立快照", "SQLite Backup 随同原件复制，执行 quick_check 与原件摘要核验。"],
+              ["选择目录", "目标未独立更新时采用已校验的新快照，并保存活动目录指针。"],
+              "新机没有旧主库时使用发行本地目录。仅活动档案变化时沿用该档案；源单边变化时保留前代。",
+            ],
+            [
+              "双边分歧",
+              ["对照基准", "读取源、活动档案和初始发行库签名。"],
+              ["检测分歧", "源与活动档案各有新数据或原发行库发生独立变化。"],
+              ["中止切换", "保留活动数据；源与活动档案同时变化时另存候选快照。"],
+              "首次迁移遇到独立业务库也会报错。核对恢复候选前，不会把两套独立账号或任务直接拼接。",
+            ],
+            [
+              "原件异常",
+              ["读取元数据", "定位资产记录指向的原始文件。"],
+              ["比对原件", "检查原件是否存在、相对位置有效及可用摘要一致。"],
+              ["拒绝启用", "校验失败时停止采用此候选。"],
+              "核验在切换活动目录之前进行，已有资料可以按原目录恢复。",
+            ],
+          ],
+          refs: [
+            [
+              "scripts/runtime_profile.py",
+              "choose_runtime · _select · _signature",
+              "在档案锁中检查原库、当前选中目录和源库的提交状态。",
+            ],
+            [
+              "scripts/runtime_profile.py",
+              "_snapshot · _verify_originals · _write_selection",
+              "复制、检查并原子更新档案选择记录。",
+            ],
+            [
+              "scripts/local_service.py",
+              "manage",
+              "停机前初查，排空旧进程后复查，将活动目录传入 AGENT_RUNTIME_DIR。",
+            ],
+            ["verify_runtime_profile.py", "合成 SQLite 回归", "临时目录覆盖 WAL、原件、单边更新与双边冲突。"],
+          ],
+        },
+        {
+          id: "agent",
+          tab: "草稿、Skills 与工具",
+          title: "从草稿提示到可追踪的工具执行",
+          desc: "客户端先给出聊天、工作或资料检索建议。提交后，服务端结合文本、所选资料和可用技能判断执行路径。",
+          branches: [
+            [
+              "草稿与提交",
+              ["本地输入", "predictDraft 调用 inferMode，并结合附件与前一轮方式。"],
+              ["用户发送", "ChatWorkspace 按用户选择或预测准备路由。"],
+              ["服务端决策", "适用时调用 /api/harness/resolve，普通聊天与资料问答沿各自路径处理。"],
+              "发送前的三分类在浏览器执行。明确格式、保存与数据库意图由服务端规则再次解析。",
+            ],
+            [
+              "识别和导入技能",
+              ["安装技能", "导入 SKILL.md 或 ZIP，解析描述与附属资源。"],
+              ["选择技能", "合并项目和账号技能，按显式名称或描述匹配。"],
+              ["规划任务", "在线模式下可尝试语义匹配；按需加载被选技能与资源。"],
+              "模型候选必须是本次已登记且支持隐式选择的技能。无法匹配时恢复普通路由。",
+            ],
+            [
+              "执行与定时任务",
+              ["创建任务", "service.submit 准备运行状态；调度器 tick 处理到期计划。"],
+              ["规划调用", "HarnessPlanner.decide 生成带工具名称与参数的调用。"],
+              ["执行并记录", "Executor.execute 检查用户权限、轮次范围、输入输出及超时，记录事件。"],
+              "本地与已配置 MCP 工具受同一执行边界约束。工具失败会留下结构化失败结果，供本轮规划继续处理。",
+            ],
+          ],
+          refs: [
+            [
+              "src/frontend/src/components/rag-intent.ts",
+              "predictDraft · inferMode",
+              "在浏览器读取文本和附件上下文。",
+            ],
+            ["src/frontend/src/components/ChatWorkspace.tsx", "send", "提交时调用匹配或现有聊天、检索流程。"],
+            [
+              "src/backend/app/harness/routes.py",
+              "build_router · resolve · install",
+              "读取账号和当前文件范围，接收技能导入；save_space 保存资料空间与选定文件的关系。",
+            ],
+            [
+              "src/backend/app/harness/skills.py",
+              "unpack · catalog · match · load",
+              "解析资源、组织目录、匹配任务并加载技能。",
+            ],
+            [
+              "src/backend/app/harness/service.py",
+              "submit · prepare · scheduler · tick",
+              "初始化同一任务服务并处理到期事项。",
+            ],
+            ["src/backend/app/harness/planner.py", "HarnessPlanner.decide", "根据任务状态选择下一步。"],
+            [
+              "src/backend/app/agent/executor.py",
+              "Executor.execute",
+              "从工具注册表取实现，调用本轮范围校验并记录执行结果。",
+            ],
+            [
+              "src/backend/app/harness/tools.py",
+              "registry · validate_scope",
+              "构建工具目录并检查读写操作的范围。",
+            ],
+            [
+              "src/backend/app/harness/mcp.py",
+              "servers · discover · invoke · exchange",
+              "按账号发现已配置的 MCP stdio 服务，列出工具并接收实际结果。",
+            ],
+          ],
+        },
+        {
+          id: "data",
+          tab: "后台资料检索",
+          title: "对话中的后台检索与来源",
+          desc: "从问题识别来源，以当前账号和后端数据范围查询。不同数据源分别处理，检索结果可继续用于生成文档。",
+          branches: [
+            [
+              "查询内部记录",
+              ["解析意图", "意图规则识别“查数据库”等请求；交付规划建立查询步骤。"],
+              ["按类读取", "records.lookup 在事务中检索业务目录、观察、文件或任务等记录。"],
+              ["返回依据", "将命中条数、可展示的字段、来源或修订信息交回任务。"],
+              "涉及用户观测、文件与任务时按账号查询。无匹配可返回空结果，便于调整检索词。",
+            ],
+            [
+              "读取外部数据库",
+              ["指定来源", "从已登记的数据源配置选择命名 SQLite。"],
+              ["按规则读取", "record_sources.read 按配置限表、投影、过滤和返回条数。"],
+              ["更新后重查", "每次查询读取对应数据库，当次回答包含来源和命中情况。"],
+              "配置与权限决定可用的数据集和字段。用户输入作为检索条件，不作为任意 SQL 执行。",
+            ],
+          ],
+          refs: [
+            ["src/backend/app/harness/intent.py", "classify", "读取共享规则，处理否定、内容正文和复合请求。"],
+            [
+              "src/backend/app/harness/delivery.py",
+              "request · setup · next_step",
+              "把数据库、文档、网盘组合请求拆为有序步骤。",
+            ],
+            [
+              "src/backend/app/harness/records.py",
+              "lookup",
+              "为内置记录选择查询；外部命名数据库请求转交 record_sources。",
+            ],
+            [
+              "src/backend/app/harness/record_sources.py",
+              "configured · lookup · read",
+              "根据账号读取登记源，校验允许的字段并执行只读查询。",
+            ],
+          ],
+        },
+        {
+          id: "documents",
+          tab: "文档与网盘",
+          title: "把对话结果交付为文件",
+          desc: "文档写入当前档案的原件存储，聊天回显文件卡片。选择保存目的地时，交付处理器继续执行网盘导出。",
+          branches: [
+            [
+              "生成与回看",
+              ["识别格式", "识别 Word、PDF、Markdown 或纯文本输出意图。"],
+              ["渲染并登记", "draft 生成正文，render 和 persist 生成字节并保存原件与元数据。"],
+              ["对话卡片", "会话恢复时从服务端重新加载卡片，支持预览、下载与保存。"],
+              "没有配置网盘时，仍可从对话卡片下载已生成的文档。",
+            ],
+            [
+              "本地同步目录",
+              ["选定目标", "从当前账号配置的可用网盘中选取同步目录。"],
+              ["写入文件", "local_put 保存文档；处理重复文件和同名冲突。"],
+              ["记录本地回执", "返回本地写入结果；云端同步由相应网盘客户端完成。"],
+              "本地回执证明文件写入了绑定目录。远端同步状态取决于用户的同步客户端。",
+            ],
+            [
+              "WebDAV",
+              ["选定目标", "由服务器读取已配置 WebDAV 连接信息。"],
+              ["导出", "dav_put 发出条件写入，处理重名、摘要核验与有限重试。"],
+              ["回到会话", "返回成功回执或具体失败状态，文件本体保留于当前账号。"],
+              "真实远端验收需要现场可用的服务地址和账号凭据。",
+            ],
+          ],
+          refs: [
+            [
+              "src/backend/app/harness/documents.py",
+              "draft · render · persist",
+              "根据格式生成内容并登记原件和资产。",
+            ],
+            [
+              "src/backend/app/harness/drives.py",
+              "available · choose · export · local_put · dav_put",
+              "按文件归属和授权目标执行具体导出。",
+            ],
+            ["src/backend/app/sessions.py", "_turns", "恢复历次会话、文件和导出结果。"],
+            [
+              "src/frontend/src/components/DocumentCards.tsx",
+              "DocumentCards",
+              "在聊天中显示文档和允许的保存目的地。",
+            ],
+          ],
+        },
+        {
+          id: "views",
+          tab: "资产与 BOS",
+          title: "资产目录与 BOS 断面工作台",
+          desc: "React 资产目录与 BOS 浏览器由同一 FastAPI 宿主提供。受限资产和业务数据使用账号及现场安装范围。",
+          branches: [
+            [
+              "资产工作台",
+              ["查看资产", "SoftwareAssets 请求 /api/workbench-assets。"],
+              ["校验条目", "manifest 读静态清单，allowed 核对账号访问范围，available 检查安装所需文件。"],
+              ["打开视图", "仅返回可访问且可用的入口；asset_path 只解析清单列出的文件。"],
+              "公共素材存于 reference/workbench，现场的受限视图存于 data/private/workbench-views。",
+            ],
+            [
+              "BOS 断面与试验",
+              ["打开 /wave/", "浏览器加载同源页面与脚本，使用登录会话访问数据接口。"],
+              ["按现场装载", "bos_sections 与目录接口读取安装配置中的断面与业务资料。"],
+              ["执行试验", "section_trials 从当前断面导出建立试验输入，执行后返回本地结果。"],
+              "安装私有资料时使用现场版本；无私有配置时可读取随包教学样本。业务系统远端执行需要独立现场接入。",
+            ],
+          ],
+          refs: [
+            [
+              "src/frontend/src/components/SoftwareAssets.tsx",
+              "SoftwareAssets",
+              "列出可用资产并展示缺失安装状态。",
+            ],
+            [
+              "src/backend/app/workbench_assets.py",
+              "manifest · allowed · available · asset_path · build_router",
+              "通过清单、权限与文件存在性控制目录和正文。",
+            ],
+            ["data/workbench-assets.json", "资产清单", "记录条目的入口、文件及可见条件。"],
+            [
+              "src/backend/app/main.py",
+              "bos_sections · bos_wave_catalog",
+              "同源 BOS 数据接口，检查请求账号。",
+            ],
+            [
+              "src/backend/app/bos/installation.py",
+              "private_directory · asset · sections_path",
+              "确定私有目录或教学资料位置。",
+            ],
+            ["src/backend/app/section_trials.py", "current_export · run", "读取现有断面导出并执行指定试验。"],
+          ],
+        },
+        {
+          id: "release",
+          tab: "发行与现场接入",
+          title: "可携包、登录和现场凭据",
+          desc: "发行包交付应用、前端产物和教学资源。真实用户档案、私有数据及第三方服务配置在安装后由现场提供。",
+          branches: [
+            [
+              "校验发行包",
+              ["收集文件", "contents 从明确的发行范围收集代码、界面及教学资料。"],
+              ["构建归档", "build 写入可携 ZIP 及文件摘要。"],
+              ["校验归档", "verify 核对成员、摘要及静态入口依赖，随后可在新机安装运行。"],
+              "首次安装需要兼容的 Python 环境与项目依赖。账号库、私有数据与服务凭据留在现场。",
+            ],
+            [
+              "账号与第三方登录",
+              ["选择登录", "账户接口支持邮箱或手机号、本地密码和图形人机验证。"],
+              ["验证身份", "登录检查凭据；配置完成的 Google、Apple、微信进入对应授权回调。"],
+              ["会话鉴权", "actor 核验会话，供工具、文档、资料和受限路由使用。"],
+              "第三方登录需提供方配置和匹配的公开回调地址。密码以带盐散列验证；恢复真实登录现场需要原档案。",
+            ],
+            [
+              "在线模型与外部服务",
+              ["本机配置", "environment 从服务器环境或现场配置取得模型参数。"],
+              ["匹配模式", "教学模式可离线；在线模式要求相应模型凭据。"],
+              ["按需连接", "网盘、私有 BOS、命名数据库分别使用已配置的连接或资料位置。"],
+              "发行资产的离线可验证范围与现场外部服务的真实可达性分别验收。",
+            ],
+          ],
+          refs: [
+            [
+              "package_release.py",
+              "contents · build · verify",
+              "生成并检查归档，排除运行数据和现场私有配置。",
+            ],
+            ["start.py", "environment", "准备本地服务环境和模型模式。"],
+            [
+              "src/backend/app/accounts.py",
+              "login · public_origin · actor",
+              "核验登录、公开站点配置并检查应用会话。",
+            ],
+            [
+              "src/backend/app/social.py",
+              "options · start · callback · exchange · resolve_identity",
+              "根据服务端配置显示可用提供方；处理授权回调、换取身份并完成登录或明确绑定。",
+            ],
+            [
+              "src/backend/app/harness/drives.py",
+              "available · export",
+              "从账号配置读取允许的目标；远端认证信息留在服务端。",
+            ],
+          ],
+        },
+      ];
+      const el = (id) => document.getElementById(id);
+      function node(tag, value) {
+        const x = document.createElement(tag);
+        if (value !== undefined) x.textContent = value;
+        return x;
+      }
+      let route = 0,
+        branch = 0;
+      function syncHash() {
+        const key = paths[route].id + "/" + (branch + 1);
+        if (location.hash !== "#" + key) {
+          try {
+            history.replaceState(null, "", "#" + key);
+          } catch (_) {
+            location.hash = key;
+          }
+        }
+      }
+      function changeRoute(i, b = 0, save = true) {
+        route = i;
+        branch = b;
+        const item = paths[i],
+          tabs = [...el("tabs").children];
+        tabs.forEach((t, j) => {
+          t.setAttribute("aria-selected", String(i === j));
+          t.tabIndex = i === j ? 0 : -1;
+        });
+        el("panel").setAttribute("aria-labelledby", tabs[i].id);
+        el("title").textContent = item.title;
+        el("desc").textContent = item.desc;
+        el("branches").replaceChildren();
+        item.branches.forEach((line, j) => {
+          const button = node("button", line[0]);
+          button.type = "button";
+          button.addEventListener("click", () => changeBranch(j));
+          el("branches").append(button);
+        });
+        el("code").replaceChildren();
+        item.refs.forEach(([file, fn, role]) => {
+          const tr = node("tr"),
+            first = node("td");
+          first.append(node("code", file), node("b", fn));
+          tr.append(first, node("td", role));
+          el("code").append(tr);
+        });
+        changeBranch(b, save);
+      }
+      function changeBranch(j, save = true) {
+        branch = j;
+        const entry = paths[route].branches[j];
+        [...el("branches").children].forEach((b, i) => {
+          b.setAttribute("aria-pressed", String(i === j));
+          b.tabIndex = i === j ? 0 : -1;
+        });
+        el("flow").replaceChildren();
+        entry.slice(1, 4).forEach((step, i) => {
+          const li = node("li");
+          li.append(
+            node("small", ["触发", "判断与执行", "结果"][i]),
+            node("strong", step[0]),
+            node("span", step[1]),
+          );
+          el("flow").append(li);
+        });
+        el("decision").textContent = entry[4];
+        if (save) syncHash();
+      }
+      function keyboard(e) {
+        const list = [...e.currentTarget.children];
+        const index = list.indexOf(e.target);
+        if (index < 0) return;
+        const keys = {
+          ArrowRight: index + 1,
+          ArrowDown: index + 1,
+          ArrowLeft: index - 1,
+          ArrowUp: index - 1,
+          Home: 0,
+          End: list.length - 1,
+        };
+        if (!Object.hasOwn(keys, e.key)) return;
+        e.preventDefault();
+        const t = list[(keys[e.key] + list.length) % list.length];
+        t.focus();
+        t.click();
+      }
+      paths.forEach((item, i) => {
+        const tab = node("button", item.tab);
+        tab.type = "button";
+        tab.id = "tab-" + item.id;
+        tab.setAttribute("role", "tab");
+        tab.setAttribute("aria-controls", "panel");
+        tab.addEventListener("click", () => changeRoute(i));
+        el("tabs").append(tab);
+        const article = node("article");
+        article.append(node("h2", item.title), node("p", item.desc));
+        const list = node("ul");
+        item.branches.forEach((line) => {
+          list.append(
+            node(
+              "li",
+              line[0] +
+                "　" +
+                line
+                  .slice(1, 4)
+                  .map((s) => s[0])
+                  .join(" → ") +
+                "。" +
+                line[4],
+            ),
+          );
+        });
+        article.append(list);
+        el("print").append(article);
+      });
+      el("tabs").addEventListener("keydown", keyboard);
+      el("branches").addEventListener("keydown", keyboard);
+      function fromHash() {
+        const parts = location.hash.slice(1).split("/"),
+          i = paths.findIndex((p) => p.id === parts[0]);
+        if (i < 0) {
+          if (parts[0] !== "panel") changeRoute(0, 0, false);
+          return;
+        }
+        const j = Number(parts[1] || 1) - 1;
+        changeRoute(i, Number.isInteger(j) && j >= 0 && j < paths[i].branches.length ? j : 0, false);
+      }
+      changeRoute(0, 0, false);
+      fromHash();
+      window.addEventListener("hashchange", fromHash);
+    </script>
+  </body>
+</html>

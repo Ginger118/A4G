@@ -1,0 +1,58 @@
+.a4g-human {
+  display: grid;
+  gap: 0.4rem;
+}
+.a4g-human label {
+  display: grid;
+  gap: 0.4rem;
+}
+.a4g-challenge,
+.a4g-providers > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+.a4g-challenge img {
+  border-radius: 7px;
+  max-width: 65%;
+  height: auto;
+}
+.a4g-challenge button,
+.a4g-providers button {
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  padding: 0.4rem 0.65rem;
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.a4g-providers {
+  display: grid;
+  gap: 0.5rem;
+  font-size: 0.84rem;
+}
+.a4g-providers button:disabled {
+  opacity: 0.58;
+  cursor: default;
+}
+.a4g-linking {
+  display: grid;
+  gap: 1rem;
+  margin-block: 1rem;
+}
+.access-card:has(.a4g-human) {
+  overflow-y: auto;
+}
+.auth-feedback {
+  position: fixed;
+  inset: auto 1rem 1rem auto;
+  z-index: 30;
+  padding: 0.8rem 1rem;
+  background: #f5efff;
+  color: #33234a;
+  border: 1px solid #baacd1;
+  border-radius: 10px;
+}
